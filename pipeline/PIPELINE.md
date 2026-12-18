@@ -1,0 +1,32 @@
+---
+name: horror-short-video
+description: Make animated vertical horror-story Shorts (TikTok/Reels/YouTube Shorts) for the user's faceless channel, with on-screen text, an original score, SFX and an ElevenLabs narrator, and handle posting via Windsor.ai.
+---
+
+# Horror Short video (faceless channel)
+
+Pipeline that produced "The 3:17 Texts" (the user loved it). Reuse it for every new story, Part 2s included.
+
+## Defaults the user chose
+- Vertical 9:16, 1080x1920, 30 fps, ~55-60 s.
+- Story text in **English**; talk to the user in Spanish (rioplatense).
+- Original stories unless the user sends a script.
+- Look: dark, flat vector scenes drawn with cairo (bedroom with 3:17 clock, phone chat close-up, one-point hallway, door with locks, glowing eyes), grain + vignette, subtitles typed letter by letter at mid-height (y≈1330-1640, clear of the TikTok/Shorts UI), "PART 2? Follow…" end card.
+- Music: original synthesized score (music box motif in D minor with a sour tritone, low string pads, accelerating piano pulse + heartbeat in the build, dissonant cluster, near-silence before the reveal, broken detuned music box at the end). Copyright-safe. The user said "me encantó la música".
+- Voice: **ElevenLabs**, voice **Jack – Deep Dark Horror Narrator** (`BVPhWQykET1TSvfGzrUr`), model `eleven_v4`, with audio tags like [low, ominous], [whispering], [pause], [frightened]. Kokoro `am_onyx` (free, local) was rejected as too monotone; keep it only as a fallback (`scripts/narrate_kokoro.py`, model files from the kokoro-onnx GitHub release).
+
+## Steps
+1. Write the story as short lines grouped into ~9 scenes (hook in the first 3 s, a twist, a Part 2 tease). Mark lines that appear as phone messages (`msg`) vs captions (`cap`).
+2. Generate the narration with the ElevenLabs connector (`creative_generate_speech`, it makes 2 takes and spends the user's credits; say how many). Let the user pick a take.
+3. Download the take: `creative_get_generations` → `preview_url`, then curl. Needs `elevenlabsusercontent.com` allowed in the user's network settings (it worked once they allowed it).
+4. Find line boundaries: `ffmpeg -i take.mp3 -af silencedetect=noise=-38dB:d=0.35 -f null -`, map speech segments to the lines (split merged lines with a finer pass, d=0.12). Put the segments into `scripts/build_tl.py` → writes `n_<key>.wav` per line and `timeline.json` (lead 0.5 s, gap 0.55 s, 0.9 s typing dots before each phone message).
+5. Write the scene functions in `scripts/render2.py` (drawing helpers live in `scripts/render.py`); each scene reads its line times from `timeline.json`. Render 2-3 stills at busy moments and look at them before the full render. Render scenes in two parallel processes (`python3 render2.py video s1 s3 s5 s7 s9 & … s2 s4 s6 s8`).
+6. `scripts/audio3.py` mixes voice + score + ambience + SFX (phone buzz/ping, flicker, lock clicks, heartbeat, stings, glitch), ducking the bed under the voice; events are keyed to scene offsets and line times.
+7. Concat scenes with `-c copy`, mux audio, final encode `-crf 25 -preset veryfast`, AAC 192k, `+faststart` (~50 MB). Send the MP4 and also offer caption + hashtags.
+
+## Posting
+Posting details and account info are kept out of this public repo; they are in the scheduled task's instructions.
+
+## Caption template
+Title: "<hook line>… 😨 #shorts"
+Caption: two lines of hook + "Part 2? Follow so you don't miss it." + #horrorstory #scarystories #creepypasta #horror #3am #scary #horrortok #shorts

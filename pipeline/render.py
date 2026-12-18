@@ -1,0 +1,333 @@
+import cairocffi as cairo, math, random, subprocess, sys, os
+import numpy as np
+
+W, H, FPS = 1080, 1920, 30
+SERIF = "DejaVu Serif"
+MONO = "DejaVu Sans Mono"
+
+# ---------- shared layers ----------
+def make_grain(seed):
+    rng = np.random.default_rng(seed)
+    w, h = W // 2, H // 2
+    v = rng.integers(0, 256, (h, w), dtype=np.uint8)
+    a = np.full((h, w), 255, np.uint8)
+    arr = bytearray(np.dstack([v, v, v, a]).tobytes())
+    surf = cairo.ImageSurface.create_for_data(arr, cairo.FORMAT_ARGB32, w, h, w * 4)
+    return surf, arr
+GRAIN = [make_grain(i) for i in range(6)]
+
+def grain(ctx, f, amt=0.07):
+    s, _ = GRAIN[f % len(GRAIN)]
+    ctx.save(); ctx.scale(2, 2); ctx.set_source_surface(s, 0, 0)
+    ctx.get_source().set_filter(cairo.FILTER_NEAREST)
+    ctx.paint_with_alpha(amt); ctx.restore()
+
+def vignette(ctx, strength=0.9):
+    g = cairo.RadialGradient(W/2, H/2, 300, W/2, H/2, 1150)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0)
+    g.add_color_stop_rgba(1, 0, 0, 0, strength)
+    ctx.set_source(g); ctx.paint()
+
+def bg(ctx, c=(0.02, 0.025, 0.04)):
+    ctx.set_source_rgb(*c); ctx.paint()
+
+def clamp(x, a=0, b=1): return max(a, min(b, x))
+def ease(x): x = clamp(x); return x*x*(3-2*x)
+def fade(t, t0, t1, d=0.4):
+    return clamp((t-t0)/d) * clamp((t1-t)/d)
+
+def glow(ctx, x, y, r, col, a):
+    g = cairo.RadialGradient(x, y, 0, x, y, r)
+    g.add_color_stop_rgba(0, *col, a); g.add_color_stop_rgba(1, *col, 0)
+    ctx.set_source(g); ctx.arc(x, y, r, 0, 2*math.pi); ctx.fill()
+
+def wrap(ctx, text, maxw):
+    words, lines, cur = text.split(), [], ""
+    for w_ in words:
+        t = (cur + " " + w_).strip()
+        if ctx.text_extents(t)[4] > maxw and cur:
+            lines.append(cur); cur = w_
+        else: cur = t
+    if cur: lines.append(cur)
+    return lines
+
+def caption(ctx, text, t, t0, t1, y=1330, size=66, italic=False, col=(0.95, 0.93, 0.9), typing=True):
+    a = fade(t, t0, t1, 0.35)
+    if a <= 0: return
+    ctx.save()
+    ctx.select_font_face(SERIF, cairo.FONT_SLANT_ITALIC if italic else cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    ctx.set_font_size(size)
+    lines = wrap(ctx, text, 900)
+    n = len(text)
+    shown = n if not typing else int(clamp((t - t0) / max(0.6, n * 0.045)) * n)
+    lh = size * 1.3
+    y0 = y - (len(lines)-1) * lh / 2
+    used = 0
+    for i, ln in enumerate(lines):
+        vis = ln[:max(0, shown - used)]; used += len(ln) + 1
+        if not vis: continue
+        tw = ctx.text_extents(ln)[4]
+        x = W/2 - tw/2; yy = y0 + i*lh
+        ctx.set_source_rgba(0, 0, 0, 0.85*a)
+        for dx, dy in ((4, 4), (-2, 2), (2, -2), (0, 5)):
+            ctx.move_to(x+dx, yy+dy); ctx.show_text(vis)
+        ctx.set_source_rgba(*col, a); ctx.move_to(x, yy); ctx.show_text(vis)
+    ctx.restore()
+
+def shake(ctx, f, amt):
+    r = random.Random(f)
+    ctx.translate(r.uniform(-amt, amt), r.uniform(-amt, amt))
+
+def rrect(ctx, x, y, w, h, r):
+    ctx.new_sub_path()
+    ctx.arc(x+w-r, y+r, r, -math.pi/2, 0); ctx.arc(x+w-r, y+h-r, r, 0, math.pi/2)
+    ctx.arc(x+r, y+h-r, r, math.pi/2, math.pi); ctx.arc(x+r, y+r, r, math.pi, 1.5*math.pi)
+    ctx.close_path()
+
+# ---------- pieces ----------
+def bedroom(ctx, t, f, phone_on=1.0, clock=True):
+    bg(ctx, (0.015, 0.02, 0.035))
+    # window with moonlight + blinds
+    ctx.set_source_rgba(0.25, 0.32, 0.45, 0.55); ctx.rectangle(640, 260, 300, 420); ctx.fill()
+    ctx.set_source_rgba(0.02, 0.025, 0.04, 1)
+    for i in range(12): ctx.rectangle(640, 260 + i*35 + 22, 300, 13); ctx.fill()
+    ctx.set_source_rgba(0.08, 0.09, 0.12, 1); ctx.set_line_width(14); ctx.rectangle(640, 260, 300, 420); ctx.stroke()
+    # moon light patch on floor
+    ctx.set_source_rgba(0.25, 0.32, 0.45, 0.08)
+    ctx.move_to(640, 680); ctx.line_to(940, 680); ctx.line_to(1080, 1180); ctx.line_to(560, 1180); ctx.close_path(); ctx.fill()
+    # bed
+    ctx.set_source_rgb(0.05, 0.055, 0.075); rrect(ctx, -60, 900, 700, 420, 30); ctx.fill()
+    ctx.set_source_rgb(0.08, 0.085, 0.11); rrect(ctx, 20, 860, 260, 110, 40); ctx.fill()
+    ctx.set_source_rgb(0.035, 0.04, 0.055); ctx.rectangle(-60, 820, 30, 600); ctx.fill()
+    # nightstand
+    ctx.set_source_rgb(0.06, 0.05, 0.05); ctx.rectangle(680, 960, 300, 320); ctx.fill()
+    ctx.set_source_rgb(0.03, 0.025, 0.025); ctx.rectangle(700, 1060, 260, 8); ctx.fill()
+    # clock
+    if clock:
+        ctx.set_source_rgb(0.02, 0.02, 0.02); rrect(ctx, 840, 880, 130, 80, 10); ctx.fill()
+        glow(ctx, 905, 920, 110, (1, 0.1, 0.05), 0.25)
+        ctx.select_font_face(MONO, 0, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(48)
+        ctx.set_source_rgb(1, 0.15, 0.1); ctx.move_to(858, 937); ctx.show_text("3:17")
+    # phone on nightstand
+    if phone_on > 0:
+        glow(ctx, 760, 945, 260*phone_on, (0.6, 0.75, 1), 0.45*phone_on)
+    ctx.save(); ctx.translate(760, 948); ctx.scale(1, 0.32)
+    ctx.set_source_rgb(0.02, 0.02, 0.025); rrect(ctx, -60, -110, 120, 220, 18); ctx.fill()
+    if phone_on > 0:
+        ctx.set_source_rgba(0.75, 0.85, 1, phone_on); rrect(ctx, -52, -100, 104, 200, 12); ctx.fill()
+    ctx.restore()
+
+def phone_close(ctx, t, f, msgs, header="Unknown", dead=False, light=1.0, glitch=0):
+    bg(ctx, (0.01, 0.012, 0.02))
+    cx, cy, pw, ph = W/2, 820, 640, 1180
+    if light > 0: glow(ctx, cx, cy, 800, (0.4, 0.55, 1), 0.28*light)
+    ctx.set_source_rgb(0.03, 0.03, 0.035); rrect(ctx, cx-pw/2, cy-ph/2, pw, ph, 70); ctx.fill()
+    ctx.set_source_rgb(0.12, 0.12, 0.14); ctx.set_line_width(6); rrect(ctx, cx-pw/2, cy-ph/2, pw, ph, 70); ctx.stroke()
+    sx, sy, sw, sh = cx-pw/2+24, cy-ph/2+24, pw-48, ph-48
+    if dead or light <= 0:
+        ctx.set_source_rgb(0, 0, 0); rrect(ctx, sx, sy, sw, sh, 50); ctx.fill(); return
+    ctx.save(); rrect(ctx, sx, sy, sw, sh, 50); ctx.clip()
+    ctx.set_source_rgb(0.06*light, 0.065*light, 0.08*light); ctx.paint()
+    # header
+    ctx.set_source_rgba(0.12, 0.12, 0.15, light); ctx.rectangle(sx, sy, sw, 190); ctx.fill()
+    ctx.set_source_rgba(0.35, 0.35, 0.4, light); ctx.arc(cx, sy+80, 42, 0, 2*math.pi); ctx.fill()
+    ctx.set_source_rgba(0.12, 0.12, 0.15, light); ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(44)
+    ctx.move_to(cx-14, sy+96); ctx.show_text("?")
+    ctx.select_font_face("DejaVu Sans", 0, 0); ctx.set_font_size(32)
+    ctx.set_source_rgba(0.85, 0.85, 0.9, light)
+    tw = ctx.text_extents(header)[4]; ctx.move_to(cx-tw/2, sy+165); ctx.show_text(header)
+    # time stamp
+    ctx.set_font_size(26); ctx.set_source_rgba(0.5, 0.5, 0.55, light)
+    ts = "Today 3:17 AM"; tw = ctx.text_extents(ts)[4]; ctx.move_to(cx-tw/2, sy+250); ctx.show_text(ts)
+    # bubbles
+    y = sy + 300
+    ctx.set_font_size(46)
+    for (text, t0) in msgs:
+        if t < t0: continue
+        p = ease((t-t0)/0.35)
+        # typing dots before the bubble
+        if t < t0 + 0.9:
+            ctx.set_source_rgba(0.22, 0.22, 0.26, light); rrect(ctx, sx+30, y, 150, 80, 38); ctx.fill()
+            for i in range(3):
+                b = 0.4 + 0.6*abs(math.sin((t-t0)*6 - i*0.8))
+                ctx.set_source_rgba(0.7, 0.7, 0.75, b*light); ctx.arc(sx+70+i*35, y+40, 10, 0, 2*math.pi); ctx.fill()
+            y += 110; continue
+        lines = wrap(ctx, text, sw-160)
+        bw = max(ctx.text_extents(l)[4] for l in lines) + 60; bh = len(lines)*60 + 44
+        ctx.set_source_rgba(0.22, 0.22, 0.26, light); rrect(ctx, sx+30, y, bw, bh, 34); ctx.fill()
+        ctx.set_source_rgba(0.95, 0.95, 0.97, light)
+        for i, l in enumerate(lines):
+            jx = (random.Random(f*7+i).uniform(-12, 12) if glitch else 0)
+            ctx.move_to(sx+60+jx, y+70+i*60); ctx.show_text(l)
+        y += bh + 30
+    ctx.restore()
+
+def hallway(ctx, t, f, zoom=1.0, lit=0.0, door_open=0.0):
+    bg(ctx, (0.012, 0.014, 0.022))
+    ctx.save(); ctx.translate(W/2, 860); ctx.scale(zoom, zoom); ctx.translate(-W/2, -860)
+    vx, vy = W/2, 820
+    dw, dh = 220, 400
+    x0, x1, y0, y1 = vx-dw/2, vx+dw/2, vy-dh/2, vy+dh/2
+    base = 0.05 + 0.25*lit
+    # floor
+    ctx.set_source_rgb(base*0.6, base*0.55, base*0.5)
+    ctx.move_to(-200, 2100); ctx.line_to(W+200, 2100); ctx.line_to(x1, y1); ctx.line_to(x0, y1); ctx.close_path(); ctx.fill()
+    # ceiling
+    ctx.set_source_rgb(base*0.4, base*0.4, base*0.45)
+    ctx.move_to(-200, -300); ctx.line_to(W+200, -300); ctx.line_to(x1, y0); ctx.line_to(x0, y0); ctx.close_path(); ctx.fill()
+    # walls
+    for side, xe, xd in ((-1, -200, x0), (1, W+200, x1)):
+        ctx.set_source_rgb(base*0.75, base*0.75, base*0.85)
+        ctx.move_to(xe, -300); ctx.line_to(xd, y0); ctx.line_to(xd, y1); ctx.line_to(xe, 2100); ctx.close_path(); ctx.fill()
+    # side door frames on left wall
+    ctx.set_source_rgba(0, 0, 0, 0.5)
+    ctx.move_to(130, 420); ctx.line_to(300, 560); ctx.line_to(300, 1130); ctx.line_to(130, 1330); ctx.close_path(); ctx.fill()
+    # light switch right wall
+    ctx.set_source_rgb(0.35*(0.4+lit), 0.35*(0.4+lit), 0.33*(0.4+lit)); ctx.rectangle(800, 900, 40, 70); ctx.fill()
+    # end door: dark opening
+    ctx.set_source_rgb(0.0, 0.0, 0.0); ctx.rectangle(x0, y0, dw, dh); ctx.fill()
+    if door_open < 1:
+        ctx.set_source_rgb(base*0.9, base*0.8, base*0.7)
+        ctx.rectangle(x0, y0, dw*(1-door_open), dh); ctx.fill()
+        ctx.set_source_rgb(0.3*(0.3+lit), 0.25*(0.3+lit), 0.1); ctx.arc(x0+dw*(1-door_open)-30, vy+20, 9, 0, 2*math.pi); ctx.fill()
+    # ceiling lamp
+    ctx.set_source_rgb(0.15+0.8*lit, 0.15+0.75*lit, 0.12+0.5*lit); ctx.arc(W/2, 300, 40, 0, math.pi); ctx.fill()
+    if lit > 0: glow(ctx, W/2, 320, 700, (1, 0.85, 0.55), 0.35*lit)
+    ctx.restore()
+
+def eyes(ctx, t, x, y, a, s=1.0):
+    if a <= 0: return
+    blink = 1.0
+    ph = t % 2.6
+    if 1.2 < ph < 1.35: blink = 0.1
+    for dx in (-38*s, 38*s):
+        glow(ctx, x+dx, y, 70*s, (1, 1, 0.9), 0.35*a)
+        ctx.save(); ctx.translate(x+dx, y); ctx.scale(1, blink)
+        ctx.set_source_rgba(1, 1, 0.95, a); ctx.arc(0, 0, 13*s, 0, 2*math.pi); ctx.fill()
+        ctx.restore()
+
+def door_locks(ctx, t, f, locks):
+    bg(ctx, (0.015, 0.017, 0.025))
+    glow(ctx, W/2, 300, 900, (0.5, 0.55, 0.7), 0.12)
+    ctx.set_source_rgb(0.08, 0.06, 0.05); ctx.rectangle(240, 180, 600, 1300); ctx.fill()
+    ctx.set_source_rgb(0.04, 0.03, 0.025); ctx.set_line_width(10)
+    for (px, py, pw, ph) in ((300, 250, 480, 450), (300, 760, 480, 600)):
+        ctx.rectangle(px, py, pw, ph); ctx.stroke()
+    ctx.set_source_rgb(0.03, 0.03, 0.04); ctx.rectangle(200, 140, 40, 1340); ctx.fill(); ctx.rectangle(840, 140, 40, 1340); ctx.fill()
+    ctx.rectangle(200, 140, 680, 40); ctx.fill()
+    # knob
+    ctx.set_source_rgb(0.45, 0.38, 0.2); ctx.arc(770, 760, 28, 0, 2*math.pi); ctx.fill()
+    for i, t0 in enumerate(locks):
+        if t < t0: continue
+        p = ease((t-t0)/0.15); y = 420 + i*140 if i < 2 else 1050
+        sc = 1 + 0.25*(1-p)
+        ctx.save(); ctx.translate(760, y); ctx.scale(sc, sc)
+        ctx.set_source_rgb(0.55, 0.5, 0.35); rrect(ctx, -40, -30, 80, 60, 10); ctx.fill()
+        ctx.set_source_rgb(0.25, 0.22, 0.15); ctx.rectangle(-110*p, -10, 70*p, 20); ctx.fill()
+        ctx.restore()
+
+# ---------- scenes ----------
+def title_card(ctx, t, a):
+    if a <= 0: return
+    ctx.save(); ctx.select_font_face(SERIF, 0, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(90)
+    txt = "THE 3:17 TEXTS"; tw = ctx.text_extents(txt)[4]
+    jit = random.Random(int(t*30)).uniform(-3, 3)
+    ctx.set_source_rgba(0.8, 0.05, 0.05, a*0.6); ctx.move_to(W/2-tw/2+6+jit, 330+4); ctx.show_text(txt)
+    ctx.set_source_rgba(0.95, 0.92, 0.88, a); ctx.move_to(W/2-tw/2, 330); ctx.show_text(txt)
+    ctx.restore()
+
+def S1(ctx, t, f):  # 0-6.5
+    ctx.save(); z = 1 + 0.06*t/6.5; ctx.translate(W/2, 950); ctx.scale(z, z); ctx.translate(-W/2, -950)
+    pulse = 0.6 + 0.4*abs(math.sin(t*3)) if t > 2.0 else 0.0
+    bedroom(ctx, t, f, phone_on=pulse); ctx.restore()
+    title_card(ctx, t, fade(t, 0.3, 6.3, 0.8))
+    caption(ctx, "Every night at 3:17 AM, my phone lights up.", t, 1.6, 6.3)
+
+def S2(ctx, t, f):  # 6.5-14.5 (8s)
+    phone_close(ctx, t, f, [("You left the hallway light on.", 2.6)])
+    caption(ctx, "One message. Unknown number.", t, 0.4, 3.4, y=1560, size=58)
+    caption(ctx, "I live alone.", t, 4.8, 8.0, y=1560, size=70, typing=False, col=(0.95, 0.75, 0.7))
+
+def S3(ctx, t, f):  # 14.5-21.5 (7s)
+    lit = 0.0
+    if 2.0 < t < 4.2:
+        lit = 0.8 if random.Random(f).random() > 0.25 else 0.1
+    elif t >= 4.2: lit = 0.0
+    shake(ctx, f, 2)
+    hallway(ctx, t, f, zoom=1 + 0.08*t/7, lit=lit)
+    caption(ctx, "I checked. The hallway light was off.", t, 0.3, 2.3, y=1580, size=60)
+    caption(ctx, "I turned it on. Nothing there.", t, 2.4, 4.4, y=1580, size=60)
+    caption(ctx, "I turned it off and went back to bed.", t, 4.6, 7.0, y=1580, size=60)
+
+def S4(ctx, t, f):  # 21.5-27.5 (6s)
+    phone_close(ctx, t, f, [("You checked. Good.", 1.2), ("Now go to sleep.", 3.2)])
+    caption(ctx, "The next night...", t, 0.2, 2.0, y=1560, size=60, italic=True)
+
+def S5(ctx, t, f):  # 27.5-34.5 (7s)
+    door_locks(ctx, t, f, [1.4, 2.6, 3.8])
+    caption(ctx, "So I unplugged everything.", t, 0.2, 3.0, y=1640, size=60)
+    caption(ctx, "I locked every door.", t, 3.2, 7.0, y=1640, size=60)
+
+def S6(ctx, t, f):  # 34.5-41.5 (7s)
+    on = 0.0 if t < 4.5 else (1.0 if random.Random(f).random() > 0.15 else 0.3)
+    ctx.save(); z = 1 + 0.12*ease(t/7); ctx.translate(760, 948); ctx.scale(z, z); ctx.translate(-760, -948)
+    shake(ctx, f, 6 if t > 4.5 else 0)
+    bedroom(ctx, t, f, phone_on=on, clock=True); ctx.restore()
+    caption(ctx, "3:17 AM. The phone was dead.", t, 0.4, 4.3)
+    caption(ctx, "It lit up anyway.", t, 4.6, 7.0, col=(1, 0.6, 0.55), typing=False)
+
+def S7(ctx, t, f):  # 41.5-46 (4.5s)
+    g = 1 if t > 2.2 else 0
+    if g: shake(ctx, f, 10)
+    phone_close(ctx, t, f, [("Why did you lock me in?", 0.3)], glitch=g)
+    if g and random.Random(f).random() > 0.6:
+        ctx.set_source_rgba(0.7, 0, 0, 0.25); ctx.paint()
+
+def S8(ctx, t, f):  # 46-52 (6s)
+    hallway(ctx, t, f, zoom=1.0 + 0.5*ease(t/6), lit=0.0)
+    eyes(ctx, t, W/2, 800, ease((t-0.8)/1.5), s=1.0 + 0.4*ease(t/6))
+    caption(ctx, "I hadn't locked it out.", t, 0.6, 3.6, y=1580, size=58)
+    caption(ctx, "I had locked it in. With me.", t, 3.8, 6.0, y=1580, size=58, col=(1, 0.55, 0.5), typing=False)
+
+def S9(ctx, t, f):  # 52-55 end card
+    bg(ctx, (0, 0, 0))
+    a = fade(t, 0.2, 3.0, 0.5)
+    ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(76)
+    for txt, y, col in (("PART 2?", 860, (0.85, 0.08, 0.06)), ("Follow so you don't miss it.", 980, (0.9, 0.88, 0.85))):
+        if y > 900: ctx.set_font_size(52)
+        tw = ctx.text_extents(txt)[4]; ctx.set_source_rgba(*col, a); ctx.move_to(W/2-tw/2, y); ctx.show_text(txt)
+
+SCENES = [("s1", S1, 6.5), ("s2", S2, 8.0), ("s3", S3, 7.0), ("s4", S4, 6.0), ("s5", S5, 7.0),
+          ("s6", S6, 7.0), ("s7", S7, 4.5), ("s8", S8, 6.0), ("s9", S9, 3.0)]
+
+def frame(fn, t, f):
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); ctx = cairo.Context(surf)
+    ctx.save(); fn(ctx, t, f); ctx.restore()
+    vignette(ctx); grain(ctx, f)
+    # fade from/to black at scene edges handled by caller
+    return surf
+
+def render_scene(name, fn, dur, out):
+    n = int(round(dur*FPS)); tmp = out + ".tmp.mp4"
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
+        "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
+    for i in range(n):
+        t = i / FPS
+        s = frame(fn, t, i + hash(name) % 1000)
+        # quick dip to black at scene boundaries
+        d = min(clamp(t/0.25), clamp((dur - t)/0.25))
+        if d < 1:
+            c = cairo.Context(s); c.set_source_rgba(0, 0, 0, 1-d); c.paint()
+        s.flush(); p.stdin.write(bytes(s.get_data()))
+    p.stdin.close()
+    if p.wait() == 0: os.replace(tmp, out)
+
+if __name__ == "__main__":
+    mode = sys.argv[1]
+    if mode == "stills":
+        for name, fn, t in [(n, f, float(x)) for n, f, x in [a.split(":") and (a.split(":")[0], dict((s[0], s[1]) for s in SCENES)[a.split(":")[0]], a.split(":")[1]) for a in sys.argv[2:]]]:
+            frame(fn, t, 3).write_to_png(f"still_{name}_{t}.png")
+    else:
+        sel = sys.argv[2:]
+        for name, fn, dur in SCENES:
+            if name in sel: render_scene(name, fn, dur, f"{name}.mp4")
