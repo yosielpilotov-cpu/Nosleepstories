@@ -92,7 +92,7 @@ def S6(ctx, t, f):
     cap(ctx, "s6b", "\u201cHe's lying. Give me the key.\u201d", t, y=1460, size=64, italic=True, col=RED, hold=2)
 
 def S7(ctx, t, f):
-    choice_card(ctx, t, f, st("s7b")-0.1, st("s7c")-0.1, st("s7d")-0.1, "Give him the key", "Open the bathroom yourself")
+    choice_card(ctx, t, f, st("s7b")-0.1, st("s7c")-0.1, st("s7d")-0.1, "Give him the key", "Tell him the bathroom is closed")
     cap(ctx, "s7a", "What do you do?", t, y=1640, size=56, italic=True, col=(0.75, 0.72, 0.7), hold=0.3)
 
 
