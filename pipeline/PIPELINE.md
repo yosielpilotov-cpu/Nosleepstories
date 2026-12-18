@@ -11,9 +11,10 @@ Pipeline that produced "The 3:17 Texts" (the user loved it). Reuse it for every 
 - Vertical 9:16, 1080x1920, 30 fps, ~55-60 s.
 - Story text in **English**; talk to the user in Spanish (rioplatense).
 - Original stories unless the user sends a script.
+- Format since 2026-12-18: interactive "choose your own adventure" series in second person. Each episode ends on an A/B `choice_card` ("Comment A or B"), and the next episode opens with the vote result and follows the winning option.
 - Look: dark, flat vector scenes drawn with cairo (bedroom with 3:17 clock, phone chat close-up, one-point hallway, door with locks, glowing eyes), grain + vignette, subtitles typed letter by letter at mid-height (y≈1330-1640, clear of the TikTok/Shorts UI), "PART 2? Follow…" end card.
 - Music: original synthesized score (music box motif in D minor with a sour tritone, low string pads, accelerating piano pulse + heartbeat in the build, dissonant cluster, near-silence before the reveal, broken detuned music box at the end). Copyright-safe. The user said "me encantó la música".
-- Voice: **ElevenLabs**, voice **Jack – Deep Dark Horror Narrator** (`BVPhWQykET1TSvfGzrUr`), model `eleven_v4`, with audio tags like [low, ominous], [whispering], [pause], [frightened]. Kokoro `am_onyx` (free, local) was rejected as too monotone; keep it only as a fallback (`scripts/narrate_kokoro.py`, model files from the kokoro-onnx GitHub release).
+- Voice: **ElevenLabs**, voice **Jack – Deep Dark Horror Narrator** (`BVPhWQykET1TSvfGzrUr`), model `eleven_v4`, with a NEUTRAL, calm, steady delivery: only [pause] tags (optionally one [calm, steady] at the start). The user disliked the whispering / raised-voice changes from [whispering] and [frightened] (2026-12-18), so don't use them. Kokoro `am_onyx` (free, local) was rejected as too monotone; keep it only as a fallback (`scripts/narrate_kokoro.py`, model files from the kokoro-onnx GitHub release).
 
 ## Steps
 1. Write the story as short lines grouped into ~9 scenes (hook in the first 3 s, a twist, a Part 2 tease). Mark lines that appear as phone messages (`msg`) vs captions (`cap`).
