@@ -374,6 +374,133 @@ def door_turn(ctx, t, f, turn_t, shake_amt=0):
     if a > 0.6:
         ctx.set_source_rgba(0.7, 0.8, 0.75, 0.5*(a-0.6)/0.4); ctx.rectangle(836, 200, 6, 1270); ctx.fill()
 
+
+# ---------- gas-station "rules" story pieces ----------
+def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0.0):
+    """POV from behind the counter of a night gas station. fig=dict(where='aisle'|'counter', smile=, eyeglow=)"""
+    bg(ctx, (0.015, 0.018, 0.02))
+    ctx.save(); ctx.translate(*zc); ctx.scale(zoom, zoom); ctx.translate(-zc[0], -zc[1])
+    L_ = 0.25 + 0.75*lit
+    # back wall + glass front with pumps outside
+    ctx.set_source_rgb(0.10*L_, 0.11*L_, 0.10*L_); ctx.rectangle(-200, 300, W+400, 560); ctx.fill()
+    ctx.set_source_rgb(0.02, 0.025, 0.04); ctx.rectangle(120, 360, 640, 330); ctx.fill()
+    for px in (260, 560):
+        ctx.set_source_rgb(0.05, 0.05, 0.06); ctx.rectangle(px, 470, 70, 200); ctx.fill()
+        ctx.set_source_rgba(0.9, 0.3, 0.2, 0.6); ctx.rectangle(px+12, 490, 46, 30); ctx.fill()
+    glow(ctx, 440, 380, 300, (0.8, 0.85, 1), 0.10)
+    ctx.set_source_rgb(0.06*L_, 0.065*L_, 0.06*L_); ctx.set_line_width(12)
+    for xx in (120, 440, 760): ctx.move_to(xx, 360); ctx.line_to(xx, 690); ctx.stroke()
+    ctx.rectangle(120, 360, 640, 330); ctx.stroke()
+    # restroom door on the right
+    ctx.set_source_rgb(0.13*L_, 0.09*L_, 0.07*L_); ctx.rectangle(840, 420, 190, 440); ctx.fill()
+    if bath_glow > 0:
+        ctx.set_source_rgba(0.9, 0.25, 0.15, bath_glow); ctx.rectangle(840, 852, 190, 8); ctx.fill()
+        glow(ctx, 935, 860, 160, (0.9, 0.2, 0.1), 0.25*bath_glow)
+    ctx.set_source_rgb(0.5*L_, 0.45*L_, 0.3*L_); ctx.arc(1005, 650, 9, 0, 2*math.pi); ctx.fill()
+    ctx.set_source_rgb(0.75*L_, 0.75*L_, 0.7*L_); ctx.rectangle(855, 450, 160, 40); ctx.fill()
+    ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(22); ctx.set_source_rgb(0.1, 0.1, 0.1)
+    ctx.move_to(866, 478); ctx.show_text("RESTROOM")
+    # ceiling + fluorescent tubes
+    ctx.set_source_rgb(0.06*L_, 0.065*L_, 0.07*L_); ctx.move_to(-200, -200); ctx.line_to(W+200, -200); ctx.line_to(W+200, 300); ctx.line_to(-200, 300); ctx.close_path(); ctx.fill()
+    for i, (tx, ty, tw_) in enumerate(((140, 120, 300), (640, 120, 300), (280, 240, 220), (600, 240, 220))):
+        ctx.set_source_rgb(0.25+0.7*lit, 0.27+0.7*lit, 0.25+0.65*lit); ctx.rectangle(tx, ty, tw_, 16); ctx.fill()
+        if lit > 0: glow(ctx, tx+tw_/2, ty+8, 260, (0.85, 1, 0.9), 0.2*lit)
+    # floor
+    ctx.set_source_rgb(0.08*L_, 0.085*L_, 0.08*L_); ctx.rectangle(-200, 860, W+400, 1200); ctx.fill()
+    ctx.set_source_rgba(0, 0, 0, 0.25); ctx.set_line_width(3)
+    for k in range(8): yy = 860 + 40*k*k/2; ctx.move_to(-200, yy); ctx.line_to(W+200, yy); ctx.stroke()
+    # aisles (shelves) left + middle, numbered
+    for ax, aw, num in ((-40, 230, "3"), (330, 200, "4")):
+        ctx.set_source_rgb(0.12*L_, 0.12*L_, 0.13*L_); ctx.rectangle(ax, 600, aw, 360); ctx.fill()
+        for sy in range(640, 960, 70):
+            ctx.set_source_rgb(0.04, 0.04, 0.045); ctx.rectangle(ax, sy, aw, 8); ctx.fill()
+            r = random.Random(sy*7+ax)
+            for bx in range(int(ax)+8, int(ax+aw)-20, 26):
+                c = r.choice(((0.5, 0.15, 0.12), (0.2, 0.3, 0.5), (0.6, 0.5, 0.15), (0.2, 0.45, 0.25)))
+                ctx.set_source_rgb(c[0]*L_, c[1]*L_, c[2]*L_); ctx.rectangle(bx, sy-50, 20, 48); ctx.fill()
+        ctx.set_source_rgb(0.85*L_, 0.85*L_, 0.8*L_); ctx.rectangle(ax+aw/2-40, 540, 80, 54); ctx.fill()
+        ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(40); ctx.set_source_rgb(0.1, 0.1, 0.1)
+        ctx.move_to(ax+aw/2-13, 583); ctx.show_text(num)
+    if fig and fig.get("where") == "aisle":
+        figure(ctx, 640, 1000, 0.75, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0))
+    if fig and fig.get("where") == "counter":
+        figure(ctx, 540, 1900, 2.6, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0))
+    # counter (foreground) + register
+    ctx.set_source_rgb(0.16*L_, 0.11*L_, 0.08*L_); ctx.rectangle(-200, 1240, W+400, 800); ctx.fill()
+    ctx.set_source_rgb(0.22*L_, 0.16*L_, 0.11*L_); ctx.rectangle(-200, 1240, W+400, 34); ctx.fill()
+    ctx.set_source_rgb(0.05, 0.05, 0.06); rrect(ctx, 40, 1090, 260, 160, 12); ctx.fill()
+    ctx.set_source_rgba(0.3, 0.9, 0.5, 0.8); ctx.rectangle(70, 1115, 200, 50); ctx.fill()
+    ctx.set_source_rgb(0.92*L_+0.05, 0.9*L_+0.05, 0.75*L_+0.05); ctx.rectangle(110, 1180, 120, 60); ctx.fill()
+    ctx.restore()
+
+def rules_note(ctx, t, f, shown, flick=0.0):
+    """Close-up of a handwritten note taped to the register. shown = list of (text, t0)."""
+    bg(ctx, (0.03, 0.03, 0.035))
+    ctx.set_source_rgb(0.06, 0.06, 0.07); rrect(ctx, 40, 200, 1000, 1500, 40); ctx.fill()
+    ctx.save(); ctx.translate(W/2, 820); ctx.rotate(-0.025)
+    lv = 1 - 0.6*flick
+    ctx.set_source_rgb(0.86*lv, 0.82*lv, 0.68*lv); ctx.rectangle(-400, -520, 800, 1000); ctx.fill()
+    ctx.set_source_rgba(0.75, 0.75, 0.7, 0.55); ctx.rectangle(-90, -555, 180, 70); ctx.fill()
+    ctx.set_source_rgba(0.55, 0.6, 0.75, 0.35*lv); ctx.set_line_width(2)
+    for yy in range(-360, 470, 62): ctx.move_to(-360, yy); ctx.line_to(360, yy); ctx.stroke()
+    ctx.select_font_face(SERIF, cairo.FONT_SLANT_ITALIC, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(54)
+    ctx.set_source_rgb(0.12, 0.1, 0.1); ctx.move_to(-330, -420); ctx.show_text("NIGHT SHIFT RULES")
+    ctx.set_font_size(44); y = -300
+    for i, (txt, t0) in enumerate(shown):
+        if t < t0: break
+        frac = clamp((t-t0)/0.9); lines = wrap(ctx, txt, 680); n = sum(len(l) for l in lines); vis = int(frac*n); used = 0
+        col = (0.6, 0.05, 0.05) if i == 2 else (0.12, 0.1, 0.12)
+        for ln in lines:
+            ctx.set_source_rgb(*col); ctx.move_to(-330, y); ctx.show_text(ln[:max(0, vis-used)]); used += len(ln); y += 62
+        if i == 2 and frac >= 1:
+            ctx.set_line_width(5); ctx.move_to(-330, y-50); ctx.line_to(300, y-46); ctx.stroke()
+        y += 40
+    ctx.restore()
+
+def wall_phone(ctx, t, f, ring=False):
+    bg(ctx, (0.04, 0.045, 0.045))
+    ctx.set_source_rgb(0.09, 0.1, 0.095); ctx.rectangle(0, 0, W, H); ctx.fill()
+    glow(ctx, W/2, 600, 700, (0.85, 1, 0.9), 0.12)
+    if ring: shake(ctx, f, 6)
+    ctx.set_source_rgb(0.55, 0.12, 0.1); rrect(ctx, 340, 420, 400, 620, 40); ctx.fill()
+    ctx.set_source_rgb(0.4, 0.08, 0.07); rrect(ctx, 300, 380, 140, 520, 60); ctx.fill()
+    ctx.set_source_rgb(0.2, 0.05, 0.05)
+    for r_ in range(4):
+        for c_ in range(3): ctx.arc(520+c_*70, 600+r_*80, 24, 0, 2*math.pi); ctx.fill()
+    ctx.set_source_rgb(0.05, 0.05, 0.05); ctx.set_line_width(8)
+    ctx.move_to(370, 900)
+    for k in range(10): ctx.curve_to(340+(k%2)*60, 950+k*40, 400-(k%2)*60, 970+k*40, 370, 990+k*40)
+    ctx.stroke()
+    if ring and int(t*8) % 2 == 0:
+        ctx.set_source_rgba(1, 0.9, 0.7, 0.7); ctx.set_line_width(7)
+        for rr in (60, 100):
+            ctx.arc(540, 700, 300+rr, -0.6, 0.6); ctx.stroke(); ctx.arc(540, 700, 300+rr, math.pi-0.6, math.pi+0.6); ctx.stroke()
+
+def choice_card(ctx, t, f, a_t, b_t, cta_t, a_txt, b_txt, top="WHAT DO YOU DO?"):
+    bg(ctx, (0.01, 0.01, 0.015))
+    glow(ctx, W/2, 500, 700, (0.7, 0.05, 0.05), 0.18)
+    ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(80)
+    tw = ctx.text_extents(top)[4]; jit = random.Random(int(t*30)).uniform(-3, 3)
+    ctx.set_source_rgba(0.8, 0.05, 0.05, 0.7); ctx.move_to(W/2-tw/2+5+jit, 404); ctx.show_text(top)
+    ctx.set_source_rgb(0.95, 0.92, 0.88); ctx.move_to(W/2-tw/2, 400); ctx.show_text(top)
+    for i, (lab, txt, t0, col) in enumerate((("A", a_txt, a_t, (0.75, 0.12, 0.1)), ("B", b_txt, b_t, (0.15, 0.3, 0.6)))):
+        p = ease((t-t0)/0.35)
+        if p <= 0: continue
+        y = 560 + i*340; ctx.save(); ctx.translate(W/2, y+130); s = 0.85+0.15*p; ctx.scale(s, s); ctx.translate(-W/2, -(y+130))
+        ctx.set_source_rgba(0.12, 0.12, 0.14, p); rrect(ctx, 90, y, 900, 260, 40); ctx.fill()
+        ctx.set_source_rgba(*col, p); rrect(ctx, 90, y, 200, 260, 40); ctx.fill(); ctx.rectangle(250, y, 40, 260); ctx.fill()
+        ctx.set_font_size(130); ctx.set_source_rgba(1, 1, 1, p); tw = ctx.text_extents(lab)[4]; ctx.move_to(190-tw/2, y+178); ctx.show_text(lab)
+        ctx.set_font_size(54); lines = wrap(ctx, txt, 640)
+        for j, ln in enumerate(lines): ctx.move_to(330, y+130-(len(lines)-1)*35+j*70); ctx.show_text(ln)
+        ctx.restore()
+    p = ease((t-cta_t)/0.35)
+    if p > 0:
+        pulse = 0.85 + 0.15*abs(math.sin(t*4))
+        ctx.set_font_size(66); txt = "COMMENT  A  OR  B"; tw = ctx.text_extents(txt)[4]
+        ctx.set_source_rgba(1, 0.85*pulse, 0.3*pulse, p); ctx.move_to(W/2-tw/2, 1360); ctx.show_text(txt)
+        ctx.set_font_size(46); txt = "Part 2 follows the most-voted choice."; tw = ctx.text_extents(txt)[4]
+        ctx.set_source_rgba(0.85, 0.83, 0.8, p); ctx.move_to(W/2-tw/2, 1450); ctx.show_text(txt)
+
 # ---------- scenes ----------
 def title_card(ctx, t, a):
     if a <= 0: return

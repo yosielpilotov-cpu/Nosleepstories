@@ -1,19 +1,21 @@
-# Story: "The Doorbell Clip" (2026-12-18). Segments of take1.mp3 (silencedetect -38dB d=0.35, merged lines split at d=0.12).
+# Story: "Night Shift Rules" (2026-12-18, interactive A/B Part 1). Segments of take1.mp3 (silencedetect -38dB d=0.35; lines merge consecutive segments).
 import json, subprocess, numpy as np, soundfile as sf
-seg = {"s1a":(0,3.22),"s2a":(4.42,5.30),"s2b":(5.93,7.13),"s3a":(7.88,10.96),
- "s4a":(11.69,12.72),"s4b":(13.54,14.74),"s4c":(15.30,16.19),
- "s5a":(16.64,17.60),"s5b":(17.99,18.69),"s5c":(19.00,19.53),
- "s6a":(20.14,22.96),"s6b":(23.61,24.38),"s6c":(24.86,25.98),
- "s7a":(26.80,28.19),"s8a":(28.69,29.64),"s8b":(30.04,31.58),"s9a":(32.13,34.69)}
-kind = {k:"cap" for k in seg}  # no narrated phone messages in this story (notifications are visual only)
+seg = {"s1a":(0,4.28),
+ "s2a":(5.33,8.68),"s2b":(9.58,13.17),"s2c":(13.89,17.02),
+ "s3a":(18.08,20.68),"s3b":(21.33,24.28),"s3c":(24.98,26.73),
+ "s4a":(27.46,28.85),"s4b":(29.26,30.75),
+ "s5a":(31.53,32.97),"s5b":(33.40,34.16),"s5c":(34.71,37.48),
+ "s6a":(38.25,39.94),"s6b":(40.36,42.11),
+ "s7a":(42.71,43.31),"s7b":(44.26,45.74),"s7c":(46.35,48.38),"s7d":(48.91,50.44)}
+kind = {k:"cap" for k in seg}
 subprocess.run(["ffmpeg","-y","-loglevel","error","-i","take1.mp3","-ar","44100","-ac","1","take1.wav"],check=True)
 a, sr = sf.read("take1.wav")
-LEAD, GAP, DOTS = 0.4, 0.45, 0.9
+LEAD, GAP, DOTS = 0.35, 0.35, 0.9
 LEADS = {"s1":0.15}
-TAIL = {"s5":0.6,"s6":1.0,"s7":1.8,"s8":1.6,"s9":1.8}
-GAPS = {"s5":0.25}
+TAIL = {"s3":0.6,"s4":0.6,"s5":0.7,"s6":0.8,"s7":3.0}
+GAPS = {"s7":0.4}
 tl={"scenes":{}, "lines":{}}
-order=["s1","s2","s3","s4","s5","s6","s7","s8","s9"]
+order=["s1","s2","s3","s4","s5","s6","s7"]
 for sc in order:
     t=LEADS.get(sc,LEAD); gp=GAPS.get(sc,GAP)
     for k in [k for k in seg if k[:2]==sc]:
@@ -23,5 +25,5 @@ for sc in order:
         if kind[k]=="msg": t+=DOTS
         d=len(clip)/sr; tl["lines"][k]=[round(t,3),round(d,3),kind[k]]; t+=d+gp
     tl["scenes"][sc]=round(t-gp+TAIL.get(sc,0.7),2)
-tl["scenes"]["s1"]=max(tl["scenes"]["s1"],4.6)
+tl["scenes"]["s1"]=max(tl["scenes"]["s1"],5.0)
 json.dump(tl,open("timeline.json","w"),indent=1); print(tl["scenes"], round(sum(tl["scenes"].values()),2))
