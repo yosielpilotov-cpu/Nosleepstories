@@ -4,24 +4,26 @@ seg = {"s1a":(0,4.28),
  "s2a":(5.33,8.68),"s2b":(9.58,13.17),"s2c":(13.89,17.02),
  "s3a":(18.08,20.68),"s3b":(21.33,24.28),"s3c":(24.98,26.73),
  "s4a":(27.46,28.85),"s4b":(29.26,30.75),
- "s5a":(31.53,32.97),"s5b":(33.40,34.16),"s5c":(34.71,37.48),
- "s6a":(38.25,39.94),"s6b":(40.36,42.11),
- "s7a":(0.14,0.91,"take2.wav"),"s7b":(1.93,3.64,"take2.wav"),"s7c":(4.50,6.94,"take2.wav"),"s7d":(7.73,9.08,"take2.wav")}  # ending re-recorded (neutral) with the new option B
+ "s5a":(0.16,2.61,"take3.wav"),"s5b":(3.19,4.96,"take3.wav"),"s5c":(5.77,9.40,"take3.wav"),
+ "s6a":(10.10,11.54,"take3.wav"),"s6b":(12.01,12.82,"take3.wav"),"s6c":(13.45,16.54,"take3.wav"),
+ "s7a":(16.99,19.75,"take3.wav"),
+ "s8a":(20.26,20.92,"take3.wav"),"s8b":(21.56,23.64,"take3.wav"),"s8c":(24.24,27.06,"take3.wav"),"s8d":(27.53,28.91,"take3.wav")}
+# s1-s4 from take1 (original); s5-s8 re-recorded neutral (take3) after the user asked for a believable reason to give the key
 kind = {k:"cap" for k in seg}
 subprocess.run(["ffmpeg","-y","-loglevel","error","-i","take1.mp3","-ar","44100","-ac","1","take1.wav"],check=True)
 a, sr = sf.read("take1.wav")
 SRC = {"take1.wav": a}
 import os
-for fn in ("take2.mp3",):
+for fn in ("take2.mp3","take3.mp3"):
     if os.path.exists(fn):
         subprocess.run(["ffmpeg","-y","-loglevel","error","-i",fn,"-ar","44100","-ac","1",fn[:-4]+".wav"],check=True)
         SRC[fn[:-4]+".wav"] = sf.read(fn[:-4]+".wav")[0]
-LEAD, GAP, DOTS = 0.35, 0.35, 0.9
+LEAD, GAP, DOTS = 0.25, 0.35, 0.9
 LEADS = {"s1":0.15}
-TAIL = {"s3":0.6,"s4":0.6,"s5":0.7,"s6":0.8,"s7":3.0}
-GAPS = {"s7":0.4}
+TAIL = {"s3":0.4,"s4":0.5,"s5":0.5,"s6":0.5,"s7":1.0,"s8":1.8}
+GAPS = {"s2":0.2,"s8":0.25}
 tl={"scenes":{}, "lines":{}}
-order=["s1","s2","s3","s4","s5","s6","s7"]
+order=["s1","s2","s3","s4","s5","s6","s7","s8"]
 for sc in order:
     t=LEADS.get(sc,LEAD); gp=GAPS.get(sc,GAP)
     for k in [k for k in seg if k[:2]==sc]:

@@ -501,6 +501,36 @@ def choice_card(ctx, t, f, a_t, b_t, cta_t, a_txt, b_txt, top="WHAT DO YOU DO?")
         ctx.set_font_size(46); txt = "Part 2 follows the most-voted choice."; tw = ctx.text_extents(txt)[4]
         ctx.set_source_rgba(0.85, 0.83, 0.8, p); ctx.move_to(W/2-tw/2, 1450); ctx.show_text(txt)
 
+def badge_close(ctx, t, f, t0=0.3):
+    """Close-up of the counter: a police badge slid onto it by a dark hand."""
+    bg(ctx, (0.03, 0.025, 0.02))
+    ctx.set_source_rgb(0.18, 0.12, 0.08); ctx.rectangle(0, 500, W, 1420); ctx.fill()
+    ctx.set_source_rgba(0, 0, 0, 0.25); ctx.set_line_width(3)
+    for yy in range(560, 1900, 90): ctx.move_to(0, yy); ctx.line_to(W, yy+20); ctx.stroke()
+    glow(ctx, W/2, 300, 900, (0.85, 1, 0.9), 0.15)
+    p = ease((t-t0)/0.6); bx = W/2 + 500*(1-p); by = 900
+    # hand/sleeve sliding in from the right
+    ctx.set_source_rgb(0.02, 0.02, 0.025)
+    ctx.move_to(bx+120, by-110); ctx.line_to(W+300, by-210); ctx.line_to(W+300, by+190); ctx.line_to(bx+120, by+110); ctx.close_path(); ctx.fill()
+    ctx.save(); ctx.translate(bx+150, by); ctx.scale(1.3, 1); ctx.arc(0, 0, 90, 0, 2*math.pi); ctx.restore(); ctx.fill()
+    # badge (shield + star)
+    ctx.save(); ctx.translate(bx-60, by)
+    glow(ctx, 0, 0, 260, (1, 0.85, 0.4), 0.25*p)
+    ctx.set_source_rgb(0.78, 0.62, 0.25)
+    ctx.move_to(0, -190); ctx.curve_to(70, -150, 130, -160, 160, -170); ctx.curve_to(170, -40, 150, 110, 0, 200)
+    ctx.curve_to(-150, 110, -170, -40, -160, -170); ctx.curve_to(-130, -160, -70, -150, 0, -190); ctx.close_path(); ctx.fill()
+    ctx.set_source_rgb(0.55, 0.42, 0.15); ctx.set_line_width(8)
+    ctx.move_to(0, -160); ctx.curve_to(60, -125, 110, -135, 135, -142); ctx.curve_to(142, -35, 125, 90, 0, 168)
+    ctx.curve_to(-125, 90, -142, -35, -135, -142); ctx.curve_to(-110, -135, -60, -125, 0, -160); ctx.close_path(); ctx.stroke()
+    ctx.set_source_rgb(0.9, 0.78, 0.4)
+    for k in range(10):
+        r_ = 70 if k % 2 == 0 else 30; a_ = -math.pi/2 + k*math.pi/5
+        (ctx.move_to if k == 0 else ctx.line_to)(r_*math.cos(a_), 10+r_*math.sin(a_))
+    ctx.close_path(); ctx.fill()
+    ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(34); ctx.set_source_rgb(0.35, 0.25, 0.08)
+    tw = ctx.text_extents("POLICE")[4]; ctx.move_to(-tw/2, -95); ctx.show_text("POLICE")
+    ctx.restore()
+
 # ---------- scenes ----------
 def title_card(ctx, t, a):
     if a <= 0: return

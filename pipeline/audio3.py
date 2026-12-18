@@ -1,6 +1,6 @@
 import json, numpy as np, wave, soundfile as sf
 TL=json.load(open("timeline.json")); D=json.load(open("durs.json")); L=TL["lines"]
-order=["s1","s2","s3","s4","s5","s6","s7"]
+order=["s1","s2","s3","s4","s5","s6","s7","s8"]
 off={}; acc=0
 for s in order: off[s]=acc; acc+=round(D[s]*30)/30
 SR=44100; T=acc; N=int(SR*T); t=np.arange(N)/SR
@@ -40,9 +40,9 @@ def pad(notes,d,att=1.5,rel=1.5):
     return s*e
 chords=[[50,53,57],[46,50,53],[43,46,50],[45,49,52]]
 # story beats ("Night Shift Rules", interactive A/B part 1)
-b0=g("s3b"); b1=g("s5a")                # build: counting -> phone rings
-gap0=g("s5c")-0.2; rev=g("s6a")+0.4     # near-silence under the manager's whisper, then the smile
-ch=off["s7"]                            # the choice card
+b0=g("s3b"); b1=g("s6a")                # build: counting -> badge -> phone rings
+gap0=g("s6c")-0.2; rev=ge("s7a")-0.5    # near-silence under the manager's warning, then the knock
+ch=off["s8"]                            # the choice card
 x=0.3; i=0
 while x<gap0-0.5:
     c=chords[i%4]; d=min(4.6,gap0-x+1.0)
@@ -104,9 +104,10 @@ x=b0+0.3
 while x<b1:
     p=(x-b0)/(b1-b0); add(sfx,x,thump(),0.7); add(sfx,x+0.22,thump(),0.45); x+=1.0-0.55*p
 # phone rings
-for k in range(2): add(sfx,g("s5a")-0.3+k*2.2,bell(),0.18)
+for k in range(2): add(sfx,g("s6a")-0.3+k*2.2,bell(),0.18)
+add(sfx,g("s5b")+0.4,knock(),0.25)  # badge set down on the counter
 # knocking from inside the bathroom after the whisper
-for k in range(3): add(sfx,g("s5c")+L["s5c"][1]+0.1+k*0.28,knock(),0.6)
+for k in range(3): add(sfx,rev+k*0.3,knock(),0.7)
 add(sfx,rev,sting(3.0),0.5)
 # ticking clock under the choice
 x=ch+0.3

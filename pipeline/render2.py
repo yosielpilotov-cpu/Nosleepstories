@@ -75,28 +75,31 @@ def S4(ctx, t, f):
     cap(ctx, "s4b", "And asks for the bathroom key.", t, y=1520, size=62, col=RED, hold=2)
 
 def S5(ctx, t, f):
-    if t < st("s5c"):
-        wall_phone(ctx, t, f, ring=t < en("s5a")+0.3)
+    if t < st("s5b") - 0.2:
+        gas_store(ctx, t, f, lit=0.75, fig=dict(where="counter", eyeglow=0.3), zoom=1.06, zc=(540, 1100))
     else:
-        gas_store(ctx, t, f, lit=0.6, bath_glow=0.6+0.4*abs(math.sin(t*3)), zoom=1.35, zc=(935, 640))
-    cap(ctx, "s5a", "Then the store phone rings.", t, y=1460, size=62, hold=0.2)
-    cap(ctx, "s5b", "It's your manager.", t, y=1460, size=62, hold=0.2)
-    cap(ctx, "s5c", "\u201cDon't give him the key. I'm the one locked in the bathroom.\u201d", t, y=1460, size=60, italic=True, col=RED, hold=2)
+        badge_close(ctx, t, f, t0=st("s5b") - 0.1)
+    cap(ctx, "s5a", "You tell him no. Rule three.", t, y=1520, size=62, hold=0.2)
+    cap(ctx, "s5b", "He sets a police badge on the counter.", t, y=1520, size=62, hold=0.2)
+    cap(ctx, "s5c", "\u201cSomeone called 911 from that bathroom. Ten minutes ago.\u201d", t, y=1520, size=60, italic=True, col=RED, hold=2)
 
 def S6(ctx, t, f):
-    d = D["s6"]; sm = ease((t-0.3)/1.0)
-    if t > st("s6b"): shake(ctx, f, 4)
-    gas_store(ctx, t, f, lit=flicker(t, f, st("s6b"), d) * 0.75, fig=dict(where="counter", smile=sm, eyeglow=sm),
-              zoom=1.15+0.5*ease(t/d), zc=(540, 600))
-    cap(ctx, "s6a", "The man at the counter smiles.", t, y=1460, size=62, hold=0.2)
-    cap(ctx, "s6b", "\u201cHe's lying. Give me the key.\u201d", t, y=1460, size=64, italic=True, col=RED, hold=2)
+    wall_phone(ctx, t, f, ring=t < en("s6a") + 0.3)
+    cap(ctx, "s6a", "Then the store phone rings.", t, y=1460, size=62, hold=0.2)
+    cap(ctx, "s6b", "It's your manager.", t, y=1460, size=62, hold=0.2)
+    cap(ctx, "s6c", "\u201cDon't open that bathroom. No matter who asks.\u201d", t, y=1460, size=60, italic=True, col=RED, hold=2)
 
 def S7(ctx, t, f):
-    choice_card(ctx, t, f, st("s7b")-0.1, st("s7c")-0.1, st("s7d")-0.1, "Give him the key", "Tell him the bathroom is closed")
-    cap(ctx, "s7a", "What do you do?", t, y=1640, size=56, italic=True, col=(0.75, 0.72, 0.7), hold=0.3)
+    d = D["s7"]; kt = en("s7a") - 0.5
+    if kt < t < kt + 1.2: shake(ctx, f, 8)
+    gas_store(ctx, t, f, lit=0.6, bath_glow=0.5 + 0.5*abs(math.sin(t*3)), zoom=1.2 + 0.4*ease(t/d), zc=(935, 640))
+    cap(ctx, "s7a", "And from inside the bathroom\u2026 someone knocks.", t, y=1460, size=62, col=RED, hold=2)
 
+def S8(ctx, t, f):
+    choice_card(ctx, t, f, st("s8b")-0.1, st("s8c")-0.1, st("s8d")-0.1, "Give the officer the key", "Follow rule three. Keep it locked.")
+    cap(ctx, "s8a", "What do you do?", t, y=1640, size=56, italic=True, col=(0.75, 0.72, 0.7), hold=0.3)
 
-FN = {"s1": S1, "s2": S2, "s3": S3, "s4": S4, "s5": S5, "s6": S6, "s7": S7}
+FN = {"s1": S1, "s2": S2, "s3": S3, "s4": S4, "s5": S5, "s6": S6, "s7": S7, "s8": S8}
 if __name__ == "__main__":
     if sys.argv[1] == "stills":
         for a in sys.argv[2:]:
