@@ -117,7 +117,7 @@ def bedroom(ctx, t, f, phone_on=1.0, clock=True):
         ctx.set_source_rgba(0.75, 0.85, 1, phone_on); rrect(ctx, -52, -100, 104, 200, 12); ctx.fill()
     ctx.restore()
 
-def phone_close(ctx, t, f, msgs, header="Unknown", dead=False, light=1.0, glitch=0):
+def phone_close(ctx, t, f, msgs, header="Unknown", dead=False, light=1.0, glitch=0, ts="Today 3:17 AM", icon="?"):
     bg(ctx, (0.01, 0.012, 0.02))
     cx, cy, pw, ph = W/2, 820, 640, 1180
     if light > 0: glow(ctx, cx, cy, 800, (0.4, 0.55, 1), 0.28*light)
@@ -132,13 +132,13 @@ def phone_close(ctx, t, f, msgs, header="Unknown", dead=False, light=1.0, glitch
     ctx.set_source_rgba(0.12, 0.12, 0.15, light); ctx.rectangle(sx, sy, sw, 190); ctx.fill()
     ctx.set_source_rgba(0.35, 0.35, 0.4, light); ctx.arc(cx, sy+80, 42, 0, 2*math.pi); ctx.fill()
     ctx.set_source_rgba(0.12, 0.12, 0.15, light); ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(44)
-    ctx.move_to(cx-14, sy+96); ctx.show_text("?")
+    tw0 = ctx.text_extents(icon)[4]; ctx.move_to(cx-tw0/2, sy+96); ctx.show_text(icon)
     ctx.select_font_face("DejaVu Sans", 0, 0); ctx.set_font_size(32)
     ctx.set_source_rgba(0.85, 0.85, 0.9, light)
     tw = ctx.text_extents(header)[4]; ctx.move_to(cx-tw/2, sy+165); ctx.show_text(header)
     # time stamp
     ctx.set_font_size(26); ctx.set_source_rgba(0.5, 0.5, 0.55, light)
-    ts = "Today 3:17 AM"; tw = ctx.text_extents(ts)[4]; ctx.move_to(cx-tw/2, sy+250); ctx.show_text(ts)
+    tw = ctx.text_extents(ts)[4]; ctx.move_to(cx-tw/2, sy+250); ctx.show_text(ts)
     # bubbles
     y = sy + 300
     ctx.set_font_size(46)
@@ -225,6 +225,154 @@ def door_locks(ctx, t, f, locks):
         ctx.set_source_rgb(0.55, 0.5, 0.35); rrect(ctx, -40, -30, 80, 60, 10); ctx.fill()
         ctx.set_source_rgb(0.25, 0.22, 0.15); ctx.rectangle(-110*p, -10, 70*p, 20); ctx.fill()
         ctx.restore()
+
+
+# ---------- doorbell-camera story pieces ----------
+NV = (0.72, 0.82, 0.76)  # night-vision tint
+def nvc(ctx, v, a=1.0):  # grey level in night-vision palette
+    ctx.set_source_rgba(v*NV[0], v*NV[1], v*NV[2], a)
+
+def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0):
+    """Silhouette standing with feet at (x,y), scale s (1 = 420 px tall)."""
+    h = 420*s; ctx.save(); ctx.translate(x, y)
+    sw = math.sin(walk*8)*0.06*s*420 if walk else 0
+    ctx.set_source_rgb(0.015, 0.018, 0.017)
+    # legs
+    ctx.move_to(-38*s, -h*0.48); ctx.line_to(-30*s+sw, 0); ctx.line_to(-8*s+sw, 0); ctx.line_to(-2*s, -h*0.45); ctx.close_path(); ctx.fill()
+    ctx.move_to(38*s, -h*0.48); ctx.line_to(30*s-sw, 0); ctx.line_to(8*s-sw, 0); ctx.line_to(2*s, -h*0.45); ctx.close_path(); ctx.fill()
+    # torso + arms
+    ctx.move_to(-62*s, -h*0.80); ctx.curve_to(-70*s, -h*0.6, -58*s, -h*0.5, -44*s, -h*0.44)
+    ctx.line_to(44*s, -h*0.44); ctx.curve_to(58*s, -h*0.5, 70*s, -h*0.6, 62*s, -h*0.80); ctx.close_path(); ctx.fill()
+    for sd in (-1, 1):
+        ctx.move_to(sd*60*s, -h*0.79); ctx.line_to(sd*76*s, -h*0.52); ctx.line_to(sd*66*s, -h*0.40); ctx.line_to(sd*52*s, -h*0.55); ctx.close_path(); ctx.fill()
+    # neck + head
+    ctx.rectangle(-14*s, -h*0.86, 28*s, h*0.08); ctx.fill()
+    ctx.save(); ctx.translate(0, -h*0.91); ctx.scale(1, 1.18); ctx.arc(0, 0, 40*s, 0, 2*math.pi); ctx.restore(); ctx.fill()
+    if facing == "toward":
+        hy = -h*0.92
+        for dx in (-15*s, 15*s):
+            if eyeglow > 0: glow(ctx, dx, hy, 34*s, (1, 1, 0.95), 0.5*eyeglow)
+            ctx.set_source_rgba(0.95, 1, 0.95, 0.35 + 0.65*eyeglow); ctx.arc(dx, hy, 5.5*s, 0, 2*math.pi); ctx.fill()
+        if smile > 0:
+            ctx.set_source_rgba(0.95, 1, 0.95, smile); ctx.set_line_width(4.5*s)
+            ctx.arc(0, hy+6*s, 26*s*(0.6+0.4*smile), 0.18*math.pi, 0.82*math.pi); ctx.stroke()
+            ctx.set_line_width(2*s)
+            for k in range(-3, 4):
+                ctx.move_to(k*6*s, hy+22*s); ctx.line_to(k*6*s, hy+30*s*(0.7+0.3*smile)); ctx.stroke()
+    ctx.restore()
+
+def fig_at(p):
+    """driveway position p: 0 = porch (near cam), 1 = end of driveway"""
+    y = 1500 + (660-1500)*(1-(1-p)**1.6); s = 1.55*(1-p) + 0.42*p
+    return W/2 + 40*(p), y, s
+
+def doorcam(ctx, t, f, fig=None, porch=1.0, clock="12/18  03:02:14", live=True, zoom=1.0, zc=(540, 900)):
+    """Fisheye night-vision feed of a front porch + driveway. fig = dict(p=..,facing=..,smile=..,eyeglow=..,walk=..)"""
+    bg(ctx, (0.02, 0.025, 0.023))
+    ctx.save(); ctx.translate(*zc); ctx.scale(zoom, zoom); ctx.translate(-zc[0], -zc[1])
+    # sky + houses across the street
+    nvc(ctx, 0.07); ctx.rectangle(-200, -200, W+400, 760); ctx.fill()
+    nvc(ctx, 0.035)
+    for hx, hw, hh in ((-60, 300, 190), (260, 260, 240), (540, 320, 170), (880, 320, 220)):
+        ctx.move_to(hx, 560); ctx.line_to(hx, 560-hh); ctx.line_to(hx+hw/2, 560-hh-90); ctx.line_to(hx+hw, 560-hh); ctx.line_to(hx+hw, 560); ctx.close_path(); ctx.fill()
+    nvc(ctx, 0.12); 
+    for wx, wy in ((90, 470), (380, 440), (640, 480), (990, 450)): ctx.rectangle(wx, wy, 40, 34); ctx.fill()
+    # street
+    nvc(ctx, 0.10); ctx.rectangle(-200, 560, W+400, 90); ctx.fill()
+    # lawn
+    nvc(ctx, 0.06); ctx.rectangle(-200, 650, W+400, 1400); ctx.fill()
+    # streetlamp
+    nvc(ctx, 0.02); ctx.rectangle(866, 300, 10, 300); ctx.fill()
+    glow(ctx, 871, 300, 220, (0.75, 0.85, 0.8), 0.35); glow(ctx, 871, 600, 160, (0.75, 0.85, 0.8), 0.12)
+    # driveway (perspective)
+    nvc(ctx, 0.16); ctx.move_to(470, 650); ctx.line_to(630, 650); ctx.line_to(1000, 1560); ctx.line_to(80, 1560); ctx.close_path(); ctx.fill()
+    nvc(ctx, 0.12, 0.6); ctx.set_line_width(3)
+    for k in range(1, 7):
+        yy = 650 + (1560-650)*(k/7)**1.5; ww = 80 + 380*(k/7)**1.5
+        ctx.move_to(550-ww, yy); ctx.line_to(550+ww, yy); ctx.stroke()
+    # bushes
+    nvc(ctx, 0.03)
+    for bx, by, br in ((90, 900, 120), (960, 950, 140), (30, 1120, 150), (1060, 1200, 170)):
+        ctx.arc(bx, by, br, 0, 2*math.pi); ctx.fill()
+    # porch floor + step + mat (near camera)
+    nvc(ctx, 0.20*porch+0.05); ctx.rectangle(-200, 1560, W+400, 600); ctx.fill()
+    nvc(ctx, 0.08); ctx.rectangle(-200, 1555, W+400, 16); ctx.fill()
+    nvc(ctx, 0.10); ctx.move_to(330, 1700); ctx.line_to(750, 1700); ctx.line_to(800, 1960); ctx.line_to(280, 1960); ctx.close_path(); ctx.fill()
+    if porch > 0: glow(ctx, W/2, 1900, 700, (0.75, 0.85, 0.8), 0.18*porch)
+    if fig:
+        x, y, s = fig_at(fig.get("p", 0.5))
+        ctx.set_source_rgba(0, 0, 0, 0.35); ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.18); ctx.arc(0, 0, 90*s, 0, 2*math.pi); ctx.restore(); ctx.fill()
+        figure(ctx, x, y, s, facing=fig.get("facing", "away"), smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0), t=t, walk=fig.get("walk", 0))
+    ctx.restore()
+    # fisheye darkening + scanlines + noise bands
+    g = cairo.RadialGradient(W/2, 900, 380, W/2, 900, 1000)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0); g.add_color_stop_rgba(1, 0, 0, 0, 0.85); ctx.set_source(g); ctx.paint()
+    ctx.set_source_rgba(0, 0, 0, 0.18)
+    for yy in range(0, H, 6): ctx.rectangle(0, yy, W, 2)
+    ctx.fill()
+    r = random.Random(f)
+    if r.random() > 0.85:
+        by = r.uniform(200, 1700); ctx.set_source_rgba(0.8, 0.9, 0.85, 0.06); ctx.rectangle(0, by, W, r.uniform(8, 40)); ctx.fill()
+    # HUD (kept above the caption zone)
+    ctx.select_font_face(MONO, 0, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(34)
+    ctx.set_source_rgba(0.9, 0.95, 0.9, 0.85); ctx.move_to(70, 200); ctx.show_text("FRONT DOOR")
+    if live:
+        if int(t*2) % 2 == 0: ctx.set_source_rgba(0.95, 0.12, 0.1, 0.95); ctx.arc(862, 188, 12, 0, 2*math.pi); ctx.fill()
+        ctx.set_source_rgba(0.9, 0.95, 0.9, 0.85); ctx.move_to(884, 200); ctx.show_text("LIVE")
+    ctx.set_font_size(30); ctx.set_source_rgba(0.9, 0.95, 0.9, 0.8); ctx.move_to(70, 1250); ctx.show_text(clock)
+    ctx.set_source_rgba(0.9, 0.95, 0.9, 0.6); ctx.set_line_width(4)
+    for (cx_, cy_, dx, dy) in ((50, 140, 1, 1), (1030, 140, -1, 1), (50, 1280, 1, -1), (1030, 1280, -1, -1)):
+        ctx.move_to(cx_, cy_+dy*50); ctx.line_to(cx_, cy_); ctx.line_to(cx_+dx*50, cy_); ctx.stroke()
+
+def couch_watch(ctx, t, f, feed=None, zoom=1.0, tv=0.0):
+    """Over-the-shoulder: someone on a couch in the dark watching the feed on a phone."""
+    bg(ctx, (0.012, 0.014, 0.022))
+    ctx.save(); zc = (640, 820); ctx.translate(*zc); ctx.scale(zoom, zoom); ctx.translate(-zc[0], -zc[1])
+    # window with blinds (back wall)
+    ctx.set_source_rgba(0.22, 0.28, 0.4, 0.45); ctx.rectangle(120, 250, 260, 380); ctx.fill()
+    ctx.set_source_rgba(0.012, 0.014, 0.022, 1)
+    for i in range(10): ctx.rectangle(120, 250 + i*38 + 24, 260, 14); ctx.fill()
+    # front door far right, with a sliver of light under it
+    ctx.set_source_rgb(0.04, 0.035, 0.035); ctx.rectangle(820, 330, 220, 520); ctx.fill()
+    ctx.set_source_rgba(0.6, 0.7, 0.65, 0.25); ctx.rectangle(820, 846, 220, 5); ctx.fill()
+    ctx.set_source_rgb(0.25, 0.22, 0.14); ctx.arc(845, 600, 9, 0, 2*math.pi); ctx.fill()
+    # couch back
+    ctx.set_source_rgb(0.035, 0.035, 0.05); rrect(ctx, -80, 1020, 1240, 520, 60); ctx.fill()
+    ctx.set_source_rgb(0.05, 0.05, 0.068); rrect(ctx, -80, 980, 1240, 120, 50); ctx.fill()
+    # phone glow + phone
+    px, py = 640, 900
+    glow(ctx, px, py, 420, (0.55, 0.7, 0.65), 0.35)
+    ctx.save(); ctx.translate(px, py); ctx.rotate(-0.06)
+    ctx.set_source_rgb(0.02, 0.02, 0.025); rrect(ctx, -110, -200, 220, 400, 26); ctx.fill()
+    ctx.set_source_rgb(0.13, 0.16, 0.14); rrect(ctx, -98, -186, 196, 372, 18); ctx.fill()
+    if feed is not None:
+        ctx.set_source_rgb(0.2, 0.25, 0.22); ctx.move_to(-20, -120); ctx.line_to(20, -120); ctx.line_to(80, 150); ctx.line_to(-80, 150); ctx.close_path(); ctx.fill()
+        fp = feed.get("p", None)
+        if fp is not None:
+          fy = 150 - 270*fp; fs = 0.32*(1-fp) + 0.1*fp
+          figure(ctx, 0, fy, fs, facing=feed.get("facing", "away"), smile=feed.get("smile", 0), eyeglow=feed.get("eyeglow", 0))
+    ctx.set_source_rgba(0.95, 0.15, 0.1, 0.9 if int(t*2) % 2 == 0 else 0.2); ctx.arc(-70, -160, 6, 0, 2*math.pi); ctx.fill()
+    ctx.restore()
+    # head + shoulders silhouette in front of phone (over the shoulder)
+    ctx.set_source_rgb(0.005, 0.006, 0.01)
+    ctx.save(); ctx.translate(300, 1020); ctx.scale(1, 1.15); ctx.arc(0, 0, 135, 0, 2*math.pi); ctx.restore(); ctx.fill()
+    ctx.move_to(-100, 1500); ctx.curve_to(-60, 1180, 80, 1120, 300, 1130); ctx.curve_to(520, 1120, 640, 1180, 700, 1500); ctx.close_path(); ctx.fill()
+    ctx.restore()
+
+def door_turn(ctx, t, f, turn_t, shake_amt=0):
+    """Front door from inside, all locks engaged; at turn_t the knob and deadbolt start turning."""
+    if t > turn_t: shake(ctx, f, shake_amt)
+    door_locks(ctx, t, f, [-9, -9, -9])
+    a = clamp((t - turn_t)/1.2)
+    # deadbolt thumb-turn rotating
+    ctx.save(); ctx.translate(760, 420); ctx.rotate(a*math.pi/2)
+    ctx.set_source_rgb(0.75, 0.68, 0.45); rrect(ctx, -8, -34, 16, 68, 6); ctx.fill(); ctx.restore()
+    # key glint from outside through the keyhole
+    if t > turn_t - 0.4:
+        glow(ctx, 770, 760, 80, (1, 0.95, 0.8), 0.5*clamp((t-turn_t+0.4)/0.4))
+    # thin line of light as the door starts to give
+    if a > 0.6:
+        ctx.set_source_rgba(0.7, 0.8, 0.75, 0.5*(a-0.6)/0.4); ctx.rectangle(836, 200, 6, 1270); ctx.fill()
 
 # ---------- scenes ----------
 def title_card(ctx, t, a):

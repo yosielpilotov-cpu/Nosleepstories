@@ -30,3 +30,9 @@ Posting details and account info are kept out of this public repo; they are in t
 ## Caption template
 Title: "<hook line>… 😨 #shorts"
 Caption: two lines of hook + "Part 2? Follow so you don't miss it." + #horrorstory #scarystories #creepypasta #horror #3am #scary #horrortok #shorts
+
+## Notes per story
+- The 3:17 Texts: scene/timeline/mix files are in git history (commit dae4a9e).
+- The Doorbell Clip (2026-12-18): new reusable drawings in render.py: `doorcam` (night-vision doorbell feed with HUD), `figure` (silhouette that can turn and smile), `couch_watch` (over-the-shoulder phone feed), `door_turn` (lock turning). `phone_close` now takes `ts` and `icon`. render2.py / build_tl.py / audio3.py hold the latest story; older versions are in git history.
+- Retention lesson: The 3:17 Texts (~55 s) had a ~1% TikTok full-watch rate, so keep Shorts ~45 s with the hook spoken from t≈0.15 s.
+- Final encode adds `-af loudnorm=I=-14:TP=-1.5` for social loudness.
