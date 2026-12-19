@@ -84,10 +84,18 @@ def tick():
     n=int(0.05*SR); tt=np.arange(n)/SR; return np.sin(2*np.pi*2000*tt)*np.exp(-tt*120)
 def click():
     n=int(0.12*SR); tt=np.arange(n)/SR; return rng.standard_normal(n)*np.exp(-tt*80)+np.sin(2*np.pi*900*tt)*np.exp(-tt*60)
-def scrape(d=1.2):  # metal on metal (lockpick)
-    n=int(d*SR); tt=np.arange(n)/SR; f0=2400+600*np.sin(2*np.pi*3*tt)
-    s=np.sin(2*np.pi*np.cumsum(f0)/SR)*(rng.random(n)>0.4)*0.4+lp(rng.standard_normal(n),2)*0.3
-    return s*env(n,0.05,0.2)
+def scrape(d=1.2):  # lockpick scratching: band-passed noise grains + tiny metallic ticks (no tonal whine)
+    n=int(d*SR); out=np.zeros(n); x=0.0
+    while x<d-0.08:
+        g=int(rng.uniform(0.03,0.09)*SR); nz=rng.standard_normal(g)
+        band=lp(nz,2)-lp(nz,10)                       # rough 2-9 kHz band
+        e=np.sin(np.linspace(0,np.pi,g))**2
+        i=int(x*SR); out[i:i+g]+=band[:n-i]*e[:n-i]*rng.uniform(0.4,1.0)
+        if rng.random()>0.5:                          # small metallic tick
+            m=int(0.03*SR); tt=np.arange(m)/SR; f0=rng.uniform(3000,4500)
+            out[i:i+m]+=0.25*np.sin(2*np.pi*f0*tt)*np.exp(-tt*150)[:n-i] if i+m<=n else 0
+        x+=rng.uniform(0.06,0.18)
+    return out*env(n,0.02,0.1)
 def picking(at,dur,gn):
     x=at
     while x<at+dur: add(sfx,x,click(),gn*rng.uniform(0.5,1.0)); x+=rng.uniform(0.12,0.35)
@@ -101,7 +109,7 @@ def rewind(d=1.2):
     return lp(np.sin(2*np.pi*np.cumsum(f0)/SR)*0.5+rng.standard_normal(n)*0.3,3)*env(n,0.05,0.2)
 # cold open: hit + lock being picked + the RUN text
 add(sfx,0.0,sting(2.0),0.55); add(sfx,0.0,thump(),0.9)
-picking(0.1,hook_end-0.3,0.35); add(sfx,0.3,scrape(1.0),0.15)
+picking(0.1,hook_end-0.3,0.3); add(sfx,0.3,scrape(1.2),0.22)
 add(sfx,g("s1b")+1.2,buzz(),0.22); add(sfx,g("s1b")+1.25,ping(),0.12)
 add(sfx,off["s2"],rewind(min(1.4,D["s2"])),0.25)
 # messages
@@ -113,7 +121,7 @@ x=b0+0.3
 while x<b1:
     p=(x-b0)/(b1-b0); add(sfx,x,thump(),0.7); add(sfx,x+0.22,thump(),0.45); x+=1.0-0.55*p
 # the scratch at the front door, then picking
-add(sfx,g("s7a")+1.3,scrape(1.4),0.3); picking(g("s7a")+2.8,off["s8"]-g("s7a")-2.8,0.4)
+add(sfx,g("s7a")+1.3,scrape(1.5),0.35); picking(g("s7a")+2.8,off["s8"]-g("s7a")-2.8,0.4)
 add(sfx,lock,sting(3.0),0.45)
 n=int(1.6*SR); gl=rng.standard_normal(n)*(rng.random(n//800+1).repeat(800)[:n]>0.5); add(sfx,g("s8a")+0.6,gl*env(n,0.01,0.05),0.12)
 x=ch+0.3
