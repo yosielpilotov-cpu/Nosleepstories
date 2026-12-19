@@ -84,21 +84,46 @@ def tick():
     n=int(0.05*SR); tt=np.arange(n)/SR; return np.sin(2*np.pi*2000*tt)*np.exp(-tt*120)
 def click():
     n=int(0.12*SR); tt=np.arange(n)/SR; return rng.standard_normal(n)*np.exp(-tt*80)+np.sin(2*np.pi*900*tt)*np.exp(-tt*60)
-def scrape(d=1.2):  # lockpick scratching: band-passed noise grains + tiny metallic ticks (no tonal whine)
-    n=int(d*SR); out=np.zeros(n); x=0.0
-    while x<d-0.08:
-        g=int(rng.uniform(0.03,0.09)*SR); nz=rng.standard_normal(g)
-        band=lp(nz,2)-lp(nz,10)                       # rough 2-9 kHz band
-        e=np.sin(np.linspace(0,np.pi,g))**2
-        i=int(x*SR); out[i:i+g]+=band[:n-i]*e[:n-i]*rng.uniform(0.4,1.0)
-        if rng.random()>0.5:                          # small metallic tick
-            m=int(0.03*SR); tt=np.arange(m)/SR; f0=rng.uniform(3000,4500)
-            out[i:i+m]+=0.25*np.sin(2*np.pi*f0*tt)*np.exp(-tt*150)[:n-i] if i+m<=n else 0
-        x+=rng.uniform(0.06,0.18)
-    return out*env(n,0.02,0.1)
+from scipy.signal import butter, lfilter, sosfilt
+# --- lockpick (v2, 2026-12-19, after user feedback): small resonant metal ticks from the pins, dry friction of the pick
+# in the keyway, the odd heavier pin "set" click, all heard from down the hall (low-passed, small room). No hiss bursts, no beeps.
+lock_trk=np.zeros(N)
+def lk_add(at,sig,gn=1.0):
+    i=int(at*SR); j=min(N,i+len(sig))
+    if 0<=i<N: lock_trk[i:j]+=gn*sig[:j-i]
+def reson(x,f,tau):
+    r=np.exp(-1/(tau*SR)); w=2*np.pi*f/SR
+    return lfilter([1-r],[1,-2*r*np.cos(w),r*r],x)
+def metal_tick(size=1.0,gn=1.0):
+    n=int(0.06*SR); ex=np.zeros(n); k=int(0.0015*SR); ex[:k]=rng.standard_normal(k)*np.linspace(1,0,k)
+    out=np.zeros(n)
+    for f,tau,w in ((2150,0.006,1.0),(3420,0.004,0.7),(4780,0.003,0.5),(6300,0.002,0.3)):   # very short rings: dry, not tonal
+        out+=w*reson(ex,f*size*rng.uniform(0.85,1.15),tau*rng.uniform(0.7,1.3))
+    out=out/np.max(np.abs(out))+0.35*ex   # plus the raw tap
+    return out/np.max(np.abs(out))*gn
+BP_FR=butter(2,[700,3200],btype='band',fs=SR,output='sos')
+def friction(d,gn=0.12):
+    n=int(d*SR); nz=sosfilt(BP_FR,rng.standard_normal(n))
+    am=lp(np.abs(rng.standard_normal(n)),int(0.01*SR)); am/=np.max(am)
+    return nz/np.max(np.abs(nz))*am*np.sin(np.linspace(0,np.pi,n))*gn
+def pin_set():
+    n=int(0.08*SR); tt=np.arange(n)/SR
+    tock=sosfilt(butter(2,[150,500],btype='band',fs=SR,output='sos'),rng.standard_normal(n))*np.exp(-tt*90)
+    mt=np.zeros(n); m=metal_tick(0.72,1.0); mt[:len(m)]=m
+    return mt+0.8*tock/np.max(np.abs(tock))
+def rake(at,d,gn):
+    lk_add(at,friction(d),gn); x=at
+    while x<at+d: lk_add(x,metal_tick(rng.uniform(0.9,1.15),rng.uniform(0.25,0.6)),gn); x+=rng.uniform(0.03,0.07)
 def picking(at,dur,gn):
     x=at
-    while x<at+dur: add(sfx,x,click(),gn*rng.uniform(0.5,1.0)); x+=rng.uniform(0.12,0.35)
+    while x<at+dur-0.2:
+        d=rng.uniform(0.2,0.45); rake(x,min(d,at+dur-x),gn); x+=d+rng.uniform(0.12,0.4)
+        if rng.random()<0.35 and x<at+dur: lk_add(x,pin_set(),gn*0.9); x+=rng.uniform(0.2,0.4)
+def scrape(d=1.2):  # the slow "metal on metal": the pick sliding into the keyway, a few ticks over it
+    out=friction(d,0.35); x=0.05
+    while x<d-0.1:
+        m=metal_tick(rng.uniform(0.85,1.0),rng.uniform(0.2,0.45)); i=int(x*SR); j=min(len(out),i+len(m)); out[i:j]+=m[:j-i]; x+=rng.uniform(0.09,0.2)
+    return out
 def buzz(d=0.7):
     n=int(d*SR); tt=np.arange(n)/SR; s=np.sign(np.sin(2*np.pi*170*tt))*0.5+np.sin(2*np.pi*340*tt)*0.3
     return lp(s*((tt%0.45)<0.3),8)*env(n,0.01,0.05)
@@ -109,7 +134,7 @@ def rewind(d=1.2):
     return lp(np.sin(2*np.pi*np.cumsum(f0)/SR)*0.5+rng.standard_normal(n)*0.3,3)*env(n,0.05,0.2)
 # cold open: hit + lock being picked + the RUN text
 add(sfx,0.0,sting(2.0),0.55); add(sfx,0.0,thump(),0.9)
-picking(0.1,hook_end-0.3,0.3); add(sfx,0.3,scrape(1.2),0.22)
+picking(0.1,hook_end-0.3,0.5); lk_add(0.3,scrape(1.0),0.4)
 add(sfx,g("s1b")+1.2,buzz(),0.22); add(sfx,g("s1b")+1.25,ping(),0.12)
 add(sfx,off["s2"],rewind(min(1.4,D["s2"])),0.25)
 # messages
@@ -121,7 +146,11 @@ x=b0+0.3
 while x<b1:
     p=(x-b0)/(b1-b0); add(sfx,x,thump(),0.7); add(sfx,x+0.22,thump(),0.45); x+=1.0-0.55*p
 # the scratch at the front door, then picking
-add(sfx,g("s7a")+1.3,scrape(1.5),0.35); picking(g("s7a")+2.8,off["s8"]-g("s7a")-2.8,0.4)
+lk_add(g("s7a")+1.3,scrape(1.3),0.55); picking(g("s7a")+2.8,off["s8"]-g("s7a")-2.8,0.6)
+# heard from the front door: low-pass ~5 kHz + a short small-room tail
+lock_trk=sosfilt(butter(2,5000,fs=SR,output='sos'),lock_trk)
+rn=int(0.3*SR); rir=rng.standard_normal(rn)*np.exp(-np.arange(rn)/SR*18); rir[0]=6
+from scipy.signal import fftconvolve; lock_trk=fftconvolve(lock_trk,rir)[:N]/6; sfx+=lock_trk*1.3
 add(sfx,lock,sting(3.0),0.45)
 n=int(1.6*SR); gl=rng.standard_normal(n)*(rng.random(n//800+1).repeat(800)[:n]>0.5); add(sfx,g("s8a")+0.6,gl*env(n,0.01,0.05),0.12)
 x=ch+0.3
