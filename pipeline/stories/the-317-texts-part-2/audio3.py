@@ -85,7 +85,7 @@ def tick():
 def click():
     n=int(0.12*SR); tt=np.arange(n)/SR; return rng.standard_normal(n)*np.exp(-tt*80)+np.sin(2*np.pi*900*tt)*np.exp(-tt*60)
 from scipy.signal import butter, lfilter, sosfilt
-# --- lockpick (v2, 2026-12-19, after user feedback): small resonant metal ticks from the pins, dry friction of the pick
+# --- lockpick (v3 = clear multiple clicks, after user feedback; v2, 2026-12-19, after user feedback): small resonant metal ticks from the pins, dry friction of the pick
 # in the keyway, the odd heavier pin "set" click, all heard from down the hall (low-passed, small room). No hiss bursts, no beeps.
 lock_trk=np.zeros(N)
 def lk_add(at,sig,gn=1.0):
@@ -111,18 +111,25 @@ def pin_set():
     tock=sosfilt(butter(2,[150,500],btype='band',fs=SR,output='sos'),rng.standard_normal(n))*np.exp(-tt*90)
     mt=np.zeros(n); m=metal_tick(0.72,1.0); mt[:len(m)]=m
     return mt+0.8*tock/np.max(np.abs(tock))
-def rake(at,d,gn):
-    lk_add(at,friction(d),gn); x=at
-    while x<at+d: lk_add(x,metal_tick(rng.uniform(0.9,1.15),rng.uniform(0.25,0.6)),gn); x+=rng.uniform(0.03,0.07)
-def picking(at,dur,gn):
+def lock_click(gn=1.0):   # one clear pin click: sharp tap + short metallic body + a little low knock
+    n=int(0.07*SR); tt=np.arange(n)/SR; m=metal_tick(rng.uniform(0.75,1.0),1.0)
+    out=np.zeros(n); out[:len(m)]=m
+    knock=sosfilt(butter(2,[300,900],btype='band',fs=SR,output='sos'),rng.standard_normal(n))*np.exp(-tt*140)
+    return (out+0.5*knock/np.max(np.abs(knock)))*gn
+def picking(at,dur,gn):   # v3 (user: "multiple clicks"): distinct clicks in irregular runs, some double clicks, tiny friction only
     x=at
-    while x<at+dur-0.2:
-        d=rng.uniform(0.2,0.45); rake(x,min(d,at+dur-x),gn); x+=d+rng.uniform(0.12,0.4)
-        if rng.random()<0.35 and x<at+dur: lk_add(x,pin_set(),gn*0.9); x+=rng.uniform(0.2,0.4)
-def scrape(d=1.2):  # the slow "metal on metal": the pick sliding into the keyway, a few ticks over it
-    out=friction(d,0.35); x=0.05
-    while x<d-0.1:
-        m=metal_tick(rng.uniform(0.85,1.0),rng.uniform(0.2,0.45)); i=int(x*SR); j=min(len(out),i+len(m)); out[i:j]+=m[:j-i]; x+=rng.uniform(0.09,0.2)
+    while x<at+dur-0.1:
+        k=rng.integers(3,7)
+        for _ in range(k):
+            if x>=at+dur: break
+            lk_add(x,lock_click(rng.uniform(0.6,1.0)),gn)
+            if rng.random()<0.25: lk_add(x+rng.uniform(0.035,0.06),lock_click(rng.uniform(0.35,0.6)),gn)   # double click
+            x+=rng.uniform(0.09,0.2)
+        lk_add(x-0.1,friction(0.15,0.05),gn); x+=rng.uniform(0.2,0.45)
+def scrape(d=1.2):  # the "metal on metal" moment: a quick run of clicks
+    n=int(d*SR); out=np.zeros(n); x=0.0
+    while x<d-0.08:
+        c=lock_click(rng.uniform(0.5,1.0)); i=int(x*SR); j=min(n,i+len(c)); out[i:j]+=c[:j-i]; x+=rng.uniform(0.08,0.16)
     return out
 def buzz(d=0.7):
     n=int(d*SR); tt=np.arange(n)/SR; s=np.sign(np.sin(2*np.pi*170*tt))*0.5+np.sin(2*np.pi*340*tt)*0.3
@@ -148,15 +155,15 @@ while x<b1:
 # the scratch at the front door, then picking
 lk_add(g("s7a")+1.3,scrape(1.3),0.55); picking(g("s7a")+2.8,off["s8"]-g("s7a")-2.8,0.6)
 # heard from the front door: low-pass ~5 kHz + a short small-room tail
-lock_trk=sosfilt(butter(2,5000,fs=SR,output='sos'),lock_trk)
-rn=int(0.3*SR); rir=rng.standard_normal(rn)*np.exp(-np.arange(rn)/SR*18); rir[0]=6
-from scipy.signal import fftconvolve; lock_trk=fftconvolve(lock_trk,rir)[:N]/6; sfx+=lock_trk*1.3
+lock_trk=sosfilt(butter(2,8000,fs=SR,output='sos'),lock_trk)
+rn=int(0.3*SR); rir=rng.standard_normal(rn)*np.exp(-np.arange(rn)/SR*30); rir[0]=10
+from scipy.signal import fftconvolve; lock_trk=fftconvolve(lock_trk,rir)[:N]/10; lock_trk/=np.max(np.abs(lock_trk))   # mixed on its own below, so its clicks stay clear
 add(sfx,lock,sting(3.0),0.45)
 n=int(1.6*SR); gl=rng.standard_normal(n)*(rng.random(n//800+1).repeat(800)[:n]>0.5); add(sfx,g("s8a")+0.6,gl*env(n,0.01,0.05),0.12)
 x=ch+0.3
 while x<T-0.5: add(sfx,x,tick(),0.12); x+=0.5
 bed=mus*0.55+amb*0.25+sfx; bed/=np.max(np.abs(bed))
 ve=lp(np.abs(voice),int(0.15*SR)); duck=1-0.5*np.clip(ve/0.05,0,1)
-mix=bed*duck*0.55+voice; mix=mix/np.max(np.abs(mix))*0.95
+mix=bed*duck*0.55+lock_trk*0.42*(1-0.3*np.clip(ve/0.05,0,1))+voice; mix=mix/np.max(np.abs(mix))*0.95
 with wave.open('audio3.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes())
 print(T)
