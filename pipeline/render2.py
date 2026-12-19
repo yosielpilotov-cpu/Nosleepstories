@@ -1,4 +1,4 @@
-# Scenes for "Night Shift Rules" (2026-12-18, interactive A/B Part 1). Earlier stories' scene files live in git history.
+# Scenes for "The Doorbell Clip" v2 (2026-12-19): climax-first hook, user's voice, A/B choice. Per-story copies live in pipeline/stories/<slug>/.
 import json, sys, random, math
 import render as R
 from render import *
@@ -26,7 +26,7 @@ def cap(ctx, k, text, t, y=1560, size=60, hold=None, **kw):
     ctx.restore()
 
 RED = (1, 0.55, 0.5)
-def title(ctx, t, a, txt="NIGHT SHIFT RULES"):
+def title(ctx, t, a, txt="THE DOORBELL CLIP"):
     if a <= 0: return
     ctx.save(); ctx.select_font_face(SERIF, 0, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(84)
     tw = ctx.text_extents(txt)[4]; jit = random.Random(int(t*30)).uniform(-3, 3)
@@ -44,59 +44,68 @@ def banner(ctx, t, t0, head, body):
     ctx.select_font_face("DejaVu Sans", 0, 0); ctx.set_font_size(34); ctx.set_source_rgba(0.85, 0.85, 0.9, 1); ctx.move_to(225, 215); ctx.show_text(body)
     ctx.restore()
 
-def flicker(t, f, t0, t1):
-    if t0 < t < t1: return 1.0 if random.Random(f).random() > 0.35 else 0.1
-    return 1.0
-
-def S1(ctx, t, f):
+def S1(ctx, t, f):  # HOOK = the climax: it is at your door, staring into the camera
     d = D["s1"]
-    gas_store(ctx, t, f, lit=1.0, zoom=1+0.08*t/d, zc=(540, 800))
-    title(ctx, t, fade(t, 0.0, d-0.1, 0.3), "NIGHT SHIFT RULES")
-    cap(ctx, "s1a", "Your first night shift at the gas station comes with a note taped to the register.", t, y=1460, size=58, hold=2)
+    if t < 0.35: shake(ctx, f, 10)
+    x, y, s = fig_at(0.02)
+    doorcam(ctx, t, f, fig=dict(p=0.02, facing="toward", eyeglow=0.8 + 0.2*math.sin(t*6), smile=ease((t-st("s1b"))/0.6)),
+            clock="12/19  04:11:%02d" % (3+int(t)), zoom=1.55 + 0.1*t/d, zc=(x, y-0.9*420*s))
+    hook_text(ctx, t, [("SOMEONE WITH YOUR FACE IS AT YOUR DOOR.", None)], y=330, size=70, t0=-1)
+    if t > st("s1b") - 0.1: hook_text(ctx, t, [("IT SAYS YOU'RE THE FAKE.", (1, 0.4, 0.35))], y=1480, size=72, t0=st("s1b")-0.1)
 
 def S2(ctx, t, f):
-    rules_note(ctx, t, f, [("1. Never restock after 3 AM.", st("s2a")+0.5),
-                           ("2. If the lights flicker, count the customers.", st("s2b")+0.4),
-                           ("3. NEVER give anyone the bathroom key.", st("s2c")+0.5)])
+    time_card(ctx, t, f, "ONE HOUR EARLIER\u2026")
 
 def S3(ctx, t, f):
-    d = D["s3"]; lit = flicker(t, f, st("s3a")+0.9, en("s3a")+0.4)
-    seen = t > st("s3b") + 1.2
-    gas_store(ctx, t, f, lit=lit if t < en("s3a")+0.4 else 0.75, fig=dict(where="aisle") if seen and lit > 0.5 else None,
-              zoom=1+0.25*ease((t-st("s3b"))/(d-st("s3b"))) if t > st("s3b") else 1, zc=(640, 850))
-    cap(ctx, "s3a", "3:12 AM. The lights flicker.", t, y=1460, size=64, hold=0.2)
-    cap(ctx, "s3b", "You count. One customer. Aisle four.", t, y=1460, size=62, hold=0.2)
-    cap(ctx, "s3c", "But you never heard the door chime.", t, y=1460, size=62, col=RED, hold=2)
+    d = D["s3"]
+    doorcam(ctx, t, f, fig=dict(p=0.05 + 0.35*t/d, walk=t), clock="12/19  03:02:%02d" % (5+int(t)), zoom=1+0.04*t/d)
+    cap(ctx, "s3a", "Your doorbell camera caught you leaving the house at 3 AM.", t, y=1420, size=60, hold=1)
 
 def S4(ctx, t, f):
     d = D["s4"]
-    gas_store(ctx, t, f, lit=0.75, fig=dict(where="counter", eyeglow=0.3), zoom=1+0.06*t/d, zc=(540, 1100))
-    cap(ctx, "s4a", "He walks up to the counter.", t, y=1520, size=62, hold=0.2)
-    cap(ctx, "s4b", "And asks for the bathroom key.", t, y=1520, size=62, col=RED, hold=2)
+    couch_watch(ctx, t, f, feed=dict(p=0.5), zoom=1+0.25*ease(t/d))
+    cap(ctx, "s4a", "But you were on the couch.", t, y=1560, hold=0.15)
+    cap(ctx, "s4b", "Watching.", t, y=1560, size=74, col=RED, hold=1)
 
 def S5(ctx, t, f):
-    if t < st("s5b") - 0.2:
-        gas_store(ctx, t, f, lit=0.75, fig=dict(where="counter", eyeglow=0.3), zoom=1.06, zc=(540, 1100))
-    else:
-        badge_close(ctx, t, f, t0=st("s5b") - 0.1)
-    cap(ctx, "s5a", "You tell him no. Rule three.", t, y=1520, size=62, hold=0.2)
-    cap(ctx, "s5b", "He sets a police badge on the counter.", t, y=1520, size=62, hold=0.2)
-    cap(ctx, "s5c", "\u201cSomeone called 911 from that bathroom. Ten minutes ago.\u201d", t, y=1520, size=60, italic=True, col=RED, hold=2)
+    d = D["s5"]; stop = en("s5a")
+    p = 0.5 + 0.45*ease(t/stop) if t < stop else 0.95
+    facing = "toward" if t > st("s5b") + 0.2 else "away"
+    sm = ease((t - st("s5c") - 0.2)/0.8)
+    x, y, s = fig_at(p)
+    zt = st("s5b"); z = 1 + 1.6*ease((t-zt)/(d-zt)) if t > zt else 1
+    if sm > 0.5: shake(ctx, f, 3)
+    doorcam(ctx, t, f, fig=dict(p=p, facing=facing, smile=sm, eyeglow=sm, walk=t if t < stop else 0),
+            clock="12/19  03:04:%02d" % (10+int(t)), zoom=z, zc=(x, y-150*s))
+    cap(ctx, "s5a", "On the screen, you walk to the end of the driveway.", t, y=1420, size=60, hold=0.2)
+    cap(ctx, "s5b", "Turn around.", t, y=1420, size=64, hold=0.2)
+    cap(ctx, "s5c", "And smile at the camera.", t, y=1420, size=64, col=RED, hold=1)
 
 def S6(ctx, t, f):
-    wall_phone(ctx, t, f, ring=t < en("s6a") + 0.3)
-    cap(ctx, "s6a", "Then the store phone rings.", t, y=1460, size=62, hold=0.2)
-    cap(ctx, "s6b", "It's your manager.", t, y=1460, size=62, hold=0.2)
-    cap(ctx, "s6c", "\u201cDon't open that bathroom. No matter who asks.\u201d", t, y=1460, size=60, italic=True, col=RED, hold=2)
+    d = D["s6"]; arrive = en("s6a") + 0.3
+    p = 0.95 - 0.93*ease(t/arrive) if t < arrive else 0.02
+    ring = st("s6b") + 0.6
+    if ring < t < ring + 0.5: shake(ctx, f, 6)
+    x, y, s = fig_at(p)
+    doorcam(ctx, t, f, fig=dict(p=p, facing="toward", smile=1 if t < arrive else 0.4, eyeglow=1, walk=t if t < arrive else 0),
+            clock="12/19  04:10:%02d" % (40+int(t)), zoom=1 + (0.55*ease((t-arrive)/1.5) if t > arrive else 0), zc=(x, y-0.9*420*s))
+    if t > ring:  # doorbell press indicator
+        a = clamp((t-ring)/0.2) * (0.6 + 0.4*abs(math.sin((t-ring)*5)))
+        ctx.set_source_rgba(0.3, 0.7, 1, a); ctx.select_font_face(MONO, 0, 1); ctx.set_font_size(36)
+        txt = "\u25cf DOORBELL PRESSED"; tw = ctx.text_extents(txt)[4]; ctx.move_to(W/2 - tw/2, 290); ctx.show_text(txt)
+    cap(ctx, "s6a", "Then it comes back.", t, y=1420, size=64, hold=0.2)
+    cap(ctx, "s6b", "And rings the doorbell.", t, y=1420, size=64, hold=0.2)
+    cap(ctx, "s6c", "\u201cLet me in. The one inside isn't me.\u201d", t, y=1420, size=64, italic=True, col=RED, hold=1)
 
 def S7(ctx, t, f):
-    d = D["s7"]; kt = en("s7a") - 0.5
-    if kt < t < kt + 1.2: shake(ctx, f, 8)
-    gas_store(ctx, t, f, lit=0.6, bath_glow=0.5 + 0.5*abs(math.sin(t*3)), zoom=1.2 + 0.4*ease(t/d), zc=(935, 640))
-    cap(ctx, "s7a", "And from inside the bathroom\u2026 someone knocks.", t, y=1460, size=62, col=RED, hold=2)
+    d = D["s7"]
+    shake(ctx, f, 2 + 3*t/d)
+    couch_watch(ctx, t, f, feed=dict(p=0.0, facing="toward", eyeglow=1, smile=0.4), zoom=1.3 + 0.3*ease(t/d))
+    cap(ctx, "s7a", "It knows your first dog's name.", t, y=1580, hold=0.2)
+    cap(ctx, "s7b", "And you can't remember how you got home tonight.", t, y=1580, col=RED, hold=1)
 
 def S8(ctx, t, f):
-    choice_card(ctx, t, f, st("s8b")-0.1, st("s8c")-0.1, st("s8d")-0.1, "Give the officer the key", "Follow rule three. Keep it locked.")
+    choice_card(ctx, t, f, st("s8b")-0.1, st("s8c")-0.1, st("s8d")-0.1, "Unlock the door", "Keep it locked. Call 911.")
     cap(ctx, "s8a", "What do you do?", t, y=1640, size=56, italic=True, col=(0.75, 0.72, 0.7), hold=0.3)
 
 FN = {"s1": S1, "s2": S2, "s3": S3, "s4": S4, "s5": S5, "s6": S6, "s7": S7, "s8": S8}
@@ -105,5 +114,5 @@ if __name__ == "__main__":
         for a in sys.argv[2:]:
             n, tt = a.split(":"); frame(FN[n], float(tt), 3).write_to_png(f"v2_{n}_{tt}.png")
     else:
-        for n in sys.argv[2:]: render_scene(n, FN[n], D[n], f"v2_{n}.mp4")
+        for n in sys.argv[2:]: render_scene(n, FN[n], D[n], f"v2_{n}.mp4", fade_in=(n != "s1"))  # frame one must be sharp (cold open)
     json.dump(D, open("durs.json", "w"))

@@ -531,6 +531,33 @@ def badge_close(ctx, t, f, t0=0.3):
     tw = ctx.text_extents("POLICE")[4]; ctx.move_to(-tw/2, -95); ctx.show_text("POLICE")
     ctx.restore()
 
+def time_card(ctx, t, f, text="ONE HOUR EARLIER\u2026"):
+    """Rewind card: black, VHS-style rewind lines, big serif text."""
+    bg(ctx, (0.01, 0.01, 0.012))
+    r = random.Random(f)
+    for k in range(14):
+        y = r.uniform(0, H); ctx.set_source_rgba(0.8, 0.85, 0.9, r.uniform(0.03, 0.12)); ctx.rectangle(0, y, W, r.uniform(2, 10)); ctx.fill()
+    ctx.select_font_face(SERIF, cairo.FONT_SLANT_ITALIC, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(78)
+    tw = ctx.text_extents(text)[4]; jit = r.uniform(-4, 4)
+    ctx.set_source_rgba(0.8, 0.05, 0.05, 0.6); ctx.move_to(W/2-tw/2+6+jit, 966); ctx.show_text(text)
+    ctx.set_source_rgb(0.95, 0.93, 0.9); ctx.move_to(W/2-tw/2, 960); ctx.show_text(text)
+    ctx.select_font_face(MONO, 0, 1); ctx.set_font_size(40); ctx.set_source_rgba(0.9, 0.95, 0.9, 0.8)
+    ctx.move_to(70, 200); ctx.show_text("\u25c0\u25c0 REW")
+
+def hook_text(ctx, t, lines, y=330, size=72, t0=0.0, col=(1, 1, 1), hot=None):
+    """Big on-screen hook text at the top (readable with sound off). lines: list of (text, color or None)."""
+    a = clamp((t - t0)/0.15)
+    if a <= 0: return
+    ctx.save(); ctx.select_font_face(SERIF, 0, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(size)
+    yy = y
+    for txt, c in lines:
+        for ln in wrap(ctx, txt, 960):
+            tw = ctx.text_extents(ln)[4]; x = W/2 - tw/2
+            ctx.set_source_rgba(0, 0, 0, 0.9*a)
+            for dx, dy in ((5, 5), (-3, 3), (3, -3), (0, 6)): ctx.move_to(x+dx, yy+dy); ctx.show_text(ln)
+            ctx.set_source_rgba(*(c or col), a); ctx.move_to(x, yy); ctx.show_text(ln); yy += size*1.2
+    ctx.restore()
+
 # ---------- scenes ----------
 def title_card(ctx, t, a):
     if a <= 0: return
@@ -612,7 +639,7 @@ def frame(fn, t, f):
     # fade from/to black at scene edges handled by caller
     return surf
 
-def render_scene(name, fn, dur, out):
+def render_scene(name, fn, dur, out, fade_in=True):
     n = int(round(dur*FPS)); tmp = out + ".tmp.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
         "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
@@ -620,7 +647,7 @@ def render_scene(name, fn, dur, out):
         t = i / FPS
         s = frame(fn, t, i + hash(name) % 1000)
         # quick dip to black at scene boundaries
-        d = min(clamp(t/0.25), clamp((dur - t)/0.25))
+        d = min(clamp(t/0.25) if fade_in else 1.0, clamp((dur - t)/0.25))
         if d < 1:
             c = cairo.Context(s); c.set_source_rgba(0, 0, 0, 1-d); c.paint()
         s.flush(); p.stdin.write(bytes(s.get_data()))

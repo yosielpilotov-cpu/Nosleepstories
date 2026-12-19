@@ -39,19 +39,22 @@ def pad(notes,d,att=1.5,rel=1.5):
     s=lp(s,40)/len(notes); e=np.ones(n); a=int(att*SR); r=int(rel*SR); e[:a]=np.linspace(0,1,a); e[-r:]*=np.linspace(1,0,r)
     return s*e
 chords=[[50,53,57],[46,50,53],[43,46,50],[45,49,52]]
-# story beats ("Night Shift Rules", interactive A/B part 1)
-b0=g("s3b"); b1=g("s6a")                # build: counting -> badge -> phone rings
-gap0=g("s6c")-0.2; rev=ge("s7a")-0.5    # near-silence under the manager's warning, then the knock
-ch=off["s8"]                            # the choice card
-x=0.3; i=0
+# story beats ("The Doorbell Clip" v2: climax-first hook, then the rewind)
+hook_end=off["s2"]                      # cold open on the climax
+b0=off["s5"]; b1=g("s6b")+0.6           # build: it turns around... until the doorbell
+gap0=g("s6c")-0.2; rev=g("s7b")+L["s7b"][1]*0.8   # near-silence under "Let me in", sting on "can't remember"
+ch=off["s8"]
+# hook: low cluster under the cold open
+add(mus,0.0,pad([50,51,56],hook_end+0.3,att=0.05,rel=0.6),0.2)
+x=off["s3"]; i=0
 while x<gap0-0.5:
     c=chords[i%4]; d=min(4.6,gap0-x+1.0)
     add(mus,x,pad(c,d,rel=min(1.5,d/2)),0.16); add(mus,x,pad([c[0]-12],d,rel=min(1.5,d/2)),0.12); x+=4.0; i+=1
 motif=[74,77,81,80,77,74,73,74]
 def play_motif(start,step=0.5,gain=0.18,det=0.0,notes=motif):
     for k,m in enumerate(notes): add(mus,start+k*step,musicbox(m,detune=det),gain)
-play_motif(0.15,step=0.45); play_motif(off["s2"]+0.3,step=0.55,gain=0.10); play_motif(off["s2"]+6.0,step=0.55,gain=0.10,det=0.004)
-for at,m in ((off["s2"],38),(off["s3"],38),(g("s3c"),37)): add(mus,at,piano(m,5),0.35)
+play_motif(off["s3"]+0.1,step=0.45,gain=0.13); play_motif(off["s4"]+0.2,step=0.5,gain=0.10,det=0.004)
+for at,m in ((off["s3"],38),(off["s4"],38),(off["s5"],37)): add(mus,at,piano(m,5),0.33)
 x=b0
 while x<b1:
     p=(x-b0)/(b1-b0); add(mus,x,piano(62 if int(x*4)%2 else 63,0.6)*np.exp(-np.arange(int(0.6*SR))/SR*6),0.10+0.2*p); x+=0.5-0.27*p
@@ -68,9 +71,9 @@ Lf=1<<int(np.ceil(np.log2(N+irn))); wet=np.fft.irfft(np.fft.rfft(mus,Lf)*np.fft.
 mus=mus+wet/np.max(np.abs(wet))*np.max(np.abs(mus))*0.6; mus/=np.max(np.abs(mus))
 # ---------- ambience + sfx
 drone=0.18*np.sin(2*np.pi*55*t)+0.12*np.sin(2*np.pi*55.6*t)
-hum=(0.10*np.sin(2*np.pi*120*t)+0.05*np.sin(2*np.pi*240*t))*(1+0.1*np.sin(2*np.pi*0.3*t))  # fluorescent tubes
-wind=lp(rng.standard_normal(N),400)*1.5
-amb=(drone+hum+wind)*np.clip(t/1.0,0,1); amb[int(gap0*SR):int(rev*SR)]*=0.3; amb[int(ch*SR):]*=0.5; amb[e:]*=np.linspace(1,0,N-e)
+wind=lp(rng.standard_normal(N),400)*3.0*(0.6+0.4*np.sin(2*np.pi*0.07*t))
+hiss=lp(rng.standard_normal(N),30)*0.6  # camera-feed hiss
+amb=(drone+wind+hiss); amb[int(gap0*SR):int(rev*SR)]*=0.3; amb[int(ch*SR):]*=0.5; amb[e:]*=np.linspace(1,0,N-e)
 sfx=np.zeros(N)
 def step(gn=1.0):
     n=int(0.18*SR); tt=np.arange(n)/SR; return (lp(rng.standard_normal(n),6)*np.exp(-tt*30)+np.sin(2*np.pi*70*tt)*np.exp(-tt*25))*gn
@@ -80,36 +83,37 @@ def sting(d=2.5):
     return (s+np.sin(2*np.pi*40*tt)*np.exp(-tt*2)*1.2)*env(n,0.005,1.5)
 def thump():
     n=int(0.25*SR); tt=np.arange(n)/SR; return np.sin(2*np.pi*50*tt*(1-tt))*np.exp(-tt*18)
-def knock():
-    n=int(0.2*SR); tt=np.arange(n)/SR; return (np.sin(2*np.pi*95*tt)+0.6*lp(rng.standard_normal(n),3))*np.exp(-tt*35)
-def bell(d=1.6):  # old store phone ring
-    n=int(d*SR); tt=np.arange(n)/SR; s=(np.sin(2*np.pi*1400*tt)+np.sin(2*np.pi*1750*tt))*(np.sign(np.sin(2*np.pi*22*tt))*0.5+0.5)
-    return lp(s,3)*env(n,0.01,0.05)
-def paper(d=0.5):
-    n=int(d*SR); return lp(rng.standard_normal(n),2)*np.exp(-np.arange(n)/SR*8)
 def tick():
     n=int(0.05*SR); tt=np.arange(n)/SR; return np.sin(2*np.pi*2000*tt)*np.exp(-tt*120)
-# note: paper rustle, pen scratch per rule
-add(sfx,off["s2"]+0.1,paper(),0.12)
-for k in ("s2a","s2b","s2c"): add(sfx,g(k)+0.5,lp(rng.standard_normal(int(0.8*SR)),4)*0.5*env(int(0.8*SR),0.05,0.2),0.06)
-# flicker buzz
-n=int(2.0*SR); tt=np.arange(n)/SR
-fl=(np.sin(2*np.pi*120*tt)+0.2*rng.standard_normal(n))*(rng.random(n//1470+1).repeat(1470)[:n]>0.35)
-add(sfx,g("s3a")+0.9,lp(fl,4)*env(n,0.01,0.1),0.16)
-# footsteps to the counter
-x=off["s4"]+0.05
-while x<g("s4a")+L["s4a"][1]: add(sfx,x,step(),0.25); x+=0.55
+def chime():  # ding-dong doorbell
+    out=np.zeros(int(2.2*SR))
+    for k,(f0,at) in enumerate(((659,0.0),(523,0.55))):
+        n=int(1.6*SR); tt=np.arange(n)/SR; s=(np.sin(2*np.pi*f0*tt)+0.4*np.sin(2*np.pi*f0*2.01*tt))*np.exp(-tt*2.5)
+        i=int(at*SR); out[i:i+n]+=s[:len(out)-i]
+    return out
+def rewind(d=1.2):
+    n=int(d*SR); tt=np.arange(n)/SR; f0=300+2500*tt/d
+    return lp(np.sin(2*np.pi*np.cumsum(f0)/SR)*0.5+rng.standard_normal(n)*0.3,3)*env(n,0.05,0.2)
+# frame-one hit for the cold open
+add(sfx,0.0,sting(2.0),0.55); add(sfx,0.0,thump(),0.9)
+# rewind into "one hour earlier"
+add(sfx,off["s2"],rewind(min(1.4,D["s2"])),0.25)
+# footsteps
+def walk(a,b,rate,g0,g1):
+    x=a
+    while x<b:
+        p=(x-a)/max(0.01,b-a); add(sfx,x,step(),g0+(g1-g0)*p); x+=rate
+walk(off["s3"]+0.2,off["s4"]-0.2,0.55,0.16,0.06)
+walk(off["s5"]+0.1,g("s5a")+L["s5a"][1],0.55,0.06,0.04)
+walk(off["s6"]+0.1,g("s6a")+L["s6a"][1]+0.3,0.42,0.06,0.3)
 # heartbeat through the build
 x=b0+0.3
 while x<b1:
     p=(x-b0)/(b1-b0); add(sfx,x,thump(),0.7); add(sfx,x+0.22,thump(),0.45); x+=1.0-0.55*p
-# phone rings
-for k in range(2): add(sfx,g("s6a")-0.3+k*2.2,bell(),0.18)
-add(sfx,g("s5b")+0.4,knock(),0.25)  # badge set down on the counter
-# knocking from inside the bathroom after the whisper
-for k in range(3): add(sfx,rev+k*0.3,knock(),0.7)
+add(sfx,g("s5c")+0.5,sting(2.0),0.3)
+# the doorbell
+add(sfx,off["s6"]+L["s6b"][0]+0.6,chime(),0.35)
 add(sfx,rev,sting(3.0),0.5)
-# ticking clock under the choice
 x=ch+0.3
 while x<T-0.5: add(sfx,x,tick(),0.12); x+=0.5
 bed=mus*0.55+amb*0.25+sfx; bed/=np.max(np.abs(bed))
