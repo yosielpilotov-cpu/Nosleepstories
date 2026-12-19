@@ -38,3 +38,12 @@ Caption: two lines of hook + "Part 2? Follow so you don't miss it." + #horrorsto
 - Retention lesson: The 3:17 Texts (~55 s) had a ~1% TikTok full-watch rate, so keep Shorts ~45 s with the hook spoken from t≈0.15 s.
 - Final encode adds `-af loudnorm=I=-14:TP=-1.5` for social loudness.
 - Night Shift Rules (2026-12-18): first interactive "choose your own adventure" Part 1. Second-person narration ("you"), rules-format horror, ends on a `choice_card` (A/B cards + "COMMENT A OR B"). Part 2 must open with the result, e.g. "62% SAID: B" in the first second, and continue the most-voted branch. New drawings in render.py: `gas_store`, `rules_note`, `wall_phone`, `badge_close`, `choice_card`. Revised the same day: the man shows a police badge ("someone called 911 from that bathroom"), the manager calls ("don't open it, no matter who asks"), someone knocks. That gives both options a real reason. Scenes s5-s8 use a neutral re-take (take3).
+
+## What drives views (learned 2026-12-18, cross-checked)
+From a creator's analysis of ~3,000 Shorts; the dataset can't be checked independently, but the advice fits other research.
+- The idea/format and the first second matter far more than posting time, length or hashtags. Keep one format people get in one second (second-person interactive horror with an A/B choice), repeat it with fresh ideas, and don't retell famous legends.
+- The first frame must work with the sound off: open on the most striking image plus on-screen text that states the strange situation, and explain later. No slow establishing shot before the hook.
+- Make each video as long as the story needs, nothing more, and cut filler lines.
+- Hits come in streaks. "Normal" = median views of the last ~20 shorts per platform, and a hit is ≥3x normal. After a hit, keep the same format and kind of idea with a new twist. After a run of flops, change the idea, not the posting time. Don't judge a format before ~10 shorts; with no hit after 20-30, change the format.
+- Stay original: YouTube's July 2026 "inauthentic content" wording says generic or template-made repetitive videos can't be monetized.
+- Monetization (official YouTube help page): from Feb 1, 2027, new channels need 1,000 subs + 8,000 watch hours (365 days) or 20M Shorts views (90 days). Shorts ad revenue requires keeping 10M Shorts views per 90 days. Long-form earnings are not affected by that threshold.
