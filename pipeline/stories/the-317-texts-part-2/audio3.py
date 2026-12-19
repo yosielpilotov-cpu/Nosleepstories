@@ -140,7 +140,17 @@ def rewind(d=1.2):
     return lp(np.sin(2*np.pi*np.cumsum(f0)/SR)*0.5+rng.standard_normal(n)*0.3,3)*env(n,0.05,0.2)
 # cold open: hit + lock being picked + the RUN text
 add(sfx,0.0,sting(2.0),0.55); add(sfx,0.0,thump(),0.9)
-picking(0.1,hook_end-0.3,0.5); lk_add(0.3,scrape(1.0),0.4)
+# Lockpick = the user's chosen sound: "Lockpicking / Picking a Lock" by Jochi SFX (free for video projects, no redistribution,
+# so the file is NOT in the repo: download it from the author's free SFX pack and save it as lockpick_ref.wav, mono 44.1 kHz).
+# Two passes in it: A = 1.20-5.50 s, B = 6.50-8.78 s. Without the file, the synthetic ticks above are used instead.
+import os
+REF=None
+if os.path.exists("lockpick_ref.wav"):
+    REF,_r=sf.read("lockpick_ref.wav"); REF=REF if REF.ndim==1 else REF.mean(1)
+def ref_cut(a,b,fi=0.01,fo=0.08):
+    x=REF[int(a*SR):int(b*SR)].copy(); x*=env(len(x),fi,fo); return x
+if REF is not None: lk_add(0.15,ref_cut(1.20,min(5.50,1.20+hook_end-0.35)),1.0)
+else: picking(0.1,hook_end-0.3,0.5); lk_add(0.3,scrape(1.0),0.4)
 add(sfx,g("s1b")+1.2,buzz(),0.22); add(sfx,g("s1b")+1.25,ping(),0.12)
 add(sfx,off["s2"],rewind(min(1.4,D["s2"])),0.25)
 # messages
@@ -152,9 +162,13 @@ x=b0+0.3
 while x<b1:
     p=(x-b0)/(b1-b0); add(sfx,x,thump(),0.7); add(sfx,x+0.22,thump(),0.45); x+=1.0-0.55*p
 # the scratch at the front door, then picking
-lk_add(g("s7a")+1.3,scrape(1.3),0.55); picking(g("s7a")+2.8,off["s8"]-g("s7a")-2.8,0.6)
+if REF is not None:
+    t0=g("s7a")+1.3; lk_add(t0,ref_cut(6.50,8.78),1.0)          # "a scratch, metal on metal"
+    t1=t0+2.38; lk_add(t1,ref_cut(1.20,1.20+max(0.5,off["s8"]-t1-0.05),fo=0.3),1.0)   # keeps picking up to the text
+else:
+    lk_add(g("s7a")+1.3,scrape(1.3),0.55); picking(g("s7a")+2.8,off["s8"]-g("s7a")-2.8,0.6)
 # dry, slightly softened top
-lock_trk=sosfilt(butter(2,8000,fs=SR,output='sos'),lock_trk)
+if REF is None: lock_trk=sosfilt(butter(2,8000,fs=SR,output='sos'),lock_trk)
 lock_trk=lock_trk; lock_trk/=np.max(np.abs(lock_trk))   # mixed on its own below, so its clicks stay clear
 add(sfx,lock,sting(3.0),0.45)
 n=int(1.6*SR); gl=rng.standard_normal(n)*(rng.random(n//800+1).repeat(800)[:n]>0.5); add(sfx,g("s8a")+0.6,gl*env(n,0.01,0.05),0.12)
