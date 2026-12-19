@@ -476,7 +476,7 @@ def wall_phone(ctx, t, f, ring=False):
         for rr in (60, 100):
             ctx.arc(540, 700, 300+rr, -0.6, 0.6); ctx.stroke(); ctx.arc(540, 700, 300+rr, math.pi-0.6, math.pi+0.6); ctx.stroke()
 
-def choice_card(ctx, t, f, a_t, b_t, cta_t, a_txt, b_txt, top="WHAT DO YOU DO?"):
+def choice_card(ctx, t, f, a_t, b_t, cta_t, a_txt, b_txt, top="WHAT DO YOU DO?", part=2):
     bg(ctx, (0.01, 0.01, 0.015))
     glow(ctx, W/2, 500, 700, (0.7, 0.05, 0.05), 0.18)
     ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(80)
@@ -498,7 +498,7 @@ def choice_card(ctx, t, f, a_t, b_t, cta_t, a_txt, b_txt, top="WHAT DO YOU DO?")
         pulse = 0.85 + 0.15*abs(math.sin(t*4))
         ctx.set_font_size(66); txt = "COMMENT  A  OR  B"; tw = ctx.text_extents(txt)[4]
         ctx.set_source_rgba(1, 0.85*pulse, 0.3*pulse, p); ctx.move_to(W/2-tw/2, 1360); ctx.show_text(txt)
-        ctx.set_font_size(46); txt = "Part 2 follows the most-voted choice."; tw = ctx.text_extents(txt)[4]
+        ctx.set_font_size(46); txt = f"Part {part} follows the most-voted choice."; tw = ctx.text_extents(txt)[4]
         ctx.set_source_rgba(0.85, 0.83, 0.8, p); ctx.move_to(W/2-tw/2, 1450); ctx.show_text(txt)
 
 def badge_close(ctx, t, f, t0=0.3):
@@ -538,7 +538,9 @@ def time_card(ctx, t, f, text="ONE HOUR EARLIER\u2026"):
     for k in range(14):
         y = r.uniform(0, H); ctx.set_source_rgba(0.8, 0.85, 0.9, r.uniform(0.03, 0.12)); ctx.rectangle(0, y, W, r.uniform(2, 10)); ctx.fill()
     ctx.select_font_face(SERIF, cairo.FONT_SLANT_ITALIC, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(78)
-    tw = ctx.text_extents(text)[4]; jit = r.uniform(-4, 4)
+    tw = ctx.text_extents(text)[4]
+    if tw > 940: ctx.set_font_size(78*940/tw); tw = ctx.text_extents(text)[4]  # fit long cards
+    jit = r.uniform(-4, 4)
     ctx.set_source_rgba(0.8, 0.05, 0.05, 0.6); ctx.move_to(W/2-tw/2+6+jit, 966); ctx.show_text(text)
     ctx.set_source_rgb(0.95, 0.93, 0.9); ctx.move_to(W/2-tw/2, 960); ctx.show_text(text)
     ctx.select_font_face(MONO, 0, 1); ctx.set_font_size(40); ctx.set_source_rgba(0.9, 0.95, 0.9, 0.8)

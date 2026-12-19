@@ -1,4 +1,4 @@
-# Scenes for "The Doorbell Clip" v2 (2026-12-19): climax-first hook, user's voice, A/B choice. Per-story copies live in pipeline/stories/<slug>/.
+# Scenes for "The 3:17 Texts" Part 2 (2026-12-19): climax-first hook, user's voice, A/B choice. Per-story copies live in pipeline/stories/<slug>/.
 import json, sys, random, math
 import render as R
 from render import *
@@ -26,7 +26,7 @@ def cap(ctx, k, text, t, y=1560, size=60, hold=None, **kw):
     ctx.restore()
 
 RED = (1, 0.55, 0.5)
-def title(ctx, t, a, txt="THE DOORBELL CLIP"):
+def title(ctx, t, a, txt="THE 3:17 TEXTS"):
     if a <= 0: return
     ctx.save(); ctx.select_font_face(SERIF, 0, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(84)
     tw = ctx.text_extents(txt)[4]; jit = random.Random(int(t*30)).uniform(-3, 3)
@@ -44,71 +44,61 @@ def banner(ctx, t, t0, head, body):
     ctx.select_font_face("DejaVu Sans", 0, 0); ctx.set_font_size(34); ctx.set_source_rgba(0.85, 0.85, 0.9, 1); ctx.move_to(225, 215); ctx.show_text(body)
     ctx.restore()
 
-def S1(ctx, t, f):  # HOOK = the climax: it is at your door, staring into the camera
-    d = D["s1"]
+def msgs(*keys_texts):  # bubble: typing dots 0.9 s, then text ~0.45 s after the narrator starts it
+    return [(txt, st(k) - 0.45) for k, txt in keys_texts]
+
+def S1(ctx, t, f):  # HOOK = the climax: the lock is being picked, and the thing inside texts RUN
     if t < 0.35: shake(ctx, f, 10)
-    x, y, s = fig_at(0.02)
-    doorcam(ctx, t, f, fig=dict(p=0.02, facing="toward", eyeglow=0.8 + 0.2*math.sin(t*6), smile=ease((t-st("s1b"))/0.6)),
-            clock="12/19  04:11:%02d" % (3+int(t)), zoom=1.55 + 0.1*t/d, zc=(x, y-0.9*420*s))
-    hook_text(ctx, t, [("SOMEONE WITH YOUR FACE IS AT YOUR DOOR.", None)], y=330, size=70, t0=-1)
-    if t > st("s1b") - 0.1: hook_text(ctx, t, [("IT SAYS YOU'RE THE FAKE.", (1, 0.4, 0.35))], y=1480, size=72, t0=st("s1b")-0.1)
+    door_turn(ctx, t, f, 0.25, shake_amt=4)
+    hook_text(ctx, t, [("SOMEONE IS PICKING YOUR FRONT LOCK.", None)], y=380, size=70, t0=-1)
+    banner(ctx, t, st("s1b") + 1.2, "Unknown  \u00b7  3:17 AM", "RUN.")
+    if t > st("s1b") - 0.1:
+        hook_text(ctx, t, [("THE THING INSIDE YOUR HOUSE", (1, 0.4, 0.35)), ("JUST TEXTED YOU.", (1, 0.4, 0.35))], y=1450, size=62, t0=st("s1b")-0.1)
 
 def S2(ctx, t, f):
-    time_card(ctx, t, f, "ONE HOUR EARLIER\u2026")
+    time_card(ctx, t, f, "TEN MINUTES EARLIER\u2026")
 
 def S3(ctx, t, f):
     d = D["s3"]
-    doorcam(ctx, t, f, fig=dict(p=0.05 + 0.35*t/d, walk=t), clock="12/19  03:02:%02d" % (5+int(t)), zoom=1+0.04*t/d)
-    cap(ctx, "s3a", "Your doorbell camera caught you leaving the house at 3 AM.", t, y=1420, size=60, hold=1)
+    hallway(ctx, t, f, zoom=1 + 0.3*ease(t/d), lit=0.0)
+    eyes(ctx, t, W/2, 800, ease((t - st("s3b") - 0.9)/0.8), s=1.0 + 0.2*ease(t/d))
+    cap(ctx, "s3a", "You locked every door. And locked it in with you.", t, y=1580, size=60, hold=0.2)
+    cap(ctx, "s3b", "At the end of the hallway\u2026 two eyes.", t, y=1580, size=62, col=RED, hold=1)
 
 def S4(ctx, t, f):
-    d = D["s4"]
-    couch_watch(ctx, t, f, feed=dict(p=0.5), zoom=1+0.25*ease(t/d))
-    cap(ctx, "s4a", "But you were on the couch.", t, y=1560, hold=0.15)
-    cap(ctx, "s4b", "Watching.", t, y=1560, size=74, col=RED, hold=1)
+    phone_close(ctx, t, f, msgs(("s4b", "Don't turn on the light.")))
+    cap(ctx, "s4a", "Your phone lights up.", t, y=1600, hold=0.2)
 
 def S5(ctx, t, f):
-    d = D["s5"]; stop = en("s5a")
-    p = 0.5 + 0.45*ease(t/stop) if t < stop else 0.95
-    facing = "toward" if t > st("s5b") + 0.2 else "away"
-    sm = ease((t - st("s5c") - 0.2)/0.8)
-    x, y, s = fig_at(p)
-    zt = st("s5b"); z = 1 + 1.6*ease((t-zt)/(d-zt)) if t > zt else 1
-    if sm > 0.5: shake(ctx, f, 3)
-    doorcam(ctx, t, f, fig=dict(p=p, facing=facing, smile=sm, eyeglow=sm, walk=t if t < stop else 0),
-            clock="12/19  03:04:%02d" % (10+int(t)), zoom=z, zc=(x, y-150*s))
-    cap(ctx, "s5a", "On the screen, you walk to the end of the driveway.", t, y=1420, size=60, hold=0.2)
-    cap(ctx, "s5b", "Turn around.", t, y=1420, size=64, hold=0.2)
-    cap(ctx, "s5c", "And smile at the camera.", t, y=1420, size=64, col=RED, hold=1)
+    gone = st("s5a") + 0.7
+    hallway(ctx, t, f, zoom=1.3, lit=0.0)
+    if t < gone: eyes(ctx, 0.5, W/2, 800, 1.0, s=1.2)
+    elif t < gone + 0.12: eyes(ctx, 1.25, W/2, 800, 1.0, s=1.2)  # mid-blink, then nothing
+    cap(ctx, "s5a", "The eyes blink out.", t, y=1580, size=64, hold=1)
 
 def S6(ctx, t, f):
-    d = D["s6"]; arrive = en("s6a") + 0.3
-    p = 0.95 - 0.93*ease(t/arrive) if t < arrive else 0.02
-    ring = st("s6b") + 0.6
-    if ring < t < ring + 0.5: shake(ctx, f, 6)
-    x, y, s = fig_at(p)
-    doorcam(ctx, t, f, fig=dict(p=p, facing="toward", smile=1 if t < arrive else 0.4, eyeglow=1, walk=t if t < arrive else 0),
-            clock="12/19  04:10:%02d" % (40+int(t)), zoom=1 + (0.55*ease((t-arrive)/1.5) if t > arrive else 0), zc=(x, y-0.9*420*s))
-    if t > ring:  # doorbell press indicator
-        a = clamp((t-ring)/0.2) * (0.6 + 0.4*abs(math.sin((t-ring)*5)))
-        ctx.set_source_rgba(0.3, 0.7, 1, a); ctx.select_font_face(MONO, 0, 1); ctx.set_font_size(36)
-        txt = "\u25cf DOORBELL PRESSED"; tw = ctx.text_extents(txt)[4]; ctx.move_to(W/2 - tw/2, 290); ctx.show_text(txt)
-    cap(ctx, "s6a", "Then it comes back.", t, y=1420, size=64, hold=0.2)
-    cap(ctx, "s6b", "And rings the doorbell.", t, y=1420, size=64, hold=0.2)
-    cap(ctx, "s6c", "\u201cLet me in. The one inside isn't me.\u201d", t, y=1420, size=64, italic=True, col=RED, hold=1)
+    phone_close(ctx, t, f, msgs(("s4b", "Don't turn on the light."), ("s6b", "I'm not what you should be afraid of."),
+                                ("s6c", "I've been keeping you safe. Every night at 3:17.")) if False else
+                [("Don't turn on the light.", -5)] + msgs(("s6b", "I'm not what you should be afraid of."), ("s6c", "I've been keeping you safe. Every night at 3:17.")))
+    cap(ctx, "s6a", "Another message.", t, y=1640, hold=0.2)
 
 def S7(ctx, t, f):
-    d = D["s7"]
-    shake(ctx, f, 2 + 3*t/d)
-    couch_watch(ctx, t, f, feed=dict(p=0.0, facing="toward", eyeglow=1, smile=0.4), zoom=1.3 + 0.3*ease(t/d))
-    cap(ctx, "s7a", "It knows your first dog's name.", t, y=1580, hold=0.2)
-    cap(ctx, "s7b", "And you can't remember how you got home tonight.", t, y=1580, col=RED, hold=1)
+    tt = st("s7b") + 0.2
+    door_turn(ctx, t, f, tt, shake_amt=6)
+    cap(ctx, "s7a", "Then, from the front door. A scratch. Metal on metal.", t, y=1640, size=58, hold=0.2)
+    cap(ctx, "s7b", "Someone is picking your lock.", t, y=1640, size=62, col=RED, hold=1)
 
 def S8(ctx, t, f):
-    choice_card(ctx, t, f, st("s8b")-0.1, st("s8c")-0.1, st("s8d")-0.1, "Unlock the door", "Keep it locked. Call 911.")
-    cap(ctx, "s8a", "What do you do?", t, y=1640, size=56, italic=True, col=(0.75, 0.72, 0.7), hold=0.3)
+    g = 1 if t > st("s8a") + 0.6 else 0
+    if g: shake(ctx, f, 8)
+    phone_close(ctx, t, f, [("I've been keeping you safe. Every night at 3:17.", -5)] + msgs(("s8a", "The back door. RUN. NOW.")), glitch=g)
+    if g and random.Random(f).random() > 0.6: ctx.set_source_rgba(0.6, 0, 0, 0.2); ctx.paint()
 
-FN = {"s1": S1, "s2": S2, "s3": S3, "s4": S4, "s5": S5, "s6": S6, "s7": S7, "s8": S8}
+def S9(ctx, t, f):
+    choice_card(ctx, t, f, st("s9b")-0.1, st("s9c")-0.1, st("s9d")-0.1, "Trust the messages. Run out the back.", "Lock yourself in the bedroom. Call 911.", part=3)
+    cap(ctx, "s9a", "What do you do?", t, y=1640, size=56, italic=True, col=(0.75, 0.72, 0.7), hold=0.3)
+
+FN = {"s1": S1, "s2": S2, "s3": S3, "s4": S4, "s5": S5, "s6": S6, "s7": S7, "s8": S8, "s9": S9}
 if __name__ == "__main__":
     if sys.argv[1] == "stills":
         for a in sys.argv[2:]:
