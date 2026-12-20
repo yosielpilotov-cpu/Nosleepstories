@@ -1,38 +1,36 @@
-# Story: "The 3:17 Texts" Part 2 (2026-12-19): user's cloned voice, climax-first hook, phone messages narrated, A/B choice.
-# Segments of take1.mp3 (silencedetect -38dB d=0.35; merged lines split at d=0.12).
+# Story: "The 3:17 Texts" Part 3 – FINALE (2026-12-20): user's cloned voice, climax-first hook, phone messages narrated, THE END card.
+# Segments of take1.mp3 (silencedetect -38dB d=0.2). A line can be several sub-segments: they are joined with a short
+# 0.22 s pause, so long breaths inside a line are tightened and the episode stays in 35-45 s.
 import json, subprocess, numpy as np, soundfile as sf
-seg = {"s1a":(0.16,2.12),"s1b":(3.00,5.99),
- "s2a":(6.55,7.60),
- "s3a":(8.22,11.08),"s3b":(11.67,14.10),
- "s4a":(14.65,15.64),"s4b":(16.15,17.24),
- "s5a":(17.75,18.89),
- "s6a":(19.36,20.25),"s6b":(20.71,22.31),"s6c":(22.78,26.34),
- "s7a":(26.82,30.84),"s7b":(31.29,33.00),
- "s8a":(33.44,35.49),
- "s9a":(35.98,36.69),"s9b":(37.17,40.01),"s9c":(40.48,43.60),"s9d":(44.05,45.43)}
-kind = {k:"cap" for k in seg}; kind.update({"s4b":"msg","s6b":"msg","s6c":"msg","s8a":"msg"})
+seg = {"s1a":[(0.12,2.19)], "s1b":[(3.02,4.03)], "s1c":[(4.42,5.36)],
+ "s2a":[(6.20,7.21),(7.52,8.76)],
+ "s3a":[(9.40,10.55)],
+ "s4a":[(11.25,12.52)], "s4b":[(12.84,13.90)],
+ "s5a":[(14.44,15.71),(16.99,17.60)],
+ "s6a":[(18.20,19.74)], "s6b":[(20.10,21.12)],
+ "s7a":[(21.74,22.70)], "s7b":[(23.22,23.96)],
+ "s8a":[(24.45,26.38)],
+ "s9a":[(26.80,27.23),(27.45,28.11),(28.33,29.08),(29.56,30.78)], "s9b":[(31.30,32.38),(32.62,33.70)],
+ "s10a":[(34.14,34.74),(35.07,35.66)],
+ "s11a":[(36.18,37.56)], "s11b":[(37.93,40.92)],
+ "s12a":[(41.46,43.12),(43.46,44.80)], "s12b":[(45.24,45.75)]}
+kind = {k:"cap" for k in seg}; kind.update({"s7a":"msg","s7b":"msg","s10a":"msg"})
 subprocess.run(["ffmpeg","-y","-loglevel","error","-i","take1.mp3","-ar","44100","-ac","1","take1.wav"],check=True)
 a, sr = sf.read("take1.wav")
-SRC = {"take1.wav": a}
-import os
-for fn in ("take2.mp3","take3.mp3"):  # optional extra takes
-    if os.path.exists(fn):
-        subprocess.run(["ffmpeg","-y","-loglevel","error","-i",fn,"-ar","44100","-ac","1",fn[:-4]+".wav"],check=True)
-        SRC[fn[:-4]+".wav"] = sf.read(fn[:-4]+".wav")[0]
-LEAD, GAP, DOTS = 0.2, 0.25, 0.45
+def piece(s,e):
+    s=max(0,s-0.05); e=e+0.1; c=a[int(s*sr):int(e*sr)].copy(); n=int(0.01*sr); c[:n]*=np.linspace(0,1,n); c[-n:]*=np.linspace(1,0,n); return c
+LEAD, GAP, DOTS, INNER = 0.08, 0.14, 0.45, 0.12
 LEADS = {"s1":0.0}
-TAIL = {"s1":0.25,"s2":0.2,"s3":0.25,"s4":0.3,"s5":0.3,"s6":0.3,"s7":0.25,"s8":0.5,"s9":1.0}
-GAPS = {"s9":0.2}
+TAIL = {"s1":0.25,"s2":0.15,"s3":0.15,"s4":0.2,"s5":0.25,"s6":0.2,"s7":0.3,"s8":0.2,"s9":0.2,"s10":0.3,"s11":0.25,"s12":0.4,"s13":1.9}
+order=[f"s{i}" for i in range(1,14)]
 tl={"scenes":{}, "lines":{}}
-order=["s1","s2","s3","s4","s5","s6","s7","s8","s9"]
 for sc in order:
-    t=LEADS.get(sc,LEAD); gp=GAPS.get(sc,GAP)
-    for k in [k for k in seg if k[:2]==sc]:
-        s,e=seg[k][:2]; src=SRC[seg[k][2]] if len(seg[k])>2 else a; s=max(0,s-0.06); e=e+0.12
-        clip=src[int(s*sr):int(e*sr)].copy(); n=int(0.01*sr); clip[:n]*=np.linspace(0,1,n); clip[-n:]*=np.linspace(1,0,n)
+    t=LEADS.get(sc,LEAD)
+    for k in [k for k in seg if k[:-1]==sc]:
+        parts=[piece(s,e) for s,e in seg[k]]; clip=parts[0]
+        for p in parts[1:]: clip=np.concatenate([clip,np.zeros(int(INNER*sr)),p])
         sf.write(f"n_{k}.wav",clip,sr)
         if kind[k]=="msg": t+=DOTS
-        d=len(clip)/sr; tl["lines"][k]=[round(t,3),round(d,3),kind[k]]; t+=d+gp
-    tl["scenes"][sc]=round(t-gp+TAIL.get(sc,0.7),2)
-
+        d=len(clip)/sr; tl["lines"][k]=[round(t,3),round(d,3),kind[k]]; t+=d+GAP
+    tl["scenes"][sc]=round((t-GAP if t>LEADS.get(sc,LEAD) else 0)+TAIL.get(sc,0.3),2)  # s13 = silent end card
 json.dump(tl,open("timeline.json","w"),indent=1); print(tl["scenes"], round(sum(tl["scenes"].values()),2))

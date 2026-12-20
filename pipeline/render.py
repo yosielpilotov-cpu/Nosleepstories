@@ -376,8 +376,9 @@ def door_turn(ctx, t, f, turn_t, shake_amt=0):
 
 
 # ---------- gas-station "rules" story pieces ----------
-def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0.0):
-    """POV from behind the counter of a night gas station. fig=dict(where='aisle'|'counter', smile=, eyeglow=)"""
+def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0.0, bath_open=0.0, outside=None):
+    """POV from behind the counter of a night gas station. fig=dict(where='aisle'|'counter'|'bathroom', smile=, eyeglow=, p=)
+    bath_open 0-1 swings the restroom door open (red light inside); outside=dict(a=) puts a figure behind the glass front."""
     bg(ctx, (0.015, 0.018, 0.02))
     ctx.save(); ctx.translate(*zc); ctx.scale(zoom, zoom); ctx.translate(-zc[0], -zc[1])
     L_ = 0.25 + 0.75*lit
@@ -388,6 +389,16 @@ def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0
         ctx.set_source_rgb(0.05, 0.05, 0.06); ctx.rectangle(px, 470, 70, 200); ctx.fill()
         ctx.set_source_rgba(0.9, 0.3, 0.2, 0.6); ctx.rectangle(px+12, 490, 46, 30); ctx.fill()
     glow(ctx, 440, 380, 300, (0.8, 0.85, 1), 0.10)
+    if outside and outside.get("a", 1) > 0:
+        ctx.save(); ctx.rectangle(120, 360, 640, 330); ctx.clip()
+        glow(ctx, outside.get("x", 470), 560, 280, (0.55, 0.65, 0.85), 0.35)  # pump-canopy light behind him
+        figure(ctx, outside.get("x", 470), 820, 0.75, facing="toward", eyeglow=outside.get("eyeglow", 0.15))
+        ctx.set_source_rgba(0.6, 0.7, 0.85, 0.08); ctx.rectangle(120, 360, 640, 330); ctx.fill()  # glass sheen
+        r_ = random.Random(f // 2)
+        ctx.set_source_rgba(0.75, 0.8, 0.9, 0.25); ctx.set_line_width(2)
+        for _ in range(40):  # rain outside
+            x_ = r_.uniform(120, 760); y_ = r_.uniform(360, 690); ctx.move_to(x_, y_); ctx.line_to(x_-4, y_+22); ctx.stroke()
+        ctx.restore()
     ctx.set_source_rgb(0.06*L_, 0.065*L_, 0.06*L_); ctx.set_line_width(12)
     for xx in (120, 440, 760): ctx.move_to(xx, 360); ctx.line_to(xx, 690); ctx.stroke()
     ctx.rectangle(120, 360, 640, 330); ctx.stroke()
@@ -396,10 +407,19 @@ def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0
     if bath_glow > 0:
         ctx.set_source_rgba(0.9, 0.25, 0.15, bath_glow); ctx.rectangle(840, 852, 190, 8); ctx.fill()
         glow(ctx, 935, 860, 160, (0.9, 0.2, 0.1), 0.25*bath_glow)
-    ctx.set_source_rgb(0.5*L_, 0.45*L_, 0.3*L_); ctx.arc(1005, 650, 9, 0, 2*math.pi); ctx.fill()
-    ctx.set_source_rgb(0.75*L_, 0.75*L_, 0.7*L_); ctx.rectangle(855, 450, 160, 40); ctx.fill()
-    ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(22); ctx.set_source_rgb(0.1, 0.1, 0.1)
-    ctx.move_to(866, 478); ctx.show_text("RESTROOM")
+    if bath_open > 0:  # doorway: red-lit room, door leaf swung inward-left
+        ctx.set_source_rgb(0.35, 0.05, 0.04); ctx.rectangle(840, 420, 190, 440); ctx.fill()
+        glow(ctx, 935, 640, 260, (1, 0.2, 0.1), 0.5*bath_open)
+        if fig and fig.get("where") == "bathroom":
+            figure(ctx, 935, 860, 0.95, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0))
+        ctx.set_source_rgb(0.13*L_, 0.09*L_, 0.07*L_)
+        ctx.move_to(840, 420); ctx.line_to(840+190*(1-0.8*bath_open), 420+30*bath_open); ctx.line_to(840+190*(1-0.8*bath_open), 860-30*bath_open); ctx.line_to(840, 860); ctx.close_path(); ctx.fill()
+        glow(ctx, 935, 870, 220, (1, 0.2, 0.1), 0.35*bath_open)
+    else:
+        ctx.set_source_rgb(0.5*L_, 0.45*L_, 0.3*L_); ctx.arc(1005, 650, 9, 0, 2*math.pi); ctx.fill()
+        ctx.set_source_rgb(0.75*L_, 0.75*L_, 0.7*L_); ctx.rectangle(855, 450, 160, 40); ctx.fill()
+        ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(22); ctx.set_source_rgb(0.1, 0.1, 0.1)
+        ctx.move_to(866, 478); ctx.show_text("RESTROOM")
     # ceiling + fluorescent tubes
     ctx.set_source_rgb(0.06*L_, 0.065*L_, 0.07*L_); ctx.move_to(-200, -200); ctx.line_to(W+200, -200); ctx.line_to(W+200, 300); ctx.line_to(-200, 300); ctx.close_path(); ctx.fill()
     for i, (tx, ty, tw_) in enumerate(((140, 120, 300), (640, 120, 300), (280, 240, 220), (600, 240, 220))):
@@ -559,6 +579,90 @@ def hook_text(ctx, t, lines, y=330, size=72, t0=0.0, col=(1, 1, 1), hot=None):
             for dx, dy in ((5, 5), (-3, 3), (3, -3), (0, 6)): ctx.move_to(x+dx, yy+dy); ctx.show_text(ln)
             ctx.set_source_rgba(*(c or col), a); ctx.move_to(x, yy); ctx.show_text(ln); yy += size*1.2
     ctx.restore()
+
+
+# ---------- 2026-12-20 finales: backyard (The 3:17 Texts), rules note back side + end card ----------
+def backyard(ctx, t, f, door_open=0.0, man=None, eyes_a=0.0, slam=0.0, prints=1.0, zoom=1.0, zc=(540, 900)):
+    """POV hiding behind a shed in a snowy backyard at night, looking at the house's back door.
+    man = dict(p=0..1 from the doorway toward the shed, beam=0..1 flashlight, a=1 alpha); eyes_a = eyes in the dark doorway."""
+    bg(ctx, (0.02, 0.025, 0.05))
+    ctx.save(); ctx.translate(*zc); ctx.scale(zoom, zoom); ctx.translate(-zc[0], -zc[1])
+    g_ = cairo.LinearGradient(0, 0, 0, 700); g_.add_color_stop_rgb(0, 0.02, 0.03, 0.07); g_.add_color_stop_rgb(1, 0.06, 0.07, 0.12)
+    ctx.set_source(g_); ctx.rectangle(-300, -300, W+600, 1000); ctx.fill()
+    # house back wall + roof edge + window
+    ctx.set_source_rgb(0.07, 0.07, 0.09); ctx.rectangle(280, 330, 900, 600); ctx.fill()
+    ctx.set_source_rgb(0.03, 0.03, 0.04); ctx.move_to(240, 340); ctx.line_to(1200, 340); ctx.line_to(1200, 290); ctx.line_to(280, 290); ctx.close_path(); ctx.fill()
+    ctx.set_source_rgb(0.85, 0.88, 0.95); ctx.rectangle(240, 330, 960, 12); ctx.fill()   # snow on the gutter
+    ctx.set_source_rgb(0.015, 0.015, 0.02); ctx.rectangle(860, 470, 200, 170); ctx.fill()
+    ctx.set_source_rgb(0.1, 0.1, 0.12); ctx.set_line_width(8); ctx.rectangle(860, 470, 200, 170); ctx.stroke(); ctx.move_to(960, 470); ctx.line_to(960, 640); ctx.stroke()
+    # back door (open = black interior, faint kitchen glow)
+    dx0, dy0, dw, dh = 560, 560, 180, 360
+    ctx.set_source_rgb(0.005, 0.005, 0.01); ctx.rectangle(dx0, dy0, dw, dh); ctx.fill()
+    if door_open > 0 and man:  # dim light from the house so the man's silhouette reads in the doorway
+        glow(ctx, dx0+dw/2, dy0+dh*0.6, 200, (0.55, 0.6, 0.75), 0.35*door_open)
+    if eyes_a > 0: eyes(ctx, 0.5, dx0+dw/2, dy0+120, eyes_a, s=0.8)
+    op = clamp(door_open - slam)
+    ctx.set_source_rgb(0.16, 0.12, 0.09)
+    ctx.move_to(dx0, dy0); ctx.line_to(dx0+dw*(1-op), dy0+12*op); ctx.line_to(dx0+dw*(1-op), dy0+dh-12*op); ctx.line_to(dx0, dy0+dh); ctx.close_path(); ctx.fill()
+    if op < 0.5: ctx.set_source_rgb(0.5, 0.45, 0.3); ctx.arc(dx0+dw*(1-op)-28, dy0+dh*0.55, 8, 0, 2*math.pi); ctx.fill()
+    ctx.set_source_rgb(0.05, 0.05, 0.06); ctx.rectangle(dx0-20, dy0+dh, dw+40, 22); ctx.fill()  # step
+    # snow ground
+    g2 = cairo.LinearGradient(0, 920, 0, 1920); g2.add_color_stop_rgb(0, 0.42, 0.46, 0.56); g2.add_color_stop_rgb(1, 0.2, 0.22, 0.3)
+    ctx.set_source(g2); ctx.rectangle(-300, 920, W+600, 1300); ctx.fill()
+    # footprints from the door to the shed
+    if prints > 0:
+        for k in range(14):
+            u = k/13; x = 650 + (330-650)*u + (18 if k % 2 else -18)*(0.4+u); y = 950 + (1780-950)*u**1.3; s = 0.5 + 1.6*u
+            ctx.save(); ctx.translate(x, y); ctx.scale(s*1.0, s*0.45); ctx.set_source_rgba(0.12, 0.13, 0.2, 0.7*prints)
+            ctx.arc(0, 0, 18, 0, 2*math.pi); ctx.fill(); ctx.restore()
+    # the man with a flashlight
+    if man and man.get("a", 1) > 0:
+        p = man.get("p", 0); mx = 650 + (380-650)*p; my = 925 + (1350-925)*p; ms = 0.85 + 0.9*p
+        bm = man.get("beam", 0)
+        if bm > 0:
+            hx, hy = mx + 60*ms, my - 200*ms; tx, ty = 650 + (330-650)*(0.4+0.5*p), 1200 + 500*p
+            ctx.set_source_rgba(1, 0.97, 0.85, 0.16*bm)
+            ctx.move_to(hx, hy); ctx.line_to(tx-170, ty); ctx.line_to(tx+170, ty+40); ctx.close_path(); ctx.fill()
+            ctx.save(); ctx.translate(tx, ty+20); ctx.scale(1, 0.4); glow(ctx, 0, 0, 260, (1, 0.97, 0.85), 0.5*bm); ctx.restore()
+        figure(ctx, mx, my, ms, facing="away", walk=man.get("walk", 0))
+    # falling snow
+    r_ = random.Random(7)
+    ctx.set_source_rgba(0.9, 0.92, 1, 0.7)
+    for k in range(90):
+        x = (r_.uniform(-100, W+100) + 20*math.sin(t*0.8+k)) % (W+200) - 100; y = (r_.uniform(0, H) + t*90*r_.uniform(0.6, 1.4)) % H
+        ctx.arc(x, y, r_.uniform(2, 5), 0, 2*math.pi); ctx.fill()
+    ctx.restore()
+    # shed edge in the foreground (we hide behind it)
+    ctx.set_source_rgb(0.035, 0.028, 0.024); ctx.move_to(-10, 0); ctx.line_to(250, 0); ctx.line_to(300, 1920); ctx.line_to(-10, 1920); ctx.close_path(); ctx.fill()
+    ctx.set_source_rgba(0, 0, 0, 0.6); ctx.set_line_width(4)
+    for xx in (60, 140, 220): ctx.move_to(xx, 0); ctx.line_to(xx + 35*xx/220, 1920); ctx.stroke()
+    ctx.set_source_rgba(0.8, 0.85, 0.95, 0.5); ctx.set_line_width(5); ctx.move_to(250, 0); ctx.line_to(300, 1920); ctx.stroke()
+
+def rules_back(ctx, t, f, t0, text="4. If it comes out, don't look at its face.", flip=0.0):
+    """The back of the rules note: one extra rule written in red, revealed as it's typed."""
+    bg(ctx, (0.03, 0.03, 0.035))
+    ctx.set_source_rgb(0.06, 0.06, 0.07); rrect(ctx, 40, 200, 1000, 1500, 40); ctx.fill()
+    ctx.save(); ctx.translate(W/2, 820); ctx.rotate(0.02); ctx.scale(max(0.05, flip), 1)
+    ctx.set_source_rgb(0.8, 0.76, 0.62); ctx.rectangle(-400, -520, 800, 1000); ctx.fill()
+    ctx.set_source_rgba(0.75, 0.75, 0.7, 0.55); ctx.rectangle(-90, -555, 180, 70); ctx.fill()
+    ctx.set_source_rgba(0.3, 0.25, 0.2, 0.15)
+    for k in range(5): ctx.rectangle(-360, -330 + k*62, 640 - 90*k, 6); ctx.fill()  # front-side writing bleeding through
+    ctx.select_font_face(SERIF, cairo.FONT_SLANT_ITALIC, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(64)
+    frac = clamp((t - t0)/1.6); lines = wrap(ctx, text, 680); n = sum(len(l) for l in lines); vis = int(frac*n); used = 0; y = -40
+    for ln in lines:
+        ctx.set_source_rgb(0.6, 0.04, 0.04); ctx.move_to(-330, y); ctx.show_text(ln[:max(0, vis-used)]); used += len(ln); y += 86
+    ctx.restore()
+
+def end_card(ctx, t, t0, big="THE END", sub="New story tomorrow. Follow."):
+    bg(ctx, (0, 0, 0))
+    glow(ctx, W/2, 860, 600, (0.6, 0.03, 0.03), 0.15*clamp((t-t0)/0.6))
+    a = clamp((t - t0)/0.5); b = clamp((t - t0 - 0.6)/0.5)
+    ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(130)
+    tw = ctx.text_extents(big)[4]; jit = random.Random(int(t*30)).uniform(-3, 3)
+    ctx.set_source_rgba(0.8, 0.05, 0.05, 0.7*a); ctx.move_to(W/2-tw/2+7+jit, 907); ctx.show_text(big)
+    ctx.set_source_rgba(0.95, 0.92, 0.88, a); ctx.move_to(W/2-tw/2, 900); ctx.show_text(big)
+    ctx.set_font_size(56); tw = ctx.text_extents(sub)[4]
+    ctx.set_source_rgba(0.9, 0.85, 0.8, b); ctx.move_to(W/2-tw/2, 1040); ctx.show_text(sub)
 
 # ---------- scenes ----------
 def title_card(ctx, t, a):

@@ -1,4 +1,4 @@
-# Scenes for "The 3:17 Texts" Part 2 (2026-12-19): climax-first hook, user's voice, A/B choice. Per-story copies live in pipeline/stories/<slug>/.
+# Scenes for "The 3:17 Texts" Part 3 – FINALE (2026-12-20): climax-first hook (chase + message), user's voice, THE END card.
 import json, sys, random, math
 import render as R
 from render import *
@@ -47,58 +47,114 @@ def banner(ctx, t, t0, head, body):
 def msgs(*keys_texts):  # bubble: typing dots 0.9 s, then text ~0.45 s after the narrator starts it
     return [(txt, st(k) - 0.45) for k, txt in keys_texts]
 
-def S1(ctx, t, f):  # HOOK = the climax: the lock is being picked, and the thing inside texts RUN
-    if t < 0.35: shake(ctx, f, 10)
-    door_turn(ctx, t, f, 0.25, shake_amt=4)
-    hook_text(ctx, t, [("SOMEONE IS PICKING YOUR FRONT LOCK.", None)], y=380, size=70, t0=-1)
-    banner(ctx, t, st("s1b") + 1.2, "Unknown  \u00b7  3:17 AM", "RUN.")
-    if t > st("s1b") - 0.1:
-        hook_text(ctx, t, [("THE THING INSIDE YOUR HOUSE", (1, 0.4, 0.35)), ("JUST TEXTED YOU.", (1, 0.4, 0.35))], y=1450, size=62, t0=st("s1b")-0.1)
+GOLD = (1, 0.82, 0.35)
+def small(ctx, txt, y, size=38, col=(0.85, 0.83, 0.8), a=1.0):
+    ctx.save(); ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(size); tw = ctx.text_extents(txt)[4]
+    ctx.set_source_rgba(0, 0, 0, 0.8*a); ctx.move_to(W/2-tw/2+3, y+3); ctx.show_text(txt)
+    ctx.set_source_rgba(*col, a); ctx.move_to(W/2-tw/2, y); ctx.show_text(txt); ctx.restore()
+
+def vote_card(ctx, t, f, a_txt, b_txt, pick="A"):
+    """Last episode's choice card; nobody voted, so the narrator's pick lights up and the other dims."""
+    choice_card(ctx, t, f, -1, -1, 999, a_txt, b_txt, top="NOBODY VOTED.")
+    p = ease((t - 0.5)/0.4); y = 560 + (340 if pick == "A" else 0)
+    ctx.set_source_rgba(0, 0, 0, 0.7*p); rrect(ctx, 80, y-10, 920, 280, 40); ctx.fill()
+    if p > 0:
+        yy = 560 + (0 if pick == "A" else 340)
+        ctx.set_source_rgba(*GOLD, p); ctx.set_line_width(10); rrect(ctx, 85, yy-5, 910, 270, 42); ctx.stroke()
+        hook_text(ctx, t, [(f"SO I CHOSE {pick}.", GOLD)], y=1330, size=70, t0=0.5)
+
+def notebook(ctx, t, f, t0):
+    """Police evidence: the man's notebook, one line per night, all at 3:17."""
+    bg(ctx, (0.03, 0.03, 0.035)); glow(ctx, W/2, 700, 800, (0.9, 0.85, 0.7), 0.12)
+    ctx.save(); ctx.translate(W/2, 760); ctx.rotate(0.03)
+    ctx.set_source_rgb(0.82, 0.8, 0.72); ctx.rectangle(-400, -520, 800, 1000); ctx.fill()
+    ctx.set_source_rgba(0.55, 0.6, 0.75, 0.35); ctx.set_line_width(2)
+    for yy in range(-420, 470, 70): ctx.move_to(-360, yy); ctx.line_to(360, yy); ctx.stroke()
+    ctx.set_source_rgb(0.6, 0.1, 0.1); ctx.rectangle(-330, -520, 4, 1000); ctx.fill()
+    ctx.set_source_rgb(0.85, 0.85, 0.8); ctx.rectangle(-230, -600, 460, 70); ctx.fill()
+    ctx.select_font_face(MONO, 0, 1); ctx.set_font_size(36); ctx.set_source_rgb(0.1, 0.1, 0.1); ctx.move_to(-200, -553); ctx.show_text("EVIDENCE  #0317")
+    ctx.select_font_face(SERIF, cairo.FONT_SLANT_ITALIC, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(46)
+    rows = ["Dec 2   3:17  locked.", "Dec 5   3:17  locked.", "Dec 9   3:17  she woke up.", "Dec 12  3:17  light on.",
+            "Dec 16  3:17  locked again.", "Dec 19  3:17  tonight."]
+    for i, r_ in enumerate(rows):
+        tt = t0 + i*0.45
+        if t < tt: break
+        ctx.set_source_rgb(0.15, 0.13, 0.2) if i < 5 else ctx.set_source_rgb(0.6, 0.04, 0.04)
+        ctx.move_to(-300, -360 + i*140); ctx.show_text(r_[:int(len(r_)*clamp((t-tt)/0.4))])
+    ctx.restore()
+
+PRE = (0.2, 0.0)  # unused helper slot
+def S1(ctx, t, f):  # HOOK = the climax: hiding in the snow, a man came out the back door, the phone says "That one isn't me."
+    if t < 0.3: shake(ctx, f, 8)
+    backyard(ctx, t, f, door_open=1.0, man=dict(p=0.18 + 0.03*t, beam=1.0, walk=t), zoom=1.06, zc=(560, 900))
+    hook_text(ctx, t, [("SOMEONE FOLLOWED YOU OUT THE BACK DOOR.", None)], y=400, size=68, t0=-1)
+    banner(ctx, t, st("s1c") - 0.35, "Unknown  \u00b7  3:19 AM", "That one isn't me.")
+    small(ctx, "THE 3:17 TEXTS \u00b7 FINALE", 1600, size=40, col=(0.9, 0.86, 0.8))
 
 def S2(ctx, t, f):
-    time_card(ctx, t, f, "TEN MINUTES EARLIER\u2026")
+    vote_card(ctx, t, f, "Trust the messages. Run out the back.", "Lock yourself in the bedroom. Call 911.", pick="A")
+    cap(ctx, "s2a", "Nobody voted. So I chose A.", t, y=1560, size=58, hold=0.3)
 
 def S3(ctx, t, f):
-    d = D["s3"]
-    hallway(ctx, t, f, zoom=1 + 0.3*ease(t/d), lit=0.0)
-    eyes(ctx, t, W/2, 800, ease((t - st("s3b") - 0.9)/0.8), s=1.0 + 0.2*ease(t/d))
-    cap(ctx, "s3a", "You locked every door. And locked it in with you.", t, y=1580, size=60, hold=0.2)
-    cap(ctx, "s3b", "At the end of the hallway\u2026 two eyes.", t, y=1580, size=62, col=RED, hold=1)
+    time_card(ctx, t, f, "TWO MINUTES EARLIER\u2026")
 
 def S4(ctx, t, f):
-    phone_close(ctx, t, f, msgs(("s4b", "Don't turn on the light.")))
-    cap(ctx, "s4a", "Your phone lights up.", t, y=1600, hold=0.2)
+    if t < st("s4b") - 0.1:
+        door_turn(ctx, t, f, st("s4a") + 0.3, shake_amt=5)
+    else:
+        backyard(ctx, t, f, door_open=1.0, prints=clamp((t - st("s4b"))/1.0), zoom=1.15 - 0.1*clamp((t - st("s4b"))/1.2), zc=(650, 900))
+    cap(ctx, "s4a", "The front lock clicks.", t, y=1560, size=62, col=RED, hold=0.0)
+    cap(ctx, "s4b", "You run out the back.", t, y=1560, size=62, hold=0.3)
 
 def S5(ctx, t, f):
-    gone = st("s5a") + 0.7
-    hallway(ctx, t, f, zoom=1.3, lit=0.0)
-    if t < gone: eyes(ctx, 0.5, W/2, 800, 1.0, s=1.2)
-    elif t < gone + 0.12: eyes(ctx, 1.25, W/2, 800, 1.0, s=1.2)  # mid-blink, then nothing
-    cap(ctx, "s5a", "The eyes blink out.", t, y=1580, size=64, hold=1)
+    d = D["s5"]
+    backyard(ctx, t, f, door_open=0.0, zoom=1.0 + 0.05*t/d, zc=(650, 900))
+    cap(ctx, "s5a", "You hide behind the shed. In the snow.", t, y=1560, size=60, hold=0.3)
 
 def S6(ctx, t, f):
-    phone_close(ctx, t, f, msgs(("s4b", "Don't turn on the light."), ("s6b", "I'm not what you should be afraid of."),
-                                ("s6c", "I've been keeping you safe. Every night at 3:17.")) if False else
-                [("Don't turn on the light.", -5)] + msgs(("s6b", "I'm not what you should be afraid of."), ("s6c", "I've been keeping you safe. Every night at 3:17.")))
-    cap(ctx, "s6a", "Another message.", t, y=1640, hold=0.2)
+    op = ease((t - st("s6a") - 0.5)/1.0); mp = t > st("s6b") - 0.1
+    backyard(ctx, t, f, door_open=op, man=dict(p=0.0, beam=clamp((t - st("s6b"))/0.4)) if mp else None, zoom=1.08, zc=(650, 850))
+    cap(ctx, "s6a", "The back door creaks open.", t, y=1560, size=62, hold=0.0)
+    cap(ctx, "s6b", "A man steps out.", t, y=1560, size=62, col=RED, hold=0.3)
 
 def S7(ctx, t, f):
-    tt = st("s7b") + 0.2
-    door_turn(ctx, t, f, tt, shake_amt=6)
-    cap(ctx, "s7a", "Then, from the front door. A scratch. Metal on metal.", t, y=1640, size=58, hold=0.2)
-    cap(ctx, "s7b", "Someone is picking your lock.", t, y=1640, size=62, col=RED, hold=1)
+    phone_close(ctx, t, f, msgs(("s7a", "That one isn't me."), ("s7b", "Stay down.")), ts="Today 3:19 AM")
 
 def S8(ctx, t, f):
-    g = 1 if t > st("s8a") + 0.6 else 0
-    if g: shake(ctx, f, 8)
-    phone_close(ctx, t, f, [("I've been keeping you safe. Every night at 3:17.", -5)] + msgs(("s8a", "The back door. RUN. NOW.")), glitch=g)
-    if g and random.Random(f).random() > 0.6: ctx.set_source_rgba(0.6, 0, 0, 0.2); ctx.paint()
+    d = D["s8"]; p = 0.08 + 0.3*ease(t/d)
+    backyard(ctx, t, f, door_open=1.0, man=dict(p=p, beam=1.0, walk=t*0.8), zoom=1.0 + 0.1*t/d, zc=(500, 1300))
+    cap(ctx, "s8a", "His flashlight finds your footprints.", t, y=1560, size=60, hold=0.3)
 
 def S9(ctx, t, f):
-    choice_card(ctx, t, f, st("s9b")-0.1, st("s9c")-0.1, st("s9d")-0.1, "Trust the messages. Run out the back.", "Lock yourself in the bedroom. Call 911.", part=3)
-    cap(ctx, "s9a", "What do you do?", t, y=1640, size=56, italic=True, col=(0.75, 0.72, 0.7), hold=0.3)
+    eo = st("s9a") + 3.0; pull = st("s9b"); slam = st("s9b") + 1.55
+    if t < pull: man = dict(p=0.38, beam=1.0)
+    elif t < pull + 0.35: man = dict(p=0.38*(1 - ease((t - pull)/0.35)), beam=0.6)
+    else: man = None
+    if pull < t < pull + 0.35 or slam < t < slam + 0.4: shake(ctx, f, 12)
+    backyard(ctx, t, f, door_open=1.0, slam=ease((t - slam)/0.12), man=man,
+             eyes_a=ease((t - eo)/0.6) if t < slam else 0, zoom=1.0 + 0.25*ease((t - st("s9a"))/3.5), zc=(650, 760))
+    cap(ctx, "s9a", "Then, behind him, in the doorway\u2026 two eyes open.", t, y=1560, size=58, hold=0.0)
+    cap(ctx, "s9b", "He's pulled inside. The door slams.", t, y=1560, size=60, hold=0.3)
 
-FN = {"s1": S1, "s2": S2, "s3": S3, "s4": S4, "s5": S5, "s6": S6, "s7": S7, "s8": S8, "s9": S9}
+def S10(ctx, t, f):
+    phone_close(ctx, t, f, [("That one isn't me.", -5), ("Stay down.", -5)] + msgs(("s10a", "Safe now. Come back in.")), ts="Today 3:21 AM")
+
+def S11(ctx, t, f):
+    notebook(ctx, t, f, st("s11b"))
+    cap(ctx, "s11a", "Police find his notebook.", t, y=1600, size=60, hold=0.0)
+    cap(ctx, "s11b", "He tried your door every night. At 3:17.", t, y=1600, size=60, col=RED, hold=0.3)
+
+def S12(ctx, t, f):
+    d = D["s12"]
+    hallway(ctx, t, f, zoom=1.0 + 0.15*t/d, lit=0.9)
+    eyes(ctx, 0.5, W/2, 800, 0.7*ease((t - st("s12b") + 0.2)/0.5), s=0.8)
+    cap(ctx, "s12a", "Now, at 3:17, you leave the hallway light on.", t, y=1560, size=58, hold=0.0)
+    cap(ctx, "s12b", "For it.", t, y=1560, size=72, col=RED, hold=0.5)
+
+def S13(ctx, t, f):
+    end_card(ctx, t, 0.15)
+
+FN = {f"s{i}": globals()[f"S{i}"] for i in range(1, 14)}
 if __name__ == "__main__":
     if sys.argv[1] == "stills":
         for a in sys.argv[2:]:
