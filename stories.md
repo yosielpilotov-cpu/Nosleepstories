@@ -8,6 +8,15 @@ Ongoing series (2 videos a day from 2026-12-19, a one-week test: one new episode
 - Pipeline: both finales went back to the cairo pipeline (the user hasn't picked animation-studio for future episodes).
 - UPDATE 2026-12-20 (user): the Part 2s were NOT posted on 12-19. They go out on 2026-12-20 (Night Shift P2 ~6 PM, 3:17 P2 ~9 PM NY). So the two finales are posted on 2026-12-21 (after reading the Part 2 votes: if a Part 2's vote goes the other way, remake that finale first), and The Doorbell Clip v2 + the new series move one day later (Doorbell posted 12-22, new series Part 1 made 12-22). Earlier note: Windsor (cached data, trial plan) showed neither Part 2 as posted yet. If they were posted late, the finales assume zero votes; if Part 2 gets votes for the other branch before the finale is posted, the finale should be remade.
 
+USER DECISION 2026-12-21 (after analysing a hit reel in our format: @paralisisaldormir, "Un hombre baila en la ventana de enfrente", 116 s, 198K likes, 16.3K shares, 19.3K saves) — apply from the next NEW episodes on (The Doorbell Clip Part 2 and every new series), keeping each series' own look:
+1. A VILLAIN WITH ITS OWN FACE per series (memorable, drawn in cairo, not a generic black silhouette), shown big in the FIRST FRAME together with the one-line premise/hook text.
+2. MORE, SHORTER SHOTS: ~20-25 shots of 1.5-2 s per episode (instead of 8-13 scenes), many close-ups of objects (locks, chains, keys, clocks, notes). Something must change on screen every 1-2 s.
+3. AN ON-SCREEN COUNTER that rises with the tension (night 1/2/3, floor 1→5, minutes left, etc.).
+4. A HIDDEN or CROSSED-OUT rule/fact tied to one of the A/B options (curiosity drives comments).
+5. SMALL A/B TILES OVER THE RUNNING SCENE (two picture cards, ~bottom-left), instead of the full-screen choice card; the scene keeps moving under them. Still narrate "What do you do? A… B… Comment A or B." and show "Part N follows the most-voted choice".
+6. TEST: word-by-word "karaoke" captions at the top (current word bold white, previous words grey), on some videos; record in this file which videos used it so retention can be compared.
+Don't copy that reel's story or 3D style (stay original). Keep 35-45 s for now: the pace of cuts comes first, length later.
+
 - 2026-12-18 | The 3:17 Texts | Part 1 (teases Part 2) | hook: bedroom + "Every night at 3:17 AM, my phone lights up." | videos/the-317-texts.mp4
 - 2026-12-19 | The Doorbell Clip (v2, remade in the new format; not posted yet) | Part 1 of 3 planned (interactive — A: unlock the door, B: keep it locked, call 911) | hook: climax-first — doorcam close-up of your double at the door + "Someone with your face is at your front door. And it says you're the fake." then "One hour earlier…" | videos/the-doorbell-clip.mp4
 - 2026-12-18 | Night Shift Rules | Part 1 of 3-4 planned (interactive: comment A or B; Part 2 follows the most-voted choice — A: give the officer the key, B: follow rule three, keep it locked) | hook: slow establishing shot + long first line ("Your first night shift at the gas station comes with a note taped to the register.") | videos/night-shift-rules.mp4
