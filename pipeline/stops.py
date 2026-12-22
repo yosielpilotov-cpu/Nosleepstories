@@ -102,7 +102,10 @@ def man_head(ctx, cx, cy, R, look_up=1.0, smile=1.0, blink=0.0, tilt=0.0, uc=Non
     w = 15*u + (9 + 11*uc)*u*smile; lift = 3*u + (6 + 7*uc)*u*smile; my = 27*u
     ctx.set_source_rgba(*SKIN_DD, 0.55); ctx.set_line_width(1.2*u)
     for sd in (-1, 1):   # nasolabial folds
-        ctx.move_to(sd*7*u, 15*u); ctx.curve_to(sd*(w*0.9), 18*u, sd*(w + 2*u), my - 4*u, sd*(w + 3*u), my + 4*u); ctx.stroke()
+        if uc > 0.5:   # cheeks bunched up above the grin (kept inside the face)
+            ctx.move_to(sd*9*u, 12*u); ctx.curve_to(sd*16*u, 10*u, sd*25*u, 6*u, sd*31*u, 1*u); ctx.stroke()
+        else:
+            ctx.move_to(sd*7*u, 15*u); ctx.curve_to(sd*(w*0.9), 18*u, sd*(w + 2*u), my - 4*u, sd*(w + 3*u), my + 4*u); ctx.stroke()
     ctx.move_to(-w, my - lift); ctx.curve_to(-w*0.5, my + 3*u, w*0.5, my + 3*u, w, my - lift)
     ctx.curve_to(w*0.5, my + 7*u, -w*0.5, my + 7*u, -w, my - lift); ctx.close_path()
     ctx.set_source(lin(ctx, 0, my - 2*u, 0, my + 7*u, [(0, (0.62, 0.38, 0.36)), (1, (0.5, 0.3, 0.29))])); ctx.fill()
@@ -247,6 +250,47 @@ def shelter(ctx, x, y, w=330, h=250, stop="9", lit=1.0, scratch=True):
     tw = ctx.text_extents(stop)[4]; ctx.move_to(sx - tw/2, y - h - 42); ctx.show_text(stop)
     ctx.set_font_size(13); ctx.set_source_rgb(1, 1, 1); ctx.move_to(sx - 20, y - h - 12); ctx.show_text("BUS")
 
+def dog_walker(ctx, x, y, t):
+    """Your neighbour in a green rain jacket, in profile, walking right with his dog. Feet at (x, y). He looks straight ahead."""
+    ctx.save(); ctx.translate(x, y); sw = math.sin(t*7); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ell(ctx, 40, 0, 110, 8); ctx.set_source_rgba(0, 0, 0, 0.3); ctx.fill()
+    for sd in (-1, 1):   # jeans + boots
+        ctx.save(); ctx.translate(0, -122); ctx.rotate(sd*0.27*sw)
+        ctx.set_source(lin(ctx, -10, 0, 10, 0, [(0, (0.12, 0.15, 0.22)), (0.5, (0.22, 0.27, 0.37)), (1, (0.11, 0.14, 0.2))])); rrect(ctx, -10, 0, 20, 112, 7); ctx.fill()
+        ctx.set_source_rgb(0.2, 0.14, 0.1); rrect(ctx, -10, 104, 32, 16, 6); ctx.fill(); ctx.restore()
+    # jacket: shaded, zip, hem, pocket
+    ctx.move_to(-22, -262); ctx.curve_to(-36, -220, -34, -150, -33, -112); ctx.line_to(33, -112); ctx.curve_to(36, -160, 36, -220, 24, -262); ctx.close_path()
+    ctx.set_source(lin(ctx, -36, 0, 36, 0, [(0, (0.12, 0.2, 0.14)), (0.55, (0.27, 0.42, 0.3)), (1, (0.17, 0.28, 0.2))])); ctx.fill()
+    ctx.set_source_rgba(0.06, 0.1, 0.07, 0.8); ctx.set_line_width(1.6); ctx.move_to(22, -258); ctx.curve_to(31, -210, 31, -160, 28, -114); ctx.stroke(); ctx.move_to(-2, -150); ctx.line_to(16, -154); ctx.stroke()
+    ctx.set_line_width(1); ctx.set_source_rgba(0.7, 0.85, 0.75, 0.25)
+    for k in range(4): ctx.move_to(-26 + k*9, -245 + k*12); ctx.curve_to(-24 + k*9, -215, -28 + k*9, -190, -25 + k*8, -165); ctx.stroke()   # folds
+    # head in profile inside the hood
+    ell(ctx, -2, -290, 25, 29); ctx.set_source(lin(ctx, -26, 0, 24, 0, [(0, (0.12, 0.2, 0.14)), (1, (0.25, 0.39, 0.28))])); ctx.fill()
+    ctx.move_to(4, -311); ctx.curve_to(16, -312, 21, -303, 20, -297); ctx.curve_to(21, -294, 27, -288, 26, -286); ctx.line_to(21, -284.5)   # forehead, nose
+    ctx.curve_to(23, -281, 22, -279, 21, -278); ctx.curve_to(23, -275, 20, -268, 12, -267); ctx.curve_to(4, -267, 0, -272, -1, -280); ctx.curve_to(-3, -296, -2, -308, 4, -311); ctx.close_path()
+    ctx.set_source(lin(ctx, -2, 0, 26, 0, [(0, (0.42, 0.28, 0.22)), (0.6, (0.74, 0.55, 0.44)), (1, (0.82, 0.63, 0.51))])); ctx.fill()
+    ctx.set_source_rgb(0.95, 0.93, 0.9); ell(ctx, 15.5, -295, 3.2, 1.9); ctx.fill(); ctx.set_source_rgb(0.12, 0.08, 0.06); ctx.arc(17.2, -295, 1.5, 0, 2*math.pi); ctx.fill()   # eye: straight ahead
+    ctx.set_line_width(1.5); ctx.set_source_rgb(0.2, 0.13, 0.09); ctx.move_to(11, -300); ctx.curve_to(14, -302, 17, -301.5, 19, -300); ctx.stroke()
+    ctx.set_line_width(1.1); ctx.set_source_rgb(0.4, 0.2, 0.17); ctx.move_to(21, -279.6); ctx.line_to(14.5, -279); ctx.stroke()
+    ctx.set_source_rgba(0.25, 0.18, 0.14, 0.45); ctx.move_to(20, -276); ctx.curve_to(20, -269, 10, -266, 3, -271); ctx.curve_to(6, -274, 12, -276, 20, -276); ctx.close_path(); ctx.fill()   # beard shadow
+    ctx.set_source_rgba(0.08, 0.13, 0.09, 0.8); ctx.set_line_width(3); ctx.move_to(3, -315); ctx.curve_to(-6, -300, -6, -280, 1, -266); ctx.stroke()   # hood edge
+    # dog, in front: body, chest, legs, ear, eye, collar
+    F, FD = (0.6, 0.42, 0.24), (0.36, 0.23, 0.13)
+    ctx.set_source_rgb(*FD)
+    for k, lx in enumerate((92, 104, 134, 146)): ctx.save(); ctx.translate(lx, -34); ctx.rotate(0.35*math.sin(t*11 + k*2.1)); rrect(ctx, -3.5, 0, 7, 34, 3); ctx.fill(); ctx.restore()
+    ctx.set_line_width(5); ctx.move_to(86, -50); ctx.curve_to(74, -56, 70, -68, 72 + 5*math.sin(t*14), -76); ctx.stroke()
+    ctx.move_to(84, -52); ctx.curve_to(96, -62, 126, -60, 144, -62); ctx.curve_to(156, -56, 154, -36, 144, -30); ctx.curve_to(126, -26, 100, -30, 88, -32); ctx.curve_to(80, -38, 80, -46, 84, -52); ctx.close_path()
+    ctx.set_source(lin(ctx, 0, -62, 0, -28, [(0, F), (1, FD)])); ctx.fill()
+    ctx.move_to(138, -60); ctx.curve_to(142, -82, 156, -84, 164, -76); ctx.line_to(178, -70); ctx.curve_to(180, -65, 176, -63, 166, -62); ctx.curve_to(158, -56, 150, -50, 142, -50); ctx.close_path(); ctx.set_source_rgb(*F); ctx.fill()
+    ctx.set_source_rgb(*FD); ell(ctx, 150, -70, 5, 10); ctx.fill(); ctx.set_source_rgb(0.05, 0.04, 0.04); ctx.arc(163, -73, 1.8, 0, 2*math.pi); ctx.fill(); ctx.arc(178, -69, 2.4, 0, 2*math.pi); ctx.fill()
+    ctx.set_source_rgb(0.7, 0.12, 0.1); ctx.set_line_width(4); ctx.move_to(139, -66); ctx.line_to(149, -51); ctx.stroke()
+    # near arm holding the leash
+    ctx.set_source_rgba(0.15, 0.1, 0.08, 1); ctx.set_line_width(2); ctx.move_to(44, -168); ctx.curve_to(80, -130, 110, -80, 143, -60); ctx.stroke()
+    ctx.set_line_width(19); ctx.set_source_rgb(0.2, 0.33, 0.23); ctx.move_to(-4, -246); ctx.line_to(6, -196); ctx.line_to(34, -172); ctx.stroke()
+    ctx.set_line_width(2); ctx.set_source_rgba(0.06, 0.1, 0.07, 0.6); ctx.move_to(-14, -244); ctx.line_to(-3, -192); ctx.line_to(30, -163); ctx.stroke()
+    ell(ctx, 43, -168, 7.5, 6.5); ctx.set_source_rgb(0.76, 0.57, 0.46); ctx.fill()
+    ctx.restore()
+
 def street(ctx, t, f, seed=1, man_x=None, man_h=330, look_up=1.0, smile=1.0, wave=0.0, police=0.0, neighbor=None,
            shelter_x=560, near=True, rain=0.6, lit=0.45, stop="9"):
     """The whole street seen from across the road (your window, or the bus): sky, far roofs, a row of houses,
@@ -274,19 +318,7 @@ def street(ctx, t, f, seed=1, man_x=None, man_h=330, look_up=1.0, smile=1.0, wav
     shelter(ctx, shelter_x, 1012, h=340, stop=stop)
     if man_x is not None:
         man(ctx, man_x, 1018, man_h, look_up=look_up, smile=smile, wave=wave)
-    if neighbor is not None:   # a neighbour in a rain jacket walking a dog along the far sidewalk, p = 0..1 across the frame
-        p = neighbor; nx = -80 + (W + 160)*p; st_ = math.sin(t*9)
-        ctx.save(); ctx.translate(nx, 1030)
-        ctx.set_source_rgb(0.12, 0.12, 0.14)
-        for sd in (-1, 1): ctx.save(); ctx.translate(sd*6, -120); ctx.rotate(sd*0.25*st_); ctx.rectangle(-6, 0, 12, 120); ctx.fill(); ctx.restore()
-        ctx.set_source(lin(ctx, -30, 0, 30, 0, [(0, (0.2, 0.25, 0.2)), (1, (0.3, 0.38, 0.3))])); rrect(ctx, -30, -270, 60, 160, 22); ctx.fill()
-        ell(ctx, 0, -292, 22, 26); ctx.set_source_rgb(0.22, 0.28, 0.22); ctx.fill()                                  # hood
-        ell(ctx, 6, -288, 14, 18); ctx.set_source_rgb(0.62, 0.5, 0.42); ctx.fill()                                   # face turned ahead, away from the man
-        ctx.set_source_rgba(0.3, 0.3, 0.3, 0.9); ctx.set_line_width(2); ctx.move_to(28, -170); ctx.curve_to(60, -120, 80, -90, 95, -55); ctx.stroke()   # leash
-        ctx.set_source_rgb(0.35, 0.25, 0.15); ell(ctx, 115, -40, 34, 17); ctx.fill(); ell(ctx, 148, -54, 13, 11); ctx.fill()   # dog
-        for k in range(4): ctx.rectangle(92 + k*14 + 4*math.sin(t*12 + k*1.7), -28, 6, 28); ctx.fill()
-        ctx.move_to(82, -44); ctx.line_to(66, -60 + 6*math.sin(t*15)); ctx.set_line_width(4); ctx.stroke()
-        ctx.restore()
+    if neighbor is not None: dog_walker(ctx, -80 + (W + 160)*neighbor, 1030, t)
     # the road: wet asphalt, reflections of lit windows and the shelter light, lane dashes
     ctx.set_source(lin(ctx, 0, 1044, 0, 1600, [(0, (0.16, 0.17, 0.19)), (1, (0.09, 0.095, 0.11))])); ctx.rectangle(-200, 1044, W + 400, 600); ctx.fill()
     rr = random.Random(seed*5)
@@ -304,7 +336,7 @@ def street(ctx, t, f, seed=1, man_x=None, man_h=330, look_up=1.0, smile=1.0, wav
         ctx.set_source(lin(ctx, 0, 1600, 0, 1920, [(0, (0.3, 0.3, 0.32)), (1, (0.2, 0.2, 0.22))])); ctx.rectangle(-200, 1600, W + 400, 400); ctx.fill()
         ctx.set_source_rgb(0.45, 0.45, 0.47); ctx.rectangle(-200, 1596, W + 400, 10); ctx.fill()
     if police > 0:   # red/blue flashes washing over everything
-        ph = int(t*6) % 2
+        ph = int(t*4) % 2   # 2 flashes a second: under the 3 Hz photosensitivity limit
         ctx.set_source_rgba(*((0.9, 0.1, 0.1) if ph else (0.1, 0.25, 1.0)), 0.22*police); ctx.paint()
         glow(ctx, W*(0.2 if ph else 0.8), 1200, 700, (1, 0.1, 0.1) if ph else (0.2, 0.3, 1), 0.3*police)
     if rain > 0:
@@ -385,10 +417,10 @@ def counter_badge(ctx, t, label, value, prev=None, t_flip=0.0, day=None, hot=Fal
     ctx.set_source_rgba(*((0.9, 0.15, 0.1) if hot else (0.9, 0.9, 0.9)), 0.9); ctx.set_line_width(3); rrect(ctx, x, y, 290, 170, 22); ctx.stroke()
     ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(26); ctx.set_source_rgba(0.8, 0.8, 0.8, 1)
     ctx.move_to(x + 22, y + 40); ctx.show_text(label)
-    if day: ctx.set_font_size(24); ctx.set_source_rgba(1, 0.7, 0.3, 1); ctx.move_to(x + 22, y + 152); ctx.show_text(day)
+    if day: ctx.set_font_size(21); ctx.set_source_rgba(1, 0.7, 0.3, 1); ctx.move_to(x + 20, y + 150); ctx.show_text(day)
     p = clamp((t - t_flip)/0.35); v = value if (prev is None or p >= 0.5) else prev
     sc = abs(1 - 2*p) if prev is not None and p < 1 else 1
-    ctx.save(); ctx.translate(x + 230, y + 105); ctx.scale(1, max(0.05, sc))
+    ctx.save(); ctx.translate(x + 238, y + 108); ctx.scale(1, max(0.05, sc))
     ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(110); txt = str(v); tw = ctx.text_extents(txt)[4]
     ctx.set_source_rgb(*((1, 0.25, 0.2) if hot else (1, 1, 1))); ctx.move_to(-tw/2, 38); ctx.show_text(txt); ctx.restore()
 
@@ -407,7 +439,7 @@ def route_map(ctx, t, n_from, n_to, t0, today="TUE"):
     ctx.set_source_rgb(1, 1, 1); ctx.arc(x, 792, 8, 0, 2*math.pi); ctx.fill()
     ctx.set_font_size(30); ctx.set_source_rgb(1, 0.4, 0.35); ctx.move_to(140, 1060); ctx.show_text(f"{today}: HE IS {int(round(n))} STOPS AWAY")
 
-def scratched_glass(ctx, t, f, t_type, t_word, pan=0.0):
+def scratched_glass(ctx, t, f, t_type, t_word, pan=0.0, t_len=1.6):
     """Close-up of the shelter's back glass: a warning scratched with a key, its last word gouged out."""
     ctx.save(); ctx.translate(-pan*120, 0)
     ctx.save(); camera(ctx, 2.2, (700, 820)); street(ctx, t, f, seed=1, near=False, rain=0.0, lit=0.4); ctx.restore()
@@ -416,11 +448,11 @@ def scratched_glass(ctx, t, f, t_type, t_word, pan=0.0):
     ctx.set_source_rgba(0.7, 0.8, 0.9, 0.06); ctx.paint()
     ctx.set_source_rgba(1, 1, 1, 0.08); ctx.set_line_width(30)
     for k in range(3): ctx.move_to(100 + k*300 - pan*60, 1500); ctx.line_to(400 + k*300 - pan*60, 300); ctx.stroke()
-    ctx.set_source_rgb(0.1, 0.35, 0.6); rrect(ctx, 140, 380, 360, 90, 12); ctx.fill()
+    ctx.set_source_rgb(0.1, 0.35, 0.6); rrect(ctx, 140, 380, 450, 90, 12); ctx.fill()
     ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(40); ctx.set_source_rgb(1, 1, 1); ctx.move_to(170, 440); ctx.show_text("ROUTE 9 \u00b7 STOP 1")
     lines = ["IF HE REACHES", "YOUR STOP,", "DON'T"]
     ctx.select_font_face("DejaVu Sans Mono", 0, 0); ctx.set_font_size(92)
-    n_tot = sum(len(l) for l in lines); vis = int(clamp((t - t_type)/1.6)*n_tot); used = 0
+    n_tot = sum(len(l) for l in lines); vis = int(clamp((t - t_type)/t_len)*n_tot); used = 0
     r = random.Random(9)
     for i, ln in enumerate(lines):
         y = 700 + i*150; x = 150
@@ -428,7 +460,7 @@ def scratched_glass(ctx, t, f, t_type, t_word, pan=0.0):
             if used >= vis: break
             used += 1
             ctx.save(); ctx.translate(x + r.uniform(-3, 3), y + r.uniform(-4, 4)); ctx.rotate(r.uniform(-0.06, 0.06))
-            ctx.move_to(0, 0); ctx.text_path(ch); ctx.set_source_rgba(0.95, 0.97, 1, 0.75); ctx.set_line_width(2.2); ctx.stroke()
+            ctx.move_to(0, 0); ctx.text_path(ch); ctx.set_source_rgba(0.95, 0.97, 1, 0.35); ctx.fill_preserve(); ctx.set_source_rgba(0.97, 0.98, 1, 0.95); ctx.set_line_width(3.2); ctx.stroke()
             ctx.restore(); x += 58
         used += 0
     p = clamp((t - t_word)/0.6)
@@ -469,7 +501,7 @@ def ab_tiles(ctx, t, t0, a_txt, b_txt, part=2, t_cta=None):
         if icon == "cam": ctx.set_source_rgba(1, 0.15, 0.1, p*(0.5 + 0.5*abs(math.sin(t*4)))); ctx.arc(ix, iy - 20, 8, 0, 2*math.pi); ctx.fill(); ctx.set_source_rgba(0.6, 0.65, 0.7, p); ell(ctx, ix, iy + 12, 14, 18); ctx.fill()
         else: ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(18); ctx.set_source_rgba(1, 1, 1, p); ctx.move_to(ix - 16, iy + 6); ctx.show_text("911")
         ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(40); ctx.set_source_rgba(1, 1, 1, p)
-        ls = wrap(ctx, txt, 400)
+        ls = wrap(ctx, txt, 345)
         for j, ln in enumerate(ls): ctx.move_to(x + 260, y + 92 - (len(ls) - 1)*24 + j*48); ctx.show_text(ln)
         ctx.restore()
     if t_cta is not None:
@@ -477,7 +509,8 @@ def ab_tiles(ctx, t, t0, a_txt, b_txt, part=2, t_cta=None):
         if p > 0:
             pulse = 0.85 + 0.15*abs(math.sin(t*4))
             ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(56); txt = "COMMENT  A  OR  B"
-            ctx.set_source_rgba(0, 0, 0, 0.6*p); rrect(ctx, 40, 880, 660, 100, 20); ctx.fill()
+            ctx.set_source_rgba(0, 0, 0, 0.6*p); rrect(ctx, 40, 880, 740, 100, 20); ctx.fill()
             ctx.set_source_rgba(1, 0.85*pulse, 0.3*pulse, p); ctx.move_to(70, 950); ctx.show_text(txt)
             ctx.set_font_size(32); txt = f"Part {part} follows the most-voted choice."
+            ctx.set_source_rgba(0, 0, 0, 0.7*p); rrect(ctx, 40, 1386, ctx.text_extents(txt)[4] + 44, 62, 16); ctx.fill()
             ctx.set_source_rgba(0.9, 0.88, 0.85, p); ctx.move_to(60, 1430); ctx.show_text(txt)

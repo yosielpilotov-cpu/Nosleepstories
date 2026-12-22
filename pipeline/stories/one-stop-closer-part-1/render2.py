@@ -4,6 +4,8 @@
 import json, sys, random, math
 from render import *
 from stops import *
+import render as _R
+_vig = _R.vignette; _R.vignette = lambda ctx, strength=0.45: _vig(ctx, strength)   # lighter vignette: this series has detail worth seeing
 TL = json.load(open("timeline.json"))
 L = TL["lines"]; D = TL["scenes"]
 def st(k): return L[k][0]
@@ -74,7 +76,7 @@ def S2(ctx, t, f):
 def S3(ctx, t, f):  # Monday: from the bus, a man at a stop; then his face
     d = D["s3"]; k = st("s3a") + 1.7
     if t < k:
-        bus_view(ctx, t, f, seed=2, stop="9", scroll=-260 + 220*ease(t/k), man_x=MX, look_up=0.15, smile=0.45, sign="NEXT: 5TH AVE")
+        bus_view(ctx, t, f, seed=2, stop="9", scroll=20 + 230*ease(t/k), man_x=MX, look_up=0.15, smile=0.45, sign="NEXT: 5TH AVE")
     else:
         bus_view(ctx, t, f, seed=2, stop="9", scroll=0, man_x=MX, look_up=0.15, smile=0.5, sign="NEXT: 5TH AVE", zoom=5.0 + 0.4*(t - k), zc=(HX, HY + 25))
     counter_badge(ctx, t, "STOPS AWAY", 5, day="MON 7:42 AM")
@@ -83,11 +85,11 @@ def S3(ctx, t, f):  # Monday: from the bus, a man at a stop; then his face
 def S4(ctx, t, f):  # Tuesday: same man, same smile; the route map
     k = st("s4b") - 0.1
     if t < st("s4a") + 1.3:
-        bus_view(ctx, t, f, seed=3, stop="9", scroll=-200 + 200*ease(t/1.6), man_x=MX, look_up=0.2, smile=0.6, sign="NEXT: OAK ST")
+        bus_view(ctx, t, f, seed=3, stop="9", scroll=60 + 190*ease(t/1.6), man_x=MX, look_up=0.2, smile=0.6, sign="NEXT: OAK ST")
     elif t < k:
         bus_view(ctx, t, f, seed=3, stop="9", scroll=0, man_x=MX, look_up=0.2, smile=0.62, sign="NEXT: OAK ST", zoom=6.0, zc=(HX, HY + 25))
     else:
-        bus_view(ctx, t, f, seed=3, stop="9", scroll=0, man_x=MX, look_up=0.2, smile=0.6, sign="NEXT: OAK ST")
+        bus_view(ctx, t, f, seed=3, stop="9", scroll=250, man_x=MX, look_up=0.2, smile=0.6, sign="NEXT: OAK ST")
         route_map(ctx, t, 5, 4, k + 0.2, today="TUE")
     counter_badge(ctx, t, "STOPS AWAY", 4, prev=5, t_flip=0.3, day="TUE 7:42 AM")
     cap(ctx, "s4a", "Tuesday. Same man. Same smile.", t, hold=0.0)
@@ -96,7 +98,7 @@ def S4(ctx, t, f):  # Tuesday: same man, same smile; the route map
 def S5(ctx, t, f):  # Wednesday: the bus stops, the doors open, he doesn't get on; his eyes follow you
     k = st("s5b") - 0.1
     if t < k:
-        bus_view(ctx, t, f, seed=4, stop="9", scroll=-60*(1 - ease(t/1.0)), man_x=MX, look_up=0.25, smile=0.72, sign="STOP REQUESTED")
+        bus_view(ctx, t, f, seed=4, stop="9", scroll=250 - 110*(1 - ease(t/1.0)), man_x=MX, look_up=0.25, smile=0.72, sign="STOP REQUESTED")
     else:
         q = ease((t - k)/(D["s5"] - k))
         bus_view(ctx, t, f, seed=4, stop="9", scroll=260*q, man_x=MX, look_up=0.25, smile=0.75, sign="NEXT: ELM ST", zoom=5.5, zc=(HX + 10*q, HY + 25))
@@ -115,7 +117,7 @@ def S6(ctx, t, f):  # Thursday: you call the police; flashing lights over an emp
     cap(ctx, "s6b", "They find no one.", t, hold=0.3)
 
 def S7(ctx, t, f):  # the scratched warning; its last word gouged out
-    scratched_glass(ctx, t, f, st("s7b") - 0.3, st("s7c") + 0.1, pan=0.4*t/D["s7"])
+    scratched_glass(ctx, t, f, 0.35, st("s7c") + 0.1, pan=0.4*t/D["s7"], t_len=en("s7b") - 0.7)
     cap(ctx, "s7a", "But someone scratched a warning into the shelter.", t, size=56, hold=0.0)
     cap(ctx, "s7b", "\u201cIf he reaches your stop, don't\u2026\u201d", t, size=58, italic=True, col=RED, hold=0.0)
     cap(ctx, "s7c", "The last word is gone.", t, hold=0.3)
@@ -133,7 +135,7 @@ def S8(ctx, t, f):  # Friday: the curtains open; he's at your stop, looking up a
 def S9(ctx, t, f):  # the neighbour walks his dog right past him and doesn't look
     d = D["s9"]; k = st("s9b") - 0.1; p = 0.05 + 0.75*t/d
     if t < k:
-        from_window(ctx, t, f, z=1.45, zc=(640, 880), man_x=MX, look_up=1.0, smile=1.0, neighbor=p)
+        from_window(ctx, t, f, z=1.45, zc=(570, 830), man_x=MX, look_up=1.0, smile=1.0, neighbor=p)
     else:
         face_cam(ctx, t, f, 4.2, out=(540, 760), look_up=1.0, smile=1.0, neighbor=p); rain_over(ctx, f, 0.5)
     counter_badge(ctx, t, "STOPS AWAY", 0, day="FRI 7:43 AM", hot=True)
@@ -142,7 +144,7 @@ def S9(ctx, t, f):  # the neighbour walks his dog right past him and doesn't loo
 
 def S10(ctx, t, f):  # the choice: he slowly raises a hand and waves up at you; small A/B tiles over the scene
     d = D["s10"]
-    from_window(ctx, t, f, z=1.55 + 0.25*ease(t/d), zc=(MX, 800), man_x=MX, look_up=1.0, smile=1.0, wave=clamp((t - 0.6)/2.5))
+    from_window(ctx, t, f, z=1.55 + 0.25*ease(t/d), zc=(MX - 95, 800), man_x=MX, look_up=1.0, smile=1.0, wave=clamp((t - 0.6)/2.5))
     counter_badge(ctx, t, "STOPS AWAY", 0, day="FRI 7:44 AM", hot=True)
     if t > st("s10a") - 0.1: text_band(ctx, 250, 420, 0.7)
     hook_text(ctx, t, [("WHAT DO YOU DO?", None)], y=330, size=70, t0=st("s10a") - 0.1)

@@ -145,13 +145,12 @@ inside=lp(inside,int(0.15*SR)); amb=amb*(1-0.45*inside)+lowp(amb,900)*0.45*insid
 amb[int((hit-0.9)*SR):int(hit*SR)]*=0.3; amb[e:]*=np.linspace(1,0,N-e)
 sfx=np.zeros(N)
 add(sfx,0.0,sting(2.0),0.5); add(sfx,0.0,thump(),0.9)
-add(sfx,off["s3"]-0.05,rewind(0.1),0.0)
 add(sfx,off["s2"],rewind(min(1.3,D["s2"])),0.3)
 add(sfx,g("s5a")+0.1,hiss(1.0),0.25); add(sfx,g("s5a")+0.9,hiss(0.7),0.18)    # air brakes, doors open
 add(sfx,g("s5b")+0.2,hiss(0.6),0.15)                                            # doors close, he stays
 add(sfx,g("s6a")+0.3,ring(),0.08)
-for k in range(int(D["s7"]*2)):                                                 # key scratches as the words appear
-    if g("s7b")-0.3+k*0.18<g("s7b")+1.4: add(sfx,g("s7b")-0.3+k*0.18,scratch(),0.12*rng.uniform(0.5,1))
+for k in range(int(D["s7"]*4)):                                                 # key scratches as the words appear
+    if off["s7"]+0.35+k*0.3<g("s7b")+L["s7b"][1]-0.3: add(sfx,off["s7"]+0.35+k*0.3,scratch(),0.12*rng.uniform(0.5,1))
 for k in range(10): add(sfx,g("s7c")+0.1+k*0.06,scratch(0.08),0.15)
 add(sfx,off["s8"]+0.15,swish(1.1),0.3)
 x=b0+0.3
