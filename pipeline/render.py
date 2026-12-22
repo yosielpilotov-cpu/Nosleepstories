@@ -259,7 +259,8 @@ def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0,
         for sd in (-1, 1): ctx.move_to(sd*63*s, -h*0.80); ctx.curve_to(sd*71*s, -h*0.6, sd*77*s, -h*0.55, sd*70*s, -h*0.41); ctx.stroke()
         ctx.restore()
     if facing == "toward" and face > 0:
-        (_human_face if face_style == "human" else _face)(ctx, s, -h*0.915, face, smile, cap)
+        if face_style == "manager": _human_face(ctx, s, -h*0.915, face, smile, cap, who="manager")
+        else: (_human_face if face_style == "human" else _face)(ctx, s, -h*0.915, face, smile, cap)
         if cap:  # cap goes back on top of the face
             ctx.set_source_rgb(0.015, 0.018, 0.017)
             cy = (-h*0.915)   # placed from the head centre so the brim sits above the brows
@@ -306,7 +307,7 @@ def _face(ctx, s, hy, a, grin, cap):
     if cap: ctx.set_source_rgba(0, 0, 0, 0.55); ctx.rectangle(-40*s, -44*s, 80*s, 14*s); ctx.fill()   # brim shadow on the forehead
     ctx.pop_group_to_source(); ctx.paint_with_alpha(a); ctx.restore()
 
-def _human_face(ctx, s, hy, a, smile, cap):
+def _human_face(ctx, s, hy, a, smile, cap, who="you"):
     """An ordinary human face (the narrator's own): skin, hair, ears, brows, calm eyes, a small smile. Drawn at alpha a."""
     ctx.save(); ctx.translate(0, hy); ctx.push_group()
     skin, shade = (0.84, 0.66, 0.53), (0.62, 0.45, 0.36)
@@ -316,8 +317,8 @@ def _human_face(ctx, s, hy, a, smile, cap):
     g = cairo.RadialGradient(-8*s, -6*s, 4*s, 0, 4*s, 46*s)
     g.add_color_stop_rgb(0, *skin); g.add_color_stop_rgb(0.75, *shade); g.add_color_stop_rgb(1, 0.35, 0.24, 0.2)
     ctx.set_source(g); ctx.fill()
-    if not cap:  # short dark hair with a side part
-        ctx.set_source_rgb(0.16, 0.11, 0.08)
+    if not cap:  # short hair with a side part (grey for the older manager)
+        ctx.set_source_rgb(*((0.45, 0.43, 0.4) if who == "manager" else (0.16, 0.11, 0.08)))
         ctx.move_to(-37*s, -8*s); ctx.curve_to(-40*s, -52*s, 40*s, -56*s, 37*s, -8*s); ctx.curve_to(30*s, -30*s, 0, -34*s, -12*s, -28*s)
         ctx.curve_to(-22*s, -24*s, -32*s, -20*s, -37*s, -8*s); ctx.close_path(); ctx.fill()
     for sd in (-1, 1):
@@ -335,6 +336,10 @@ def _human_face(ctx, s, hy, a, smile, cap):
     w = 11*s + 4*s*smile                                                    # mouth: a small, calm smile
     ctx.set_source_rgb(0.55, 0.3, 0.27); ctx.set_line_width(2.6*s)
     ctx.move_to(-w, 21*s); ctx.curve_to(-w*0.4, 23*s + 4*s*smile, w*0.4, 23*s + 4*s*smile, w, 21*s); ctx.stroke()
+    if who == "manager":  # grey moustache + tired lines
+        ctx.set_source_rgb(0.42, 0.4, 0.37); ctx.move_to(-14*s, 18*s); ctx.curve_to(-6*s, 12*s, 6*s, 12*s, 14*s, 18*s); ctx.curve_to(6*s, 16*s, -6*s, 16*s, -14*s, 18*s); ctx.fill()
+        ctx.set_source_rgba(*shade, 0.8); ctx.set_line_width(1.4*s)
+        for sd in (-1, 1): ctx.move_to(sd*9*s, 3*s); ctx.curve_to(sd*13*s, 5*s, sd*17*s, 5*s, sd*21*s, 2*s); ctx.stroke()
     if cap: ctx.set_source_rgba(0, 0, 0, 0.35); ctx.rectangle(-40*s, -24*s, 80*s, 7*s); ctx.fill()
     ctx.pop_group_to_source(); ctx.paint_with_alpha(a); ctx.restore()
 
@@ -453,7 +458,7 @@ def door_turn(ctx, t, f, turn_t, shake_amt=0):
 
 
 # ---------- gas-station "rules" story pieces ----------
-def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0.0, bath_open=0.0, outside=None):
+def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0.0, bath_open=0.0, outside=None, fig2=None):
     """POV from behind the counter of a night gas station. fig=dict(where='aisle'|'counter'|'bathroom', smile=, eyeglow=, p=)
     bath_open 0-1 swings the restroom door open (red light inside); outside=dict(a=) puts a figure behind the glass front."""
     bg(ctx, (0.015, 0.018, 0.02))
@@ -487,9 +492,9 @@ def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0
     if bath_open > 0:  # doorway: red-lit room, door leaf swung inward-left
         ctx.set_source_rgb(0.35, 0.05, 0.04); ctx.rectangle(840, 420, 190, 440); ctx.fill()
         glow(ctx, 935, 640, 260, (1, 0.2, 0.1), 0.5*bath_open)
-        if fig and fig.get("where") == "bathroom":
-            figure(ctx, 935, 860, 0.95, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0),
-                   face=fig.get("face", 0), cap=fig.get("cap", False), rim=fig.get("rim"))
+        for fg in [g for g in (fig, fig2) if g and g.get("where") == "bathroom"]:
+            figure(ctx, 935, 860, 0.95, facing="toward", smile=fg.get("smile", 0), eyeglow=fg.get("eyeglow", 0),
+                   face=fg.get("face", 0), cap=fg.get("cap", False), rim=fg.get("rim"))
         ctx.set_source_rgb(0.13*L_, 0.09*L_, 0.07*L_)
         ctx.move_to(840, 420); ctx.line_to(840+190*(1-0.8*bath_open), 420+30*bath_open); ctx.line_to(840+190*(1-0.8*bath_open), 860-30*bath_open); ctx.line_to(840, 860); ctx.close_path(); ctx.fill()
         glow(ctx, 935, 870, 220, (1, 0.2, 0.1), 0.35*bath_open)
@@ -519,15 +524,15 @@ def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0
         ctx.set_source_rgb(0.85*L_, 0.85*L_, 0.8*L_); ctx.rectangle(ax+aw/2-40, 540, 80, 54); ctx.fill()
         ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(40); ctx.set_source_rgb(0.1, 0.1, 0.1)
         ctx.move_to(ax+aw/2-13, 583); ctx.show_text(num)
-    if fig and fig.get("where") == "aisle":
-        figure(ctx, 640, 1000, 0.75, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0))
-    if fig and fig.get("where") == "counter":
-        figure(ctx, 540, 1900, 2.6, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0),
-               face=fig.get("face", 0), cap=fig.get("cap", False), face_style=fig.get("face_style", "grin"))
-    if fig and fig.get("where") == "walk":  # walking from the restroom door (p=0) up to the counter (p=1)
-        q = fig.get("p", 0); qq = q*q
-        figure(ctx, 935 + (540-935)*q, 860 + (1900-860)*qq, 0.95 + (2.6-0.95)*qq, facing="toward", smile=fig.get("smile", 0),
-               face=fig.get("face", 0), cap=fig.get("cap", False), walk=fig.get("walk", 0), rim=fig.get("rim"), face_style=fig.get("face_style", "grin"))
+    for fg in [g for g in (fig, fig2) if g and g.get("where") == "aisle"]:
+        figure(ctx, 640, 1000, 0.75, facing="toward", smile=fg.get("smile", 0), eyeglow=fg.get("eyeglow", 0))
+    for fg in [g for g in (fig, fig2) if g and g.get("where") == "counter"]:
+        figure(ctx, 540, 1900, 2.6, facing="toward", smile=fg.get("smile", 0), eyeglow=fg.get("eyeglow", 0),
+               face=fg.get("face", 0), cap=fg.get("cap", False), face_style=fg.get("face_style", "grin"))
+    for fg in [g for g in (fig, fig2) if g and g.get("where") == "walk"]:  # walking from the restroom door (p=0) up to the counter (p=1)
+        q = fg.get("p", 0); qq = q*q
+        figure(ctx, 935 + (540-935)*q, 860 + (1900-860)*qq, 0.95 + (2.6-0.95)*qq, facing="toward", smile=fg.get("smile", 0),
+               face=fg.get("face", 0), cap=fg.get("cap", False), walk=fg.get("walk", 0), rim=fg.get("rim"), face_style=fg.get("face_style", "grin"))
     # counter (foreground) + register
     ctx.set_source_rgb(0.16*L_, 0.11*L_, 0.08*L_); ctx.rectangle(-200, 1240, W+400, 800); ctx.fill()
     ctx.set_source_rgb(0.22*L_, 0.16*L_, 0.11*L_); ctx.rectangle(-200, 1240, W+400, 34); ctx.fill()
@@ -721,7 +726,7 @@ def backyard(ctx, t, f, door_open=0.0, man=None, eyes_a=0.0, slam=0.0, prints=1.
     for xx in (60, 140, 220): ctx.move_to(xx, 0); ctx.line_to(xx + 35*xx/220, 1920); ctx.stroke()
     ctx.set_source_rgba(0.8, 0.85, 0.95, 0.5); ctx.set_line_width(5); ctx.move_to(250, 0); ctx.line_to(300, 1920); ctx.stroke()
 
-def rules_back(ctx, t, f, t0, text="4. If it comes out, don't look at its face.", flip=0.0):
+def rules_back(ctx, t, f, t0, text="4. If it comes out, don't look at its face.", flip=0.0, extra=None):
     """The back of the rules note: one extra rule written in red, revealed as it's typed."""
     bg(ctx, (0.03, 0.03, 0.035))
     ctx.set_source_rgb(0.06, 0.06, 0.07); rrect(ctx, 40, 200, 1000, 1500, 40); ctx.fill()
@@ -734,6 +739,10 @@ def rules_back(ctx, t, f, t0, text="4. If it comes out, don't look at its face."
     frac = clamp((t - t0)/1.6); lines = wrap(ctx, text, 680); n = sum(len(l) for l in lines); vis = int(frac*n); used = 0; y = -40
     for ln in lines:
         ctx.set_source_rgb(0.6, 0.04, 0.04); ctx.move_to(-330, y); ctx.show_text(ln[:max(0, vis-used)]); used += len(ln); y += 86
+    if extra:  # (text, t0): a new rule in fresher, darker ink, typed below
+        et, e0 = extra; fr = clamp((t - e0)/1.4); el = wrap(ctx, et, 680); en = sum(len(l) for l in el); ev = int(fr*en); eu = 0; y += 90
+        for ln in el:
+            ctx.set_source_rgb(0.25, 0.02, 0.02); ctx.move_to(-330, y); ctx.show_text(ln[:max(0, ev-eu)]); eu += len(ln); y += 86
     ctx.restore()
 
 def end_card(ctx, t, t0, big="THE END", sub="New story tomorrow. Follow."):
