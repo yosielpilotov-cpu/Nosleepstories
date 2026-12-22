@@ -23,14 +23,15 @@ def ell(ctx, cx, cy, rx, ry):
 def mix(a, b, k): return tuple(a[i] + (b[i]-a[i])*k for i in range(3))
 
 # ---------------------------------------------------------------- the man
-SKIN, SKIN_D, SKIN_DD = (0.88, 0.81, 0.74), (0.70, 0.60, 0.54), (0.42, 0.33, 0.31)
+SKIN, SKIN_D, SKIN_DD = (0.84, 0.81, 0.77), (0.63, 0.59, 0.57), (0.34, 0.30, 0.32)   # waxy, grey: not quite alive
+UNCANNY = 1.0   # 0 = ordinary man, 1 = the inhuman version the user asked for (eyes too big and wide apart, pinpoint pupils, grin to the cheekbones)
 COAT, COAT_D = (0.30, 0.29, 0.27), (0.16, 0.155, 0.15)
 
-def man_head(ctx, cx, cy, R, look_up=1.0, smile=1.0, blink=0.0, tilt=0.0):
+def man_head(ctx, cx, cy, R, look_up=1.0, smile=1.0, blink=0.0, tilt=0.0, uc=None):
     """Painted head of the smiling man. (cx,cy) = centre of the face, R = half face width.
     look_up: irises pushed to the top of the eyes (he stares up at your window). smile 0..1: how far the grin stretches."""
-    u = R/40.0
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(tilt)
+    u = R/40.0; uc = UNCANNY if uc is None else uc
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(tilt + 0.11*uc)   # head cocked to one side
     # neck + shadow under the jaw
     ctx.set_source(lin(ctx, 0, 30*u, 0, 75*u, [(0, SKIN_D), (1, SKIN_DD)])); ctx.rectangle(-17*u, 25*u, 34*u, 50*u); ctx.fill()
     # ears
@@ -73,20 +74,21 @@ def man_head(ctx, cx, cy, R, look_up=1.0, smile=1.0, blink=0.0, tilt=0.0):
         y = -34*u + k*5*u; ctx.move_to(-20*u, y + 2*u); ctx.curve_to(-8*u, y - 2*u, 8*u, y - 2*u, 20*u, y + 2*u); ctx.stroke()
     # eyes
     for sd in (-1, 1):
-        ex, ey = sd*15*u, -8*u
-        ell(ctx, ex, ey + 1*u, 12*u, 8*u); ctx.set_source(rad(ex, ey, 0, 13*u, [(0, (*SKIN_DD, 0.55)), (1, (*SKIN_DD, 0))])); ctx.fill()   # sunken socket
+        ex, ey = sd*(15 + 3.5*uc)*u, -8*u; es = 1 + 0.3*uc
+        ell(ctx, ex, ey + 1*u, (12 + 4*uc)*u, (8 + 4*uc)*u); ctx.set_source(rad(ex, ey, 0, (13 + 5*uc)*u, [(0, (0.22, 0.15, 0.18, 0.55 + 0.3*uc)), (1, (*SKIN_DD, 0))])); ctx.fill()   # sunken, bruised socket
         ctx.save()
-        ctx.move_to(ex - 10*u, ey); ctx.curve_to(ex - 4*u, ey - 7*u, ex + 4*u, ey - 7*u, ex + 10*u, ey)
-        ctx.curve_to(ex + 4*u, ey + 6*u, ex - 4*u, ey + 6*u, ex - 10*u, ey); ctx.close_path(); ctx.clip_preserve()
+        ctx.move_to(ex - 10*es*u, ey); ctx.curve_to(ex - 4*es*u, ey - 7.5*es*u, ex + 4*es*u, ey - 7.5*es*u, ex + 10*es*u, ey)
+        ctx.curve_to(ex + 4*es*u, ey + 7*es*u, ex - 4*es*u, ey + 7*es*u, ex - 10*es*u, ey); ctx.close_path(); ctx.clip_preserve()
         ctx.set_source(rad(ex, ey, 0, 9*u, [(0, (0.95, 0.93, 0.88)), (1, (0.78, 0.7, 0.66))])); ctx.fill()
         iy = ey + 1.5*u - 5.5*u*look_up; ix = ex - sd*0.6*u
-        ctx.set_source(rad(ix, iy, 0.5*u, 4.4*u, [(0, (0.42, 0.36, 0.25)), (0.7, (0.24, 0.2, 0.14)), (1, (0.08, 0.07, 0.06))])); ctx.arc(ix, iy, 4.4*u, 0, 2*math.pi); ctx.fill()
-        ctx.set_source_rgb(0.03, 0.03, 0.03); ctx.arc(ix, iy, 1.9*u, 0, 2*math.pi); ctx.fill()
+        ir_ = 4.4*u*(1 - 0.15*uc); icol = mix((0.42, 0.36, 0.25), (0.72, 0.74, 0.7), uc)
+        ctx.set_source(rad(ix, iy, 0.5*u, ir_, [(0, icol), (0.75, mix(icol, (0.3, 0.3, 0.3), 0.4)), (1, (0.15, 0.15, 0.15))])); ctx.arc(ix, iy, ir_, 0, 2*math.pi); ctx.fill()
+        ctx.set_source_rgb(0.02, 0.02, 0.02); ctx.arc(ix, iy, 1.9*u*(1 - 0.55*uc), 0, 2*math.pi); ctx.fill()
         ctx.set_source_rgba(1, 1, 1, 0.9); ctx.arc(ix - 1.3*u, iy - 1.2*u, 0.9*u, 0, 2*math.pi); ctx.fill()
-        ctx.set_source_rgba(0.4, 0.3, 0.28, 0.3); ctx.rectangle(ex - 11*u, ey - 8*u, 22*u, 1.5*u + 8*u*blink); ctx.fill()   # upper lid shadow / blink
+        ctx.set_source_rgba(0.4, 0.3, 0.28, 0.3*(1 - uc)); ctx.rectangle(ex - 11*u, ey - 8*u, 22*u, 1.5*u + 8*u*blink); ctx.fill()   # upper lid shadow / blink
         ctx.restore()
         ctx.set_source_rgba(0.18, 0.13, 0.12, 0.85); ctx.set_line_width(1.3*u)   # lid line
-        ctx.move_to(ex - 10.5*u, ey); ctx.curve_to(ex - 4*u, ey - 7.5*u, ex + 4*u, ey - 7.5*u, ex + 10.5*u, ey); ctx.stroke()
+        ctx.move_to(ex - 10.5*es*u, ey); ctx.curve_to(ex - 4*es*u, ey - 8*es*u, ex + 4*es*u, ey - 8*es*u, ex + 10.5*es*u, ey); ctx.stroke()
         ctx.set_source_rgba(*SKIN_DD, 0.5); ctx.set_line_width(0.8*u)             # bags under the eyes
         ctx.move_to(ex - 7*u, ey + 5.5*u); ctx.curve_to(ex - 2*u, ey + 8.5*u, ex + 3*u, ey + 8.5*u, ex + 8*u, ey + 5*u); ctx.stroke()
         ctx.set_source_rgb(0.24, 0.22, 0.2); ctx.set_line_width(2.2*u)             # thin raised brows
@@ -97,13 +99,22 @@ def man_head(ctx, cx, cy, R, look_up=1.0, smile=1.0, blink=0.0, tilt=0.0):
     ell(ctx, 0, 14*u, 8*u, 4*u); ctx.set_source(rad(0, 12*u, 0, 8*u, [(0, (*SKIN, 1)), (1, (*SKIN_D, 0.6))])); ctx.fill()
     for sd in (-1, 1): ell(ctx, sd*3.6*u, 15.5*u, 2*u, 1.1*u); ctx.set_source_rgba(0.25, 0.15, 0.14, 0.8); ctx.fill()
     # the smile: closed lips stretched far too wide, deep folds
-    w = 15*u + 9*u*smile; lift = 3*u + 6*u*smile; my = 27*u
+    w = 15*u + (9 + 11*uc)*u*smile; lift = 3*u + (6 + 7*uc)*u*smile; my = 27*u
     ctx.set_source_rgba(*SKIN_DD, 0.55); ctx.set_line_width(1.2*u)
     for sd in (-1, 1):   # nasolabial folds
         ctx.move_to(sd*7*u, 15*u); ctx.curve_to(sd*(w*0.9), 18*u, sd*(w + 2*u), my - 4*u, sd*(w + 3*u), my + 4*u); ctx.stroke()
     ctx.move_to(-w, my - lift); ctx.curve_to(-w*0.5, my + 3*u, w*0.5, my + 3*u, w, my - lift)
     ctx.curve_to(w*0.5, my + 7*u, -w*0.5, my + 7*u, -w, my - lift); ctx.close_path()
     ctx.set_source(lin(ctx, 0, my - 2*u, 0, my + 7*u, [(0, (0.62, 0.38, 0.36)), (1, (0.5, 0.3, 0.29))])); ctx.fill()
+    if uc > 0:   # lips parted: a dark gap packed with too many small teeth
+        ctx.save(); ctx.move_to(-w*0.97, my - lift + 0.5*u); ctx.curve_to(-w*0.5, my + 1.5*u, w*0.5, my + 1.5*u, w*0.97, my - lift + 0.5*u)
+        ctx.curve_to(w*0.5, my + 9*u*uc + 1*u, -w*0.5, my + 9*u*uc + 1*u, -w*0.97, my - lift + 0.5*u); ctx.close_path()
+        ctx.set_source_rgb(0.12, 0.04, 0.05); ctx.fill_preserve(); ctx.clip()
+        for k in range(-14, 15):
+            xx = k*w/14.5; yy = my - lift*(abs(xx)/w)**2 + 1.2*u
+            ctx.set_source_rgb(0.9, 0.87, 0.78); rrect(ctx, xx - 1.05*w/14.5*0.8, yy - 2.2*u, 1.7*w/14.5*0.8, 3.2*u, 0.6*u); ctx.fill()
+            ctx.set_source_rgb(0.8, 0.76, 0.66); rrect(ctx, xx - 1.05*w/14.5*0.8, yy + 4.2*u, 1.7*w/14.5*0.8, 3.0*u, 0.6*u); ctx.fill()
+        ctx.restore()
     ctx.set_source_rgb(0.2, 0.08, 0.08); ctx.set_line_width(1.4*u)
     ctx.move_to(-w, my - lift); ctx.curve_to(-w*0.5, my + 3*u, w*0.5, my + 3*u, w, my - lift); ctx.stroke()
     for sd in (-1, 1):   # dimples at the corners
@@ -316,10 +327,13 @@ def camera(ctx, zoom, zc, out=(540, 960)):
     ctx.translate(out[0], out[1]); ctx.scale(zoom, zoom); ctx.translate(-zc[0], -zc[1])
 
 # ---------------------------------------------------------------- frames around the world
-def window_frame(ctx, t, curtains=0.0, fog=0.25):
-    """Your bedroom window, seen from inside: dark wall, painted sash with cross bars, heavy curtains (0 = open, 1 = shut), condensation."""
+def window_frame(ctx, t, curtains=0.0, fog=0.25, fly=1.0, anchor=(540, 880)):
+    """Your bedroom window, seen from inside: dark wall, painted sash with cross bars, heavy curtains (0 = open, 1 = shut), condensation.
+    fly > 1 scales the whole frame around the screen centre: the camera passing through the window."""
+    if fly > 12: return
+    ctx.save(); ctx.translate(*anchor); ctx.scale(fly, fly); ctx.translate(-anchor[0], -anchor[1])
     ctx.set_source(lin(ctx, 0, 0, W, 0, [(0, (0.06, 0.055, 0.06)), (0.5, (0.1, 0.09, 0.09)), (1, (0.05, 0.05, 0.055))]))
-    ctx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); ctx.rectangle(0, 0, W, H); ctx.rectangle(90, 220, W - 180, 1320); ctx.fill(); ctx.set_fill_rule(cairo.FILL_RULE_WINDING)
+    ctx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); ctx.rectangle(-3000, -3000, W + 6000, H + 6000); ctx.rectangle(90, 220, W - 180, 1320); ctx.fill(); ctx.set_fill_rule(cairo.FILL_RULE_WINDING)
     ctx.set_source(lin(ctx, 0, 1540, 0, 1620, [(0, (0.75, 0.74, 0.7)), (1, (0.45, 0.44, 0.42))])); ctx.rectangle(60, 1530, W - 120, 60); ctx.fill()   # sill
     ctx.set_source(lin(ctx, 0, 0, 0, H, [(0, (0, 0, 0, 0)), (0.75, (0, 0, 0, 0)), (1, (0.85, 0.9, 0.95, fog*0.5))])); ctx.rectangle(90, 220, W - 180, 1320); ctx.fill()   # condensation
     ctx.set_source_rgb(0.82, 0.8, 0.76)
@@ -334,6 +348,7 @@ def window_frame(ctx, t, curtains=0.0, fog=0.25):
         ctx.set_source(g); ctx.move_to(x0, 150); ctx.line_to(x0 + cw, 150)
         ctx.curve_to(x0 + cw + sd*-20, 800, x0 + cw + sd*-10, 1400, x0 + cw, H); ctx.line_to(x0, H); ctx.close_path(); ctx.fill()
     ctx.set_source_rgb(0.2, 0.18, 0.15); ctx.rectangle(0, 140, W, 16); ctx.fill()   # rod
+    ctx.restore()
 
 def bus_frame(ctx, t, f, sign="NEXT: ELM ST"):
     """Inside the bus: dark interior, rounded window with rain running down, the seat in front, an LED sign."""

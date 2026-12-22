@@ -44,14 +44,26 @@ def from_window(ctx, t, f, z=1.0, zc=(560, 880), curtains=0.0, **kw):
     """Your bedroom window, the street below."""
     world(ctx, t, f, zoom=z, zc=zc, out=(540, 880), **kw); rain_over(ctx, f, 0.5); window_frame(ctx, t, curtains=curtains)
 
+def journey(ctx, t, f, p, curtains=0.0, **kw):
+    """One continuous camera move: from inside your room, through the window glass, across the street, to his face.
+    p = 0 at the window, 1 on his face. The zoom grows exponentially (feels like constant speed) and the window frame,
+    being much nearer, flies past faster than the street (parallax)."""
+    p = clamp(p); z0, z1 = 1.12, 6.6; z = z0*(z1/z0)**p
+    q = ease(p)**0.8
+    zc = (560 + (HX - 560)*q, 880 + (HY + 18 - 880)*q); out = (540, 880 - 60*q + 6*math.sin(t*2.3)*(1 - abs(2*p - 1)))
+    kw.setdefault("man_x", MX); world(ctx, t, f, zoom=z, zc=zc, out=out, **kw); rain_over(ctx, f, 0.5)
+    ax, ay = 641 + (540 - 641)*q, 701 + (820 - 701)*q    # the frame grows around the spot where his face is: we pass through the upper-right pane
+    window_frame(ctx, t, curtains=curtains, fly=(z/z0)**1.7, anchor=(ax, ay))
+
 def S1(ctx, t, f):  # HOOK: his face, big, staring up at you. Then the wide view: he's at YOUR stop.
     if t < 0.3: shake(ctx, f, 7)
-    if t < st("s1b") - 0.1:
-        face_cam(ctx, t, f, 6.6 + 0.25*t, look_up=1.0, smile=1.0); rain_over(ctx, f, 0.5)
+    k = st("s1b") - 0.35   # pull back: from his face, across the street, back through YOUR window
+    p = 1 - ease((t - k)/1.5) if t > k else 1.0
+    journey(ctx, t, f, p, look_up=1.0, smile=1.0)
+    if t < k + 0.6:
         text_band(ctx, 230, 450)
         hook_text(ctx, t, [("ON MONDAY HE WAS", None), ("5 STOPS AWAY.", None)], y=330, size=68, t0=-1)
     else:
-        from_window(ctx, t, f, z=1.12, man_x=MX, look_up=1.0, smile=1.0)
         text_band(ctx, 250, 420, 0.75)
         hook_text(ctx, t, [("TODAY HE'S AT MINE.", RED)], y=330, size=74, t0=st("s1b") - 0.1)
     counter_badge(ctx, t, "STOPS AWAY", 0, day="FRI 7:42 AM", hot=True)
@@ -111,11 +123,9 @@ def S7(ctx, t, f):  # the scratched warning; its last word gouged out
 def S8(ctx, t, f):  # Friday: the curtains open; he's at your stop, looking up at you
     k = st("s8b") - 0.1
     if t < k:
-        from_window(ctx, t, f, z=1.12, man_x=MX, look_up=1.0, smile=0.9, curtains=1 - ease((t - 0.2)/1.1))
-    else:
-        z = 1.12 + 5.4*ease((t - k)/1.6)
-        world(ctx, t, f, zoom=z, zc=(MX + (HX - MX)*ease((t - k)/1.6), 880 + (HY + 18 - 880)*ease((t - k)/1.6)), out=(540, 880 - 60*ease((t - k)/1.6)), man_x=MX, look_up=1.0, smile=1.0)
-        rain_over(ctx, f, 0.5)
+        journey(ctx, t, f, 0.0, look_up=1.0, smile=0.9, curtains=1 - ease((t - 0.2)/1.1))
+    else:   # the camera leaves your room: through the glass, across the street, onto his face
+        journey(ctx, t, f, ease((t - k)/2.0), look_up=1.0, smile=1.0)
     counter_badge(ctx, t, "STOPS AWAY", 0, prev=1, t_flip=st("s8b"), day="FRI 7:42 AM", hot=True)
     cap(ctx, "s8a", "Friday. You open the curtains.", t, hold=0.0)
     cap(ctx, "s8b", "He's at your stop. Looking up. At you.", t, hold=0.3)
