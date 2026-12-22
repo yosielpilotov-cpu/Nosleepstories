@@ -23,8 +23,8 @@ def ell(ctx, cx, cy, rx, ry):
 def mix(a, b, k): return tuple(a[i] + (b[i]-a[i])*k for i in range(3))
 
 # ---------------------------------------------------------------- the man
-SKIN, SKIN_D, SKIN_DD = (0.84, 0.81, 0.77), (0.63, 0.59, 0.57), (0.34, 0.30, 0.32)   # waxy, grey: not quite alive
-UNCANNY = 1.0   # 0 = ordinary man, 1 = the inhuman version the user asked for (eyes too big and wide apart, pinpoint pupils, grin to the cheekbones)
+SKIN, SKIN_D, SKIN_DD = (0.88, 0.80, 0.73), (0.68, 0.58, 0.53), (0.38, 0.30, 0.30)   # pale but human
+UNCANNY = 0.5   # 0 = ordinary man, 1 = the inhuman version the user asked for (eyes too big and wide apart, pinpoint pupils, grin to the cheekbones)
 COAT, COAT_D = (0.30, 0.29, 0.27), (0.16, 0.155, 0.15)
 
 def man_head(ctx, cx, cy, R, look_up=1.0, smile=1.0, blink=0.0, tilt=0.0, uc=None):
@@ -102,8 +102,8 @@ def man_head(ctx, cx, cy, R, look_up=1.0, smile=1.0, blink=0.0, tilt=0.0, uc=Non
     w = 15*u + (9 + 11*uc)*u*smile; lift = 3*u + (6 + 7*uc)*u*smile; my = 27*u
     ctx.set_source_rgba(*SKIN_DD, 0.55); ctx.set_line_width(1.2*u)
     for sd in (-1, 1):   # nasolabial folds
-        if uc > 0.5:   # cheeks bunched up above the grin (kept inside the face)
-            ctx.move_to(sd*9*u, 12*u); ctx.curve_to(sd*16*u, 10*u, sd*25*u, 6*u, sd*31*u, 1*u); ctx.stroke()
+        if uc > 0.3:   # cheeks bunched up above the grin (kept inside the face)
+            ctx.set_source_rgba(*SKIN_DD, 0.22); ctx.set_line_width(1.0*u); ctx.move_to(sd*9*u, 14*u); ctx.curve_to(sd*13*u, 15*u, sd*18*u, 13*u, sd*22*u, 9*u); ctx.stroke()
         else:
             ctx.move_to(sd*7*u, 15*u); ctx.curve_to(sd*(w*0.9), 18*u, sd*(w + 2*u), my - 4*u, sd*(w + 3*u), my + 4*u); ctx.stroke()
     ctx.move_to(-w, my - lift); ctx.curve_to(-w*0.5, my + 3*u, w*0.5, my + 3*u, w, my - lift)
@@ -168,10 +168,10 @@ def head_pos(x, y, h):  # where man() puts the face centre
 # ---------------------------------------------------------------- the street
 def sky(ctx, t):
     ctx.set_source(lin(ctx, 0, 0, 0, 900, [(0, (0.17, 0.2, 0.26)), (0.55, (0.36, 0.39, 0.45)), (0.85, (0.55, 0.52, 0.53)), (1, (0.62, 0.56, 0.55))]))
-    ctx.rectangle(-400, -400, W + 800, 1400); ctx.fill()
+    ctx.rectangle(-2400, -1200, 5600, 2200); ctx.fill()
     r = random.Random(3)   # soft overcast cloud bands drifting
-    for k in range(9):
-        y = r.uniform(80, 600); x = ((r.uniform(0, W) + t*6*(1 + k % 3)) % (W + 800)) - 400
+    for k in range(26):
+        y = r.uniform(-300, 600); x = ((r.uniform(0, 4600) + t*6*(1 + k % 3)) % 4600) - 1900
         ell(ctx, x, y, r.uniform(260, 520), r.uniform(30, 70)); ctx.set_source_rgba(0.7, 0.72, 0.76, r.uniform(0.05, 0.12)); ctx.fill()
 
 def tree(ctx, x, y, h, seed, col=(0.1, 0.1, 0.11)):
@@ -250,6 +250,32 @@ def shelter(ctx, x, y, w=330, h=250, stop="9", lit=1.0, scratch=True):
     tw = ctx.text_extents(stop)[4]; ctx.move_to(sx - tw/2, y - h - 42); ctx.show_text(stop)
     ctx.set_font_size(13); ctx.set_source_rgb(1, 1, 1); ctx.move_to(sx - 20, y - h - 12); ctx.show_text("BUS")
 
+def lamp(ctx, x, y):
+    """Street lamp still on in the grey morning, with its halo."""
+    ctx.set_source(lin(ctx, x - 6, 0, x + 6, 0, [(0, (0.1, 0.11, 0.12)), (0.5, (0.27, 0.29, 0.31)), (1, (0.1, 0.11, 0.12))])); ctx.rectangle(x - 5, y - 520, 10, 520); ctx.fill(); ctx.rectangle(x - 11, y - 60, 22, 60); ctx.fill()
+    ctx.set_source_rgb(0.18, 0.19, 0.2); ctx.set_line_width(8); ctx.move_to(x, y - 516); ctx.curve_to(x + 10, y - 556, x + 50, y - 560, x + 84, y - 552); ctx.stroke()
+    rrect(ctx, x + 66, y - 562, 58, 16, 7); ctx.fill(); ctx.set_source_rgb(1, 0.9, 0.68); ell(ctx, x + 95, y - 544, 22, 5); ctx.fill(); glow(ctx, x + 95, y - 540, 210, (1, 0.82, 0.5), 0.3)
+
+def car(ctx, x, y, seed):
+    """Parked car in profile, wheels on y: shaded body, chrome line, glass with sky reflection, wet highlights."""
+    r = random.Random(seed*31 + 5); col = ((0.34, 0.12, 0.12), (0.15, 0.22, 0.34), (0.38, 0.39, 0.41), (0.12, 0.13, 0.14), (0.22, 0.3, 0.26), (0.52, 0.5, 0.44))[seed % 6]
+    ctx.save(); ctx.translate(x, y)
+    if r.random() < 0.5: ctx.translate(310, 0); ctx.scale(-1, 1)
+    ell(ctx, 155, 2, 165, 10); ctx.set_source_rgba(0, 0, 0, 0.5); ctx.fill()
+    ctx.move_to(8, -22); ctx.curve_to(2, -50, 8, -62, 32, -66); ctx.line_to(78, -72); ctx.curve_to(102, -100, 118, -110, 142, -111); ctx.line_to(196, -110); ctx.curve_to(222, -108, 238, -90, 254, -70)
+    ctx.curve_to(286, -66, 304, -58, 305, -40); ctx.line_to(304, -20); ctx.line_to(8, -18); ctx.close_path()
+    ctx.set_source(lin(ctx, 0, -112, 0, -15, [(0, mix(col, (0.8, 0.86, 0.95), 0.45)), (0.4, col), (0.62, mix(col, (1, 1, 1), 0.14)), (1, mix(col, (0, 0, 0), 0.6))])); ctx.fill()
+    for pts in (((92, -72), (116, -99), (150, -102), (150, -72)), ((158, -72), (158, -102), (196, -101), (232, -72))):
+        ctx.move_to(*pts[0]); [ctx.line_to(*q) for q in pts[1:]]; ctx.close_path(); ctx.set_source(lin(ctx, 0, -102, 0, -72, [(0, (0.5, 0.56, 0.64)), (1, (0.1, 0.12, 0.15))])); ctx.fill()
+    ctx.set_source_rgba(0, 0, 0, 0.45); ctx.set_line_width(1.5); ctx.move_to(154, -72); ctx.line_to(152, -24); ctx.stroke(); ctx.move_to(90, -70); ctx.line_to(94, -26); ctx.stroke()
+    ctx.set_source_rgba(0.9, 0.93, 1, 0.35); ctx.move_to(14, -52); ctx.line_to(300, -50); ctx.stroke(); rrect(ctx, 162, -62, 16, 4, 2); ctx.fill()
+    ctx.set_source_rgb(0.7, 0.1, 0.08); rrect(ctx, 6, -56, 12, 14, 4); ctx.fill(); ctx.set_source_rgb(0.9, 0.9, 0.82); ell(ctx, 296, -48, 8, 7); ctx.fill()
+    for wx in (66, 246):
+        ctx.set_source_rgb(0.04, 0.04, 0.045); ctx.arc(wx, -22, 25, 0, 2*math.pi); ctx.fill(); ctx.set_source(rad(wx, -22, 2, 15, [(0, (0.7, 0.71, 0.73)), (1, (0.3, 0.31, 0.33))])); ctx.arc(wx, -22, 15, 0, 2*math.pi); ctx.fill()
+        ctx.set_source_rgba(0.1, 0.1, 0.1, 0.8); ctx.set_line_width(2)
+        for k in range(5): a = k*2*math.pi/5; ctx.move_to(wx, -22); ctx.line_to(wx + 14*math.cos(a), -22 + 14*math.sin(a)); ctx.stroke()
+    ctx.restore()
+
 def dog_walker(ctx, x, y, t):
     """Your neighbour in a green rain jacket, in profile, walking right with his dog. Feet at (x, y). He looks straight ahead."""
     ctx.save(); ctx.translate(x, y); sw = math.sin(t*7); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
@@ -292,49 +318,64 @@ def dog_walker(ctx, x, y, t):
     ctx.restore()
 
 def street(ctx, t, f, seed=1, man_x=None, man_h=330, look_up=1.0, smile=1.0, wave=0.0, police=0.0, neighbor=None,
-           shelter_x=560, near=True, rain=0.6, lit=0.45, stop="9"):
+           shelter_x=560, near=True, rain=0.6, lit=0.45, stop="9", cam_x=None):
     """The whole street seen from across the road (your window, or the bus): sky, far roofs, a row of houses,
     trees, power lines, far sidewalk with the shelter, wet asphalt with reflections, near sidewalk."""
-    sky(ctx, t)
+    ox = 0 if cam_x is None else cam_x - 540   # parallax: the far layers follow the camera, so they slide by more slowly
+    ctx.save(); ctx.translate(ox*0.8, 0); sky(ctx, t); ctx.restore()
     r = random.Random(seed)
-    ctx.set_source_rgb(0.3, 0.32, 0.37)   # far roofs in the haze
-    x = -100
-    while x < W + 100:
-        ww = r.uniform(120, 200); hh = r.uniform(80, 160); ctx.move_to(x, 760); ctx.line_to(x, 760 - hh); ctx.line_to(x + ww/2, 760 - hh - 50); ctx.line_to(x + ww, 760 - hh); ctx.line_to(x + ww, 760); ctx.close_path(); ctx.fill(); x += ww - 10
-    ctx.set_source_rgba(0.55, 0.55, 0.6, 0.35); ctx.rectangle(-200, 560, W + 400, 220); ctx.fill()   # haze
-    tree(ctx, r.uniform(40, 200), 1000, 760, seed*7 + 1, col=(0.12, 0.12, 0.13))
+    ctx.save(); ctx.translate(ox*0.45, 0); ctx.set_source_rgb(0.3, 0.32, 0.37)   # far roofs in the haze
+    x = -1500
+    while x < 2600:
+        ww = r.uniform(120, 200); hh = r.uniform(80, 200); ctx.move_to(x, 760); ctx.line_to(x, 760 - hh); ctx.line_to(x + ww/2, 760 - hh - 50); ctx.line_to(x + ww, 760 - hh); ctx.line_to(x + ww, 760); ctx.close_path(); ctx.fill(); x += ww - 10
+    ctx.set_source(lin(ctx, 0, 480, 0, 790, [(0, (0.55, 0.55, 0.6, 0)), (0.5, (0.55, 0.55, 0.6, 0.35)), (1, (0.55, 0.55, 0.6, 0.35))])); ctx.rectangle(-1800, 480, 4800, 520); ctx.fill(); ctx.restore()   # haze
+    ctx.set_source(lin(ctx, 0, 780, 0, 1000, [(0, (0.2, 0.23, 0.22)), (1, (0.1, 0.12, 0.12))])); ctx.rectangle(-1900, 800, 4600, 200); ctx.fill()   # hedges and yards behind the gaps
+    hr = random.Random(77)
+    for k in range(150): ell(ctx, -1900 + k*31, 806 + hr.uniform(-8, 10), 24, 18); ctx.fill()
+    ctx.set_source_rgb(0.4, 0.38, 0.36)
+    for k in range(190): fx = -1900 + k*24; ctx.move_to(fx, 1000); ctx.line_to(fx, 884); ctx.line_to(fx + 9, 872); ctx.line_to(fx + 18, 884); ctx.line_to(fx + 18, 1000); ctx.close_path(); ctx.fill()   # picket fence
+    ctx.rectangle(-1900, 905, 4600, 7); ctx.fill(); ctx.rectangle(-1900, 965, 4600, 7); ctx.fill()
+    for k, tx in enumerate((-1130, -430, r.uniform(40, 200), 1420)): tree(ctx, tx, 1000, 740 + 40*(k % 2), seed*7 + 1 + k, col=(0.12, 0.12, 0.13))
     x = -60
-    for k in range(4):   # the row of houses across the road
-        ww = r.uniform(300, 360); house(ctx, x, 1000, ww, r.uniform(340, 400), seed*13 + k, lit=lit, t=t); x += ww + r.uniform(20, 60)
-    tree(ctx, r.uniform(820, 1000), 1010, 820, seed*7 + 2)
-    for k, px in enumerate((150, 980)):   # power poles + sagging lines
+    for k in range(6): ww = r.uniform(300, 360); house(ctx, x, 1000, ww, r.uniform(340, 400), seed*13 + k, lit=lit, t=t); x += ww + r.uniform(20, 60)
+    x = -60
+    for k in range(4): ww = r.uniform(300, 360); x -= ww + r.uniform(20, 60); house(ctx, x, 1000, ww, r.uniform(330, 420), seed*13 + 20 + k, lit=lit, t=t)   # the rest of the block, to the left
+    tree(ctx, r.uniform(900, 1000), 1010, 820, seed*7 + 9)
+    poles = (-1510, -680, 150, 980, 1810)   # power poles + sagging lines
+    for px in poles:
         ctx.set_source_rgb(0.14, 0.12, 0.1); ctx.rectangle(px - 7, 300, 14, 720); ctx.fill(); ctx.rectangle(px - 60, 330, 120, 10); ctx.fill()
     ctx.set_source_rgba(0.08, 0.08, 0.09, 0.9); ctx.set_line_width(2)
-    for k in range(3):
-        y0 = 334 + k*4; ctx.move_to(-200, y0 + 40); ctx.curve_to(40, y0 + 70, 100, y0 + 10, 150 - 50 + k*50, y0); ctx.curve_to(450, y0 + 90, 700, y0 + 90, 980 - 50 + k*50, y0); ctx.curve_to(1050, y0 + 30, 1150, y0 + 50, 1300, y0 + 60); ctx.stroke()
+    for a_, b_ in zip(poles, poles[1:]):
+        for k in range(3): ctx.move_to(a_ - 50 + k*50, 334); ctx.curve_to(a_ + 250, 420 + k*5, b_ - 250, 420 + k*5, b_ - 50 + k*50, 334); ctx.stroke()
+    for lx in (-1240, -330, 1290): lamp(ctx, lx, 1010)
     # far sidewalk + curb
-    ctx.set_source(lin(ctx, 0, 990, 0, 1040, [(0, (0.36, 0.36, 0.38)), (1, (0.28, 0.28, 0.3))])); ctx.rectangle(-200, 990, W + 400, 50); ctx.fill()
-    ctx.set_source_rgb(0.5, 0.5, 0.52); ctx.rectangle(-200, 1036, W + 400, 8); ctx.fill()
+    ctx.set_source(lin(ctx, 0, 990, 0, 1040, [(0, (0.36, 0.36, 0.38)), (1, (0.28, 0.28, 0.3))])); ctx.rectangle(-1900, 990, 4600, 50); ctx.fill()
+    ctx.set_source_rgb(0.5, 0.5, 0.52); ctx.rectangle(-1900, 1036, 4600, 8); ctx.fill()
     shelter(ctx, shelter_x, 1012, h=340, stop=stop)
     if man_x is not None:
         man(ctx, man_x, 1018, man_h, look_up=look_up, smile=smile, wave=wave)
     if neighbor is not None: dog_walker(ctx, -80 + (W + 160)*neighbor, 1030, t)
     # the road: wet asphalt, reflections of lit windows and the shelter light, lane dashes
-    ctx.set_source(lin(ctx, 0, 1044, 0, 1600, [(0, (0.16, 0.17, 0.19)), (1, (0.09, 0.095, 0.11))])); ctx.rectangle(-200, 1044, W + 400, 600); ctx.fill()
+    ctx.set_source(lin(ctx, 0, 1044, 0, 1600, [(0, (0.16, 0.17, 0.19)), (1, (0.09, 0.095, 0.11))])); ctx.rectangle(-1900, 1044, 4600, 600); ctx.fill()
     rr = random.Random(seed*5)
-    for k in range(10):
-        x = rr.uniform(0, W); ctx.set_source(lin(ctx, 0, 1050, 0, 1400, [(0, (1, 0.8, 0.5, 0.12)), (1, (1, 0.8, 0.5, 0))])); ctx.rectangle(x, 1050, rr.uniform(10, 30), 350); ctx.fill()
+    for k in range(36):
+        x = rr.uniform(-1800, 2500); ctx.set_source(lin(ctx, 0, 1050, 0, 1400, [(0, (1, 0.8, 0.5, 0.12)), (1, (1, 0.8, 0.5, 0))])); ctx.rectangle(x, 1050, rr.uniform(10, 30), 350); ctx.fill()
     ctx.set_source(lin(ctx, 0, 1050, 0, 1450, [(0, (0.8, 0.9, 1, 0.22)), (1, (0.8, 0.9, 1, 0))])); ctx.rectangle(shelter_x + 245, 1050, 74, 400); ctx.fill()
     if man_x is not None:   # his dark reflection in the wet road, upside down
         ctx.set_source(lin(ctx, 0, 1050, 0, 1300, [(0, (0, 0, 0, 0.4)), (1, (0, 0, 0, 0))])); ctx.rectangle(man_x - 30*man_h/330, 1050, 60*man_h/330, 260); ctx.fill()
-    for k in range(6):
-        x = -100 + k*230 - (t*0 % 230); ctx.set_source_rgba(0.85, 0.8, 0.5, 0.5); ctx.move_to(x, 1300); ctx.line_to(x + 120, 1300); ctx.line_to(x + 128, 1316); ctx.line_to(x + 6, 1316); ctx.close_path(); ctx.fill()
-    for k in range(5):   # puddles with ring ripples
-        px, py = rr.uniform(0, W), rr.uniform(1120, 1500); ell(ctx, px, py, rr.uniform(60, 140), rr.uniform(10, 18)); ctx.set_source_rgba(0.5, 0.55, 0.65, 0.15); ctx.fill()
+    for k in range(20):
+        x = -1900 + k*230; ctx.set_source_rgba(0.85, 0.8, 0.5, 0.5); ctx.move_to(x, 1300); ctx.line_to(x + 120, 1300); ctx.line_to(x + 128, 1316); ctx.line_to(x + 6, 1316); ctx.close_path(); ctx.fill()
+    for k in range(18):   # puddles with ring ripples
+        px, py = rr.uniform(-1700, 2400), rr.uniform(1120, 1500); ell(ctx, px, py, rr.uniform(60, 140), rr.uniform(10, 18)); ctx.set_source_rgba(0.5, 0.55, 0.65, 0.15); ctx.fill()
         ph = (t*1.3 + k*0.37) % 1; ctx.set_source_rgba(0.8, 0.85, 0.95, 0.25*(1 - ph)); ctx.set_line_width(1.5); ell(ctx, px + 10, py, 6 + 30*ph, 2 + 6*ph); ctx.stroke()
+    for k, cx_ in enumerate((-1420, -960, -560, -170, 985, 1480)): car(ctx, cx_, 1092, seed*3 + k)   # parked cars along the far curb
     if near:
-        ctx.set_source(lin(ctx, 0, 1600, 0, 1920, [(0, (0.3, 0.3, 0.32)), (1, (0.2, 0.2, 0.22))])); ctx.rectangle(-200, 1600, W + 400, 400); ctx.fill()
-        ctx.set_source_rgb(0.45, 0.45, 0.47); ctx.rectangle(-200, 1596, W + 400, 10); ctx.fill()
+        ctx.set_source(lin(ctx, 0, 1600, 0, 1920, [(0, (0.3, 0.3, 0.32)), (1, (0.2, 0.2, 0.22))])); ctx.rectangle(-1900, 1600, 4600, 1000); ctx.fill()
+        ctx.set_source_rgb(0.45, 0.45, 0.47); ctx.rectangle(-1900, 1596, 4600, 10); ctx.fill()
+        ctx.set_source_rgba(0, 0, 0, 0.25); ctx.set_line_width(3)
+        for k in range(24): gx = -1900 + k*200; ctx.move_to(gx, 1606); ctx.line_to(gx - 60, 2600); ctx.stroke()   # paving joints
+        ctx.set_source_rgba(0.6, 0.66, 0.76, 0.1)
+        for k in range(8): ell(ctx, rr.uniform(-1800, 2400), rr.uniform(1660, 1900), rr.uniform(80, 200), rr.uniform(12, 26)); ctx.fill()   # wet patches
     if police > 0:   # red/blue flashes washing over everything
         ph = int(t*4) % 2   # 2 flashes a second: under the 3 Hz photosensitivity limit
         ctx.set_source_rgba(*((0.9, 0.1, 0.1) if ph else (0.1, 0.25, 1.0)), 0.22*police); ctx.paint()
@@ -412,7 +453,7 @@ def bus_view(ctx, t, f, seed, stop, scroll, man_x=None, sign="NEXT: ELM ST", loo
 # ---------------------------------------------------------------- overlays
 def counter_badge(ctx, t, label, value, prev=None, t_flip=0.0, day=None, hot=False):
     """Top-left counter that flips when it changes (e.g. STOPS AWAY 5 -> 4)."""
-    x, y = W - 330, 455
+    x, y = 44, 455
     ctx.set_source_rgba(0.05, 0.05, 0.06, 0.85); rrect(ctx, x, y, 290, 170, 22); ctx.fill()
     ctx.set_source_rgba(*((0.9, 0.15, 0.1) if hot else (0.9, 0.9, 0.9)), 0.9); ctx.set_line_width(3); rrect(ctx, x, y, 290, 170, 22); ctx.stroke()
     ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(26); ctx.set_source_rgba(0.8, 0.8, 0.8, 1)
@@ -427,7 +468,7 @@ def counter_badge(ctx, t, label, value, prev=None, t_flip=0.0, day=None, hot=Fal
 def route_map(ctx, t, n_from, n_to, t0, today="TUE"):
     """Small route map: 5 stops, HOME at the end; the man's marker slides one stop closer."""
     ctx.set_source_rgba(0.04, 0.04, 0.05, 0.92); rrect(ctx, 90, 560, 900, 560, 30); ctx.fill()
-    ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(34); ctx.set_source_rgb(0.85, 0.85, 0.85); ctx.move_to(140, 630); ctx.show_text("ROUTE 9")
+    ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(34); ctx.set_source_rgb(0.85, 0.85, 0.85); ctx.move_to(140, 700); ctx.show_text("ROUTE 9")
     ctx.set_source_rgb(0.3, 0.5, 0.8); ctx.set_line_width(10); ctx.move_to(160, 860); ctx.line_to(920, 860); ctx.stroke()
     for k in range(6):
         x = 160 + k*152; ctx.set_source_rgb(1, 1, 1) if k < 5 else ctx.set_source_rgb(1, 0.7, 0.3)

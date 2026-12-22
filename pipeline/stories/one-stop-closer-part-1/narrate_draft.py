@@ -7,7 +7,7 @@ LINES = {"s1a":"On Monday, he was five stops away.","s1b":"Today, he's at mine."
 "s6a":"Thursday, you call the police.","s6b":"They find no one.","s7a":"But someone scratched a warning into the shelter.","s7b":"If he reaches your stop, don't...","s7c":"The last word is gone.",
 "s8a":"Friday. You open the curtains.","s8b":"He's at your stop. Looking up. At you.","s9a":"Your neighbor walks his dog right past him.","s9b":"He doesn't even look.",
 "s10a":"What do you do?","s10b":"A. Go out and film him.","s10c":"B. Stay inside, and call nine one one again.","s10d":"Comment A or B."}
-TAIL = {"s1":0.9,"s2":0.15,"s3":0.35,"s4":0.45,"s5":0.35,"s6":0.5,"s7":0.4,"s8":0.5,"s9":0.35,"s10":2.0}
+TAIL = {"s1":1.25,"s2":0.15,"s3":0.35,"s4":0.45,"s5":0.35,"s6":0.5,"s7":0.4,"s8":1.35,"s9":0.35,"s10":2.0}
 tl = {"scenes":{}, "lines":{}}
 for sc in [f"s{i}" for i in range(1,11)]:
     t = 0.0 if sc == "s1" else 0.06
