@@ -1,0 +1,40 @@
+# Retention: the channel's main goal (user, 2026-12-22)
+
+Goal: raise the retention curve and keep it as flat as possible until the end. Every decision (script, shots, mix) is judged by it. No curve is perfectly flat; the aim is fewer people leaving at every point.
+
+## What our curves say (first reading, 2026-12-22; small samples: 30-145 TikTok views per video)
+| TikTok | 1 s | 3 s | 5 s | 10 s | 20 s | 30 s |
+|---|---|---|---|---|---|---|
+| Night Shift P1 (slow opening) | 65 | 29 | 21 | 15 | 7 | 6 |
+| 3:17 P1 | 70 | 30 | 20 | 12 | 9 | 7 |
+| Night Shift P2 (climax first) | 78 | 42 | 31 | 19 | 14 | 9 |
+| 3:17 P2 (climax first) | 77 | 43 | 39 | 11 | 7 | 7 |
+| Night Shift finale (climax first) | 79 | 48 | 32 | 19 | 9 | 8 |
+
+1. LEAK 1, seconds 0-3: half or more leave. Our hook images stay almost still for ~5 s.
+2. LEAK 2, seconds 5-10: the jump back in time. 3:17 P2 held 39% through second 6, then the black "TEN MINUTES EARLIER" card + a black frame + a very dark hallway took it to 14% by second 9. The full-screen vote cards sit on the same kind of slope (Night Shift P2 on YouTube: 96% at 6 s -> 67% at 9.7 s).
+3. After ~12 s the curve is nearly flat: people who get into the story stay. So fix the first 10 s first.
+4. YouTube loses a last chunk in the final seconds (31% -> 19%) under the long A/B card.
+
+## Targets (TikTok; today's best in brackets)
+3 s >= 60% (48) · 10 s >= 35% (19) · 30 s >= 15% (9) · Instagram skip rate <= 35% (39 for an interactive episode). Raise them once they are met.
+
+## Rules for every new episode
+1. FIRST 3 SECONDS: villain/danger + hook text readable on frame one, and something visibly changes at ~0.7, 1.5 and 2.3 s (he moves, a cut, a new object, a word lands). The hook is over by ~3.5 s, 5 s at most.
+2. NO DEAD CARDS. Never a full-screen black "X earlier..." card, vote card or black gap. Keep the climax-first structure, but the time jump is a small overlay over a moving, bright shot: the hook rewinding (`pipeline/tools/rewind_card.sh`) or the first shot of the past already running. 1 s or less for new episodes. The vote result is a small tag on the hook shot ("YOU VOTED B"), never a scene.
+3. THE SHOT AFTER THE JUMP is the second hook: bright, close, already strange, and its line opens a new question. No dark empty room there. Check brightness (signalstats YAVG): don't go below ~35 in the first 12 s.
+4. ONE PROMISE, ONE PAYOFF (P): write in one sentence what the viewer is waiting to see and the exact second they see it. Every part pays something off before the A/B question; the vote is about the next step.
+5. A TICKING ELEMENT from the scene (stops away, minutes, battery, floors) visible from the first story shot until P. It must lead to P.
+6. Something new every 1.5-2 s (cut, angle, object, sound); no gap without voice over ~1.2 s. Every scene ends on an unanswered question. If a line can go without breaking the story, cut it.
+7. Music gains a layer at each turn and drops out at P. Zooms: at most one clear zoom every 6-8 s.
+8. ENDING: the A/B tiles go over the running scene, 6 s or less, each option read once. The last image and line lead back into the first frame, so it loops.
+9. Center column: text and focal point inside x 145-935, y 230-1650.
+
+## Every day
+1. Pull the curves (TikTok: `video_view_retention_second/percentage`; YouTube: `elapsed_video_time_ratio` + `audience_watch_ratio`, filtered to one video per request) and run `pipeline/tools/retention.py` with the episode's timeline.json.
+2. Name the scene with the worst drop in each new video, look at its frames, write the likely cause in stories.md, and state the ONE thing today's episode changes because of it.
+3. Compare with the previous video. Averages (watch time) don't show where people leave: never report them as if they did.
+4. Under ~200 views a curve is a hint, not proof. Say so.
+
+## Before delivering: check the finished file
+Contact sheet of the first 12 s at 2 fps (no black or static stretch), YAVG per second, payoff second, loop.

@@ -7,6 +7,8 @@ description: Make animated vertical horror-story Shorts (TikTok/Reels/YouTube Sh
 
 Pipeline that produced "The 3:17 Texts" (the user loved it). Reuse it for every new story, Part 2s included.
 
+**MAIN GOAL (user, 2026-12-22): the retention curve. Read pipeline/RETENTION.md first; where it differs from the notes below (black `time_card`, full-screen `vote_card`/`choice_card`), RETENTION.md wins.**
+
 ## Defaults the user chose
 - Vertical 9:16, 1080x1920, 30 fps, ~55-60 s.
 - Story text in **English**; talk to the user in Spanish (rioplatense).
