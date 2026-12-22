@@ -35,12 +35,12 @@ J8=[ge("s8c")+.18,ge("s8c")+.52,ge("s8c")+.82]; a10=g("s10a"); J10=[a10+x for x 
 # hook
 add(fx,0,boom(),.75); add(mus,0,pad([38,44,45],3.2,.02,1.2),.34); add(mus,1.18,pad([62,63,68,69],1.6,.03,1.0),.20); add(mus,2.4,pad([26,38,39],2.9,.8,.6),.34)
 for at,v,n in ((.50,.62,6),(.86,.72,7),(1.18,.95,10),(2.05,.85,9)): add(fx,at,crack(n),v); add(fx,at,cloth(),.10)
-add(fx,1.27,boom(),.45); add(fx,2.6,nz(bp(W(2.0),250,1600))*np.sin(np.pi*np.linspace(0,1,2*SR))**2,.10); add(fx,off["s2"],rew(min(1.3,D["s2"])),.30)
+add(fx,1.27,boom(),.45); add(fx,2.5,nz(bp(W(2.0),250,1600))*np.sin(np.pi*np.linspace(0,1,2*SR))**2,.22); add(mus,2.5,pad([50,56,62],2.7,1.2,.5),.22); add(fx,off["s2"],rew(min(1.3,D["s2"])),.30)
 # mornings
 motif=[74,77,81,80,77]
 for i,s in enumerate(("s3","s4","s5")): add(mus,off[s],piano(38-i),.34); add(mus,off[s],pad([[50,53,57],[46,50,53],[45,49,52]][i],D[s]+.5,.5,.8),.17); [add(mus,off[s]+.15+k*.42,mbox(m,.003+.008*i),.14) for k,m in enumerate(motif)]
 add(fx,off["s3"],env(nz(lp(W(D["s3"]),140)),.2,.3),.34); add(fx,off["s4"],env(nz(lp(W(D["s4"]),140)),.2,.3),.30); add(fx,off["s5"],env(nz(lp(W(D["s5"]),120)),.2,.3),.26)
-c5=g("s5b")+.25; add(fx,off["s5"]+.05,hiss(.9),.20); add(fx,off["s5"]+.12,sting(),.30); add(fx,off["s5"]+.12,boom(),.40); add(fx,c5-.35,hiss(.6),.13); add(fx,c5,crack(6),.55); add(fx,g("s4a")+1.05,beat(),.6); add(fx,g("s4b")+.45,tick(),.4); add(fx,g("s4b")+.95,boom(),.22)
+c5=g("s5b")+.25; add(fx,off["s5"]+.05,hiss(.9),.20); add(fx,off["s5"]+.12,sting(),.17); add(fx,off["s5"]+.12,boom(),.40); add(fx,c5-.35,hiss(.6),.13); add(fx,c5,crack(6),.55); add(fx,g("s4a")+1.05,beat(),.6); add(fx,g("s4b")+.45,tick(),.4); add(fx,g("s4b")+.95,boom(),.22)
 # thursday
 add(mus,off["s6"],piano(36),.34); r=(np.sin(2*np.pi*440*tt(1.1))+np.sin(2*np.pi*480*tt(1.1)))*.5; add(fx,off["s6"]+.15,env(lp(r,1500),.02,.1),.055); add(mus,off["s6"],pad([36,43,44],D["s6"]+D["s7"]-.5,1.5,1.5),.20)
 a=off["s7"]+.45; e=g("s7b")+L["s7b"][1]-.15
@@ -50,12 +50,12 @@ add(mus,g("s7c"),pad([62,63,68],1.9,.05,1.2),.16)
 # friday
 add(mus,off["s8"],piano(35),.36); add(fx,off["s8"]+.22,nz(bp(W(1.15),400,2600))*np.sin(np.pi*np.linspace(0,1,int(1.15*SR)))**1.5,.22); add(fx,g("s8b")-.1,nz(bp(W(2.0),250,1600))*np.sin(np.pi*np.linspace(0,1,2*SR))**2,.09); add(mus,g("s8b")-.2,pad([50,51,56],J8[0]-g("s8b")+.2,1.4,.05),.20)
 for at,v,n in zip(J8,(.8,.9,1.0),(7,8,12)): add(fx,at,crack(n),v); add(fx,at,cloth(),.10)
-add(fx,J8[2]+.08,sting(),.42); add(fx,J8[2]+.08,boom(),.65); add(mus,J8[2]+.08,pad([62,63,64,68,69],2.0,.03,1.2),.24)
+add(fx,J8[2]+.08,sting(),.30); add(fx,J8[2]+.08,boom(),.65); add(mus,J8[2]+.08,pad([62,63,64,68,69],2.0,.03,1.2),.24)
 x=off["s9"]+.1
 while x<dog: add(fx,x,wet(),.15); x+=.56
 x=off["s9"]+.05
 while x<dog: add(fx,x,paw(),.05); x+=.15
-add(fx,dog+.1,growl(D["s9"]-(dog-off["s9"])+1.6),.24); add(fx,dog+.05,beat(),.8); add(mus,off["s9"],pad([38,45,46],D["s9"]+.6,.6,.8),.20)
+add(fx,dog+.05,growl(D["s9"]-(dog-off["s9"])+1.8),.46); add(fx,dog+.05,beat(),.8); add(mus,off["s9"],pad([38,45,46],D["s9"]+.6,.6,.8),.20)
 x=off["s9"]+.4; q=0
 while x<T-.6: add(fx,x,beat(),.42); add(fx,x+.2,beat(),.26); x+=max(.56,.95-.03*q); q+=1
 # the choice
@@ -66,7 +66,8 @@ while x<T-.3: add(fx,x,tick(),.10); x+=.5
 # rain: open outside, muffled behind glass
 R=nz(bp(rng.standard_normal(N),700,6500)); M=lp(R,650)*1.6; ins=np.zeros(N)
 for a_,b_ in ((4.1,off["s3"]),(off["s3"],off["s6"]+g("s6b")-off["s6"]-.15),(off["s8"],g("s8b")+.4),(off["s10"],T)): ins[int(a_*SR):int(b_*SR)]=1
-ins=np.convolve(ins,np.ones(4000)/4000,'same'); rainb=(R*(1-ins)+M*ins)*.055; rainb[int(off["s2"]*SR):int(off["s3"]*SR)]*=.2
+ins=np.convolve(ins,np.ones(4000)/4000,'same'); rainb=(R*(1-ins)+M*ins)*.085; rainb[int(off["s2"]*SR):int(off["s3"]*SR)]*=.2
 qz=np.ones(N); qz[int((J8[0]-.45)*SR):int(J8[0]*SR)]=.12; mus*=np.convolve(qz,np.ones(2000)/2000,'same')
 n=int(1.6*SR); ir=rng.standard_normal(n)*np.exp(-np.arange(n)/SR*3.2); F=1<<int(np.ceil(np.log2(N+n))); wetm=np.fft.irfft(np.fft.rfft(mus,F)*np.fft.rfft(ir,F),F)[:N]; mus=mus+nz(wetm)*np.max(np.abs(mus))*.45
-e=np.convolve(np.abs(voice),np.ones(6000)/6000,'same'); duck=1-.42*np.clip(e/.06,0,1); o=(mus*.62+fx+rainb)*duck+voice; o[-int(.5*SR):]*=np.linspace(1,0,int(.5*SR)); o=np.tanh(o*1.05); sf.write("mix.wav",nz(o)*.95,SR); print(round(T,2))
+e=np.convolve(np.abs(voice),np.ones(9000)/9000,"same"); duck=1-.66*np.clip(e/.06,0,1); # the bed stays present between lines: no moment feels empty
+o=(mus*.92+fx*1.05+rainb)*duck+voice; o[-int(.5*SR):]*=np.linspace(1,0,int(.5*SR)); o=np.tanh(o*1.05); sf.write("mix.wav",nz(o)*.95,SR); print(round(T,2))

@@ -27,14 +27,14 @@ def O(s,ctx,t,f):
         if t<2.7:
             big(ctx,"HIS BACK IS TO YOU.",960,88)
             if t>=1.5: big(ctx,"HIS FACE ISN'T.",1090,104,RED,pop=pop(t,1.5))
-        elif t>=4.0: big(ctx,"AND THAT'S YOUR STOP.",345,82,RED,pop=pop(t,4.0))
+        elif t>=st("s1c")-.05: big(ctx,"HE'S AT YOUR STOP.",345,88,RED,pop=pop(t,st("s1c")-.05))
     if s=="s2": time_card(ctx,t,f,"FIVE DAYS EARLIER\u2026")
     if s=="s3": B(5,"MON 6:42 AM"); cap(ctx,"s3a","Monday. A man at a bus stop smiles at you.",t)
     if s=="s4": B(4,"TUE 6:42 AM",5,st("s4b")+.75); cap(ctx,"s4a","Tuesday. Same man. Same smile.",t,hold=0); cap(ctx,"s4b","One stop closer to your house.",t)
     if s=="s5": B(3,"WED 6:42 AM",4,.25); cap(ctx,"s5a","Wednesday. Closer.",t,hold=.1); cap(ctx,"s5b","He never gets on the bus.",t)
     if s=="s6": B(1,"THU 6:58 AM",3,.3,True); cap(ctx,"s6a","Thursday, you call the police.",t,hold=0); cap(ctx,"s6b","They find no one.",t)
     if s=="s7": cap(ctx,"s7a","But someone scratched a warning into the shelter.",t,y=1520,size=58,hold=.1); cap(ctx,"s7b","\u201cIf he reaches your stop, don't\u2026\u201d",t,y=1520,italic=True,col=RED,hold=.1); cap(ctx,"s7c","The last word is gone.",t,y=1520)
-    if s=="s8": B(0,"FRI 6:42 AM",1,1.25,True); cap(ctx,"s8a","Friday. You open the curtains.",t,hold=.1); cap(ctx,"s8b","He's at your stop.",t,hold=0); cap(ctx,"s8c","His back is to you.",t,hold=.1)
+    if s=="s8": B(0,"FRI 6:42 AM",1,1.25,True); cap(ctx,"s8a","Friday. You open the curtains.",t,hold=.1); cap(ctx,"s8b","He's at your stop.",t,hold=0); cap(ctx,"s8c","His back is to you.",t,hold=.1); cap(ctx,"s8d","His face isn't.",t,size=76,col=RED,hold=.4)
     if s=="s9": B(0,"FRI 6:43 AM",hot=True); cap(ctx,"s9a","Your neighbor is walking straight at him." if LATE else "Your neighbor walks his dog right past him.",t,hold=0); cap(ctx,"s9b","He can't see him." if LATE else "He doesn't even look.",t,hold=.1); cap(ctx,"s9c","But the dog does.",t,col=RED)
     if s=="s10":
         c=st("s10d")-.08; big(ctx,"WHAT DO YOU DO?" if t<c else "COMMENT  A  OR  B",262,80,(1,1,1) if t<c else (1,.82,.3),a=clamp((t-st("s10a")+.08)/.08),pop=pop(t,c) if t>=c else pop(t,st("s10a")-.08))
