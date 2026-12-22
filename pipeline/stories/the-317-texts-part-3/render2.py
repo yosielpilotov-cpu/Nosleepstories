@@ -145,11 +145,16 @@ def S11(ctx, t, f):
     cap(ctx, "s11b", "He tried your door every night. At 3:17.", t, y=1600, size=60, col=RED, hold=0.3)
 
 def S12(ctx, t, f):
-    d = D["s12"]
-    hallway(ctx, t, f, zoom=1.0 + 0.15*t/d, lit=0.9)
-    eyes(ctx, 0.5, W/2, 800, 0.7*ease((t - st("s12b") + 0.2)/0.5), s=0.8)
-    cap(ctx, "s12a", "Now, at 3:17, you leave the hallway light on.", t, y=1560, size=58, hold=0.0)
-    cap(ctx, "s12b", "For it.", t, y=1560, size=72, col=RED, hold=0.5)
+    """The twist said out loud: dark hallway + its eyes, then the light comes on, then the eyes again on "For it."."""
+    d = D["s12"]; on = st("s12c") + 0.15
+    lit = 0.9*ease((t - on)/0.12) * (0.55 if 0.10 < t - on < 0.17 else 1.0)
+    hallway(ctx, t, f, zoom=1.0 + 0.15*t/d, lit=lit)
+    a = 0.95*ease((t - 0.1)/0.5)*(1 - ease((t - on)/0.5)) + 0.8*ease((t - st("s12d") + 0.2)/0.5)
+    eyes(ctx, 0.5 + (t if t < on else 0), W/2, 800, a, s=0.9)
+    cap(ctx, "s12a", "It was never hunting you.", t, y=1560, size=62, hold=0.05)
+    cap(ctx, "s12b", "It was guarding you.", t, y=1560, size=68, col=GOLD, hold=0.25)
+    cap(ctx, "s12c", "Now, at 3:17, you leave the hallway light on.", t, y=1560, size=58, hold=0.0)
+    cap(ctx, "s12d", "For it.", t, y=1560, size=72, col=GOLD, hold=0.5)
 
 def S13(ctx, t, f):
     end_card(ctx, t, 0.15)

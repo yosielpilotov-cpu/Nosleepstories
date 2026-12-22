@@ -108,9 +108,10 @@ while x<eo-0.8:
 nn=int((eo-b0)*SR); tt_=np.arange(nn)/SR
 add(mus,b0,pad([62,63,68],eo-b0,att=(eo-b0)*0.5,rel=0.3)*(0.6+0.4*np.sin(2*np.pi*(4+6*tt_/(eo-b0))*tt_)),0.12)
 add(mus,eo,pad([62,63,64,68,69],slm-eo+0.6,att=0.05,rel=0.5),0.24)       # dissonant cluster as the eyes open
-add(mus,off["s10"],pad([50,53,57],off["s12"]-off["s10"]+1,att=1.0,rel=1.0),0.12)   # a sad, almost safe D minor
+add(mus,off["s10"],pad([50,53,57],g("s12c")-off["s10"]+1,att=1.0,rel=1.0),0.12)   # a sad, almost safe D minor
 add(mus,off["s11"],piano(26,3),0.45)
-for k,m in enumerate(motif): add(mus,off["s12"]+0.2+k*0.55,musicbox(m,3,detune=-0.006-0.003*k),0.13)
+add(mus,g("s12a")-0.1,piano(38,4),0.3); add(mus,g("s12b")-0.05,piano(50,4),0.2); add(mus,g("s12b")-0.05,piano(57,4),0.14)   # the twist: warm, not a scare
+for k,m in enumerate(motif): add(mus,g("s12c")+0.12+k*0.55,musicbox(m,3,detune=-0.006-0.003*k),0.13)
 add(mus,end,piano(26,4),0.5); add(mus,end+0.15,musicbox(73,3,detune=-0.03),0.15); add(mus,end+0.45,musicbox(74,3,detune=-0.04),0.12)
 gg=np.ones(N); gg[int((eo-0.9)*SR):int(eo*SR)]=0.12; mus*=gg      # near-silence right before the eyes
 e=int((T-0.8)*SR); mus[e:]*=np.linspace(1,0,N-e)
@@ -147,6 +148,7 @@ add(sfx,pull,thump(),0.9); add(sfx,pull+0.05,bp(rng.standard_normal(int(0.4*SR))
 add(sfx,slm,slam(),0.85)
 x=off["s11"]+0.3
 while x<off["s12"]: add(sfx,x,tick(),0.12); x+=0.5
+add(sfx,g("s12c")+0.13,flash_click(),0.35)   # hallway light switch
 bed=mus*0.55+amb*0.25+sfx; bed/=np.max(np.abs(bed))
 ve=lp(np.abs(voice),int(0.15*SR)); duck=1-0.5*np.clip(ve/0.05,0,1)
 mix=bed*duck*0.55+voice; mix=mix/np.max(np.abs(mix))*0.95
