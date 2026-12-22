@@ -110,7 +110,7 @@ def S7(ctx, t, f):
         bath_view(ctx, t, f, z=1.2, lit=0.6, bath_open=op, bath_glow=0.6*(1-op), fig=dict(where="bathroom", face=0, cap=True, rim=(1, 0.35, 0.25)))
     else:  # he walks toward the counter; the light starts to catch his face
         q = ease((t - st("s7b") - 0.6)/(D["s7"] - st("s7b") - 0.4))
-        gas_store(ctx, t, f, lit=0.65, bath_open=1.0, fig=dict(where="walk", p=0.6*q, face=0.06*q, cap=True, walk=t, rim=(1, 0.35, 0.25)), zoom=1.05, zc=(540, 1000))
+        gas_store(ctx, t, f, lit=0.65, bath_open=1.0, fig=dict(where="walk", p=0.6*q, face=0.06*q, cap=True, face_style="human", walk=t, rim=(1, 0.35, 0.25)), zoom=1.05, zc=(540, 1000))
     cap(ctx, "s7a", "Behind you, the bathroom door opens.", t, y=1560, size=60, hold=0.0)
     cap(ctx, "s7b", "He walks out. \u201cAll clear,\u201d he says.", t, y=1560, size=60, hold=0.3)
 
@@ -131,14 +131,14 @@ def S9(ctx, t, f):
     d = D["s9"]; hit = st("s9a") + 1.0
     if t > hit: shake(ctx, f, 6)
     q = 0.6 + 0.4*ease(t/hit); fc = 0.08 + 0.22*ease(t/hit) + 0.7*ease((t - hit + 0.15)/0.25)   # last steps, then the face fully in the light
-    gas_store(ctx, t, f, lit=flicker(t, f, hit, hit + 0.8)*0.65, bath_open=1.0, fig=dict(where="walk", p=q, face=fc, smile=1.0 if t > hit else 0.4, cap=True, walk=t if t < hit else 0), zoom=1.1 + 0.35*ease(t/d), zc=(540, 800))
+    gas_store(ctx, t, f, lit=flicker(t, f, hit, hit + 0.8)*0.65, bath_open=1.0, fig=dict(where="walk", p=q, face=fc, smile=0.3, cap=True, face_style="human", walk=t if t < hit else 0), zoom=1.1 + 0.35*ease(t/d), zc=(540, 800))
     if t > hit and random.Random(f).random() > 0.6: ctx.set_source_rgba(0.6, 0, 0, 0.25); ctx.paint()
     cap(ctx, "s9a", "Too late. It's already wearing yours.", t, y=1600, size=60, col=RED, hold=0.3)
 
 def S10(ctx, t, f):
     k = st("s10c")
     if t < k - 0.1:
-        gas_store(ctx, t, f, lit=1.0, fig=dict(where="counter", face=1.0, smile=0.8), zoom=1.05, zc=(540, 1100))  # you, at the counter: the same face
+        gas_store(ctx, t, f, lit=1.0, fig=dict(where="counter", face=1.0, smile=1.0, face_style="human"), zoom=1.05, zc=(540, 1100))  # you, at the counter: the same face
     else:
         knock = (t - k) > 1.4 and int((t - k)*3) % 2 == 0
         if knock: shake(ctx, f, 7)

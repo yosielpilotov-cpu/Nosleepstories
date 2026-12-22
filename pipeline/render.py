@@ -232,7 +232,7 @@ NV = (0.72, 0.82, 0.76)  # night-vision tint
 def nvc(ctx, v, a=1.0):  # grey level in night-vision palette
     ctx.set_source_rgba(v*NV[0], v*NV[1], v*NV[2], a)
 
-def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0, face=0.0, cap=False, rim=None):
+def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0, face=0.0, cap=False, rim=None, face_style="grin"):
     """Silhouette standing with feet at (x,y), scale s (1 = 420 px tall).
     face 0..1 = how much of a pale human face shows (0 = pure black head; grows as he steps into the light).
     cap = police cap. rim = (r,g,b) back-light colour drawn as a thin edge glow behind the body."""
@@ -259,7 +259,13 @@ def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0,
         for sd in (-1, 1): ctx.move_to(sd*63*s, -h*0.80); ctx.curve_to(sd*71*s, -h*0.6, sd*77*s, -h*0.55, sd*70*s, -h*0.41); ctx.stroke()
         ctx.restore()
     if facing == "toward" and face > 0:
-        _face(ctx, s, -h*0.915, face, smile, cap)
+        (_human_face if face_style == "human" else _face)(ctx, s, -h*0.915, face, smile, cap)
+        if cap:  # cap goes back on top of the face
+            ctx.set_source_rgb(0.015, 0.018, 0.017)
+            cy = (-h*0.915)   # placed from the head centre so the brim sits above the brows
+            ctx.move_to(-41*s, cy-26*s); ctx.curve_to(-46*s, cy-66*s, 46*s, cy-66*s, 41*s, cy-26*s); ctx.close_path(); ctx.fill()
+            ctx.save(); ctx.translate(0, cy-25*s); ctx.scale(1, 0.2); ctx.arc(0, 0, 46*s, 0, 2*math.pi); ctx.restore(); ctx.fill()
+            ctx.set_source_rgba(0.8, 0.7, 0.35, 0.8); ctx.arc(0, cy-40*s, 5*s, 0, 2*math.pi); ctx.fill()   # small cap badge
         smile = 0.0; eyeglow = 0.0; facing = "face_done"
     if facing == "toward":
         hy = -h*0.92
@@ -298,6 +304,38 @@ def _face(ctx, s, hy, a, grin, cap):
     ctx.set_source_rgba(0.1, 0.05, 0.05, 0.8); ctx.set_line_width(1.6*s)
     for sd in (-1, 1): ctx.move_to(sd*w, 14*s); ctx.line_to(sd*(w+3*s), 10*s); ctx.stroke()
     if cap: ctx.set_source_rgba(0, 0, 0, 0.55); ctx.rectangle(-40*s, -44*s, 80*s, 14*s); ctx.fill()   # brim shadow on the forehead
+    ctx.pop_group_to_source(); ctx.paint_with_alpha(a); ctx.restore()
+
+def _human_face(ctx, s, hy, a, smile, cap):
+    """An ordinary human face (the narrator's own): skin, hair, ears, brows, calm eyes, a small smile. Drawn at alpha a."""
+    ctx.save(); ctx.translate(0, hy); ctx.push_group()
+    skin, shade = (0.84, 0.66, 0.53), (0.62, 0.45, 0.36)
+    for sd in (-1, 1):  # ears
+        ctx.save(); ctx.translate(sd*37*s, 2*s); ctx.scale(0.5, 1); ctx.arc(0, 0, 10*s, 0, 2*math.pi); ctx.restore(); ctx.set_source_rgb(*shade); ctx.fill()
+    ctx.save(); ctx.scale(1, 1.22); ctx.arc(0, 0, 36*s, 0, 2*math.pi); ctx.restore()
+    g = cairo.RadialGradient(-8*s, -6*s, 4*s, 0, 4*s, 46*s)
+    g.add_color_stop_rgb(0, *skin); g.add_color_stop_rgb(0.75, *shade); g.add_color_stop_rgb(1, 0.35, 0.24, 0.2)
+    ctx.set_source(g); ctx.fill()
+    if not cap:  # short dark hair with a side part
+        ctx.set_source_rgb(0.16, 0.11, 0.08)
+        ctx.move_to(-37*s, -8*s); ctx.curve_to(-40*s, -52*s, 40*s, -56*s, 37*s, -8*s); ctx.curve_to(30*s, -30*s, 0, -34*s, -12*s, -28*s)
+        ctx.curve_to(-22*s, -24*s, -32*s, -20*s, -37*s, -8*s); ctx.close_path(); ctx.fill()
+    for sd in (-1, 1):
+        ctx.set_source_rgb(0.2, 0.14, 0.1); ctx.set_line_width(3*s)   # brows, relaxed
+        ctx.move_to(sd*6*s, -15*s); ctx.curve_to(sd*12*s, -18*s, sd*18*s, -18*s, sd*23*s, -15*s); ctx.stroke()
+        ctx.save(); ctx.translate(sd*14*s, -5*s); ctx.scale(1, 0.55); ctx.arc(0, 0, 7*s, 0, 2*math.pi); ctx.restore()
+        ctx.set_source_rgb(0.95, 0.93, 0.9); ctx.fill()
+        ctx.set_source_rgb(0.3, 0.2, 0.12); ctx.arc(sd*14*s, -5*s, 3.4*s, 0, 2*math.pi); ctx.fill()
+        ctx.set_source_rgb(0.05, 0.04, 0.03); ctx.arc(sd*14*s, -5*s, 1.6*s, 0, 2*math.pi); ctx.fill()
+        ctx.set_source_rgba(1, 1, 1, 0.9); ctx.arc(sd*14*s + 1*s, -6*s, 0.8*s, 0, 2*math.pi); ctx.fill()
+        ctx.set_source_rgba(*shade, 0.9); ctx.set_line_width(1.6*s)      # upper lid
+        ctx.move_to(sd*7*s, -6*s); ctx.curve_to(sd*11*s, -10*s, sd*17*s, -10*s, sd*21*s, -6*s); ctx.stroke()
+    ctx.set_source_rgba(*shade, 1); ctx.set_line_width(2*s)               # nose
+    ctx.move_to(-1*s, -2*s); ctx.curve_to(-3*s, 6*s, -6*s, 10*s, -3*s, 12*s); ctx.line_to(3*s, 12*s); ctx.stroke()
+    w = 11*s + 4*s*smile                                                    # mouth: a small, calm smile
+    ctx.set_source_rgb(0.55, 0.3, 0.27); ctx.set_line_width(2.6*s)
+    ctx.move_to(-w, 21*s); ctx.curve_to(-w*0.4, 23*s + 4*s*smile, w*0.4, 23*s + 4*s*smile, w, 21*s); ctx.stroke()
+    if cap: ctx.set_source_rgba(0, 0, 0, 0.35); ctx.rectangle(-40*s, -24*s, 80*s, 7*s); ctx.fill()
     ctx.pop_group_to_source(); ctx.paint_with_alpha(a); ctx.restore()
 
 def fig_at(p):
@@ -485,11 +523,11 @@ def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0
         figure(ctx, 640, 1000, 0.75, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0))
     if fig and fig.get("where") == "counter":
         figure(ctx, 540, 1900, 2.6, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0),
-               face=fig.get("face", 0), cap=fig.get("cap", False))
+               face=fig.get("face", 0), cap=fig.get("cap", False), face_style=fig.get("face_style", "grin"))
     if fig and fig.get("where") == "walk":  # walking from the restroom door (p=0) up to the counter (p=1)
         q = fig.get("p", 0); qq = q*q
         figure(ctx, 935 + (540-935)*q, 860 + (1900-860)*qq, 0.95 + (2.6-0.95)*qq, facing="toward", smile=fig.get("smile", 0),
-               face=fig.get("face", 0), cap=fig.get("cap", False), walk=fig.get("walk", 0), rim=fig.get("rim"))
+               face=fig.get("face", 0), cap=fig.get("cap", False), walk=fig.get("walk", 0), rim=fig.get("rim"), face_style=fig.get("face_style", "grin"))
     # counter (foreground) + register
     ctx.set_source_rgb(0.16*L_, 0.11*L_, 0.08*L_); ctx.rectangle(-200, 1240, W+400, 800); ctx.fill()
     ctx.set_source_rgb(0.22*L_, 0.16*L_, 0.11*L_); ctx.rectangle(-200, 1240, W+400, 34); ctx.fill()
