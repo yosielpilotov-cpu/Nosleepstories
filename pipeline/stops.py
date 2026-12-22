@@ -529,20 +529,26 @@ def phone_call(ctx, t, f, t0):
     ctx.set_source_rgb(0.9, 0.2, 0.2); ctx.arc(W/2, 1360, 72, 0, 2*math.pi); ctx.fill()
     ctx.set_source_rgb(1, 1, 1); ctx.set_line_width(14); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.move_to(W/2 - 30, 1366); ctx.line_to(W/2 + 30, 1366); ctx.stroke()
 
-def ab_tiles(ctx, t, t0, a_txt, b_txt, part=2, t_cta=None):
+def ab_tiles(ctx, t, t0, a_txt, b_txt, part=2, t_cta=None, y0=1000, dy=200, t1=None, icons=("cam", "911")):
     """Two small picture cards over the running scene (bottom-left), the scene keeps moving under them."""
-    for i, (lab, txt, col, icon) in enumerate((("A", a_txt, (0.75, 0.12, 0.1), "cam"), ("B", b_txt, (0.15, 0.3, 0.6), "911"))):
-        p = ease((t - t0 - i*0.25)/0.35)
+    for i, (lab, txt, col, icon) in enumerate((("A", a_txt, (0.75, 0.12, 0.1), icons[0]), ("B", b_txt, (0.15, 0.3, 0.6), icons[1]))):
+        p = ease((t - (t0 + i*0.25 if t1 is None or i == 0 else t1))/0.35)
         if p <= 0: continue
-        x, y = 50 - 80*(1 - p), 1000 + i*200
+        x, y = 50 - 80*(1 - p), y0 + i*dy
         ctx.save(); ctx.set_source_rgba(0.06, 0.06, 0.07, 0.9*p); rrect(ctx, x, y, 640, 170, 26); ctx.fill()
         ctx.set_source_rgba(*col, p); rrect(ctx, x, y, 130, 170, 26); ctx.fill(); ctx.rectangle(x + 100, y, 30, 170); ctx.fill()
         ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(90); ctx.set_source_rgba(1, 1, 1, p); tw = ctx.text_extents(lab)[4]; ctx.move_to(x + 65 - tw/2, y + 118); ctx.show_text(lab)
         ix, iy = x + 200, y + 85   # tiny picture: phone camera (REC) or phone with 911
-        ctx.set_source_rgba(0.85, 0.85, 0.88, p); rrect(ctx, ix - 30, iy - 52, 60, 104, 10); ctx.fill()
-        ctx.set_source_rgba(0.1, 0.12, 0.15, p); rrect(ctx, ix - 25, iy - 45, 50, 90, 7); ctx.fill()
+        if icon != "run":
+            ctx.set_source_rgba(0.85, 0.85, 0.88, p); rrect(ctx, ix - 30, iy - 52, 60, 104, 10); ctx.fill()
+            ctx.set_source_rgba(0.1, 0.12, 0.15, p); rrect(ctx, ix - 25, iy - 45, 50, 90, 7); ctx.fill()
+        else:   # a figure running out of the door
+            ctx.set_source_rgba(0.95, 0.75, 0.35, p); ctx.rectangle(ix - 40, iy - 50, 40, 100); ctx.fill(); ctx.set_source_rgba(0.95, 0.95, 0.97, p); ctx.set_line_cap(1); ctx.set_line_join(1); ctx.set_line_width(10)
+            ctx.arc(ix + 18, iy - 36, 11, 0, 2*math.pi); ctx.fill(); sw = 6*math.sin(t*9)
+            for pts in (((12, -20), (2, 12)), ((12, -18), (28 + sw, -4), (40, -14)), ((12, -18), (-6 - sw, -10), (-12, 6)), ((2, 12), (22 + sw, 22), (16, 46)), ((2, 12), (-6, 28), (-26 - sw, 36))):
+                ctx.move_to(ix + pts[0][0], iy + pts[0][1]); [ctx.line_to(ix + a, iy + b) for a, b in pts[1:]]; ctx.stroke()
         if icon == "cam": ctx.set_source_rgba(1, 0.15, 0.1, p*(0.5 + 0.5*abs(math.sin(t*4)))); ctx.arc(ix, iy - 20, 8, 0, 2*math.pi); ctx.fill(); ctx.set_source_rgba(0.6, 0.65, 0.7, p); ell(ctx, ix, iy + 12, 14, 18); ctx.fill()
-        else: ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(18); ctx.set_source_rgba(1, 1, 1, p); ctx.move_to(ix - 16, iy + 6); ctx.show_text("911")
+        elif icon == "911": ctx.select_font_face("DejaVu Sans", 0, 1); ctx.set_font_size(18); ctx.set_source_rgba(1, 1, 1, p); ctx.move_to(ix - 16, iy + 6); ctx.show_text("911")
         ctx.select_font_face(SERIF, 0, 1); ctx.set_font_size(40); ctx.set_source_rgba(1, 1, 1, p)
         ls = wrap(ctx, txt, 345)
         for j, ln in enumerate(ls): ctx.move_to(x + 260, y + 92 - (len(ls) - 1)*24 + j*48); ctx.show_text(ln)

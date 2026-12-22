@@ -19,8 +19,8 @@ let GLOW; function halo(parent,p,size,color,a){GLOW??=tex(128,128,(c)=>{const g=
 // ---------------------------------------------------------------- the man
 export function makeHead(o={}){
   const g=new THREE.Group(), nu=440, nv=360, pos=[],col=[],idx=[];
-  const grin=o.grin??1, C=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-  const mouthY=x=>-.485+.60*x*x*grin, mw=.62;
+  const pl=!!o.plain, grin=pl?0.12:(o.grin??1), C=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const mouthY=x=>-.485+.60*x*x*grin, mw=pl?.27:.62;
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
     const th=Math.PI*j/nv, ph=-Math.PI+2*Math.PI*i/nu;
     const x=Math.sin(th)*Math.sin(ph), y=Math.cos(th), z=Math.sin(th)*Math.cos(ph), f=ss(.0,.35,z), ax=Math.abs(x);
@@ -32,7 +32,7 @@ export function makeHead(o={}){
     d-=f*(.010*ga(ax-.66,.14)*ga(y+.44,.17));                              // hollow cheeks
     d+=f*(.006*ga(x,.30)*ga(y+.84,.18));                                   // chin
     const nb=ss(.26,-.19,y)*ss(-.40,-.225,y); d+=f*(.024*nb*ga(x,.075+.050*nb)); d+=f*(.0065*ga(ax-.135,.05)*ga(y+.215,.06));   // nose + wings
-    const my=mouthY(x), op=.066*(1-Math.pow(cl(ax/mw),3.2)), dm=y-my, inM=f>.4&&ax<mw?ss(op,op-.022,Math.abs(dm)):0;
+    const my=mouthY(x), op=(pl?.0:.066)*(1-Math.pow(cl(ax/mw),3.2)), dm=y-my, inM=!pl&&f>.4&&ax<mw?ss(op,op-.022,Math.abs(dm)):0;
     d-=.017*inM; d+=f*.0045*ga(Math.abs(dm)-op-.025,.022)*ss(mw+.06,mw-.05,ax);      // mouth cavity + lips
     d-=f*.004*ga(ax-mw-.03,.03)*ga(y-mouthY(mw),.09);                                  // creases at the corners
     d-=f*.0022*ga(ax-(.20+.50*ss(-.18,-.40,y)),.035)*ss(-.50,-.36,y)*ss(-.12,-.22,y);    // nasolabial folds
@@ -43,7 +43,7 @@ export function makeHead(o={}){
     d+=hair*(.0055+.0026*N(ph*46,y*3,2)+.0012*N(ph*130,y*6,7));
     const rr=[x*(rx+d), y*(ry+d)+(y<0?-.004*jaw:0), z*(rz+d)]; pos.push(...rr);
     let c=C([.52,.43,.38],[.60,.49,.43],n); c=C(c,[.50,.27,.24],.30*f*(ga(x,.12)*ga(y+.18,.1)+.6*ga(ax-.58,.14)*ga(y+.13,.13)));
-    c=C(c,[.20,.12,.13],.86*f*ga(ax-.40,.17)*ga(y-.10,.16));                 // bruised sockets
+    c=C(c,[.20,.12,.13],(pl?.35:.86)*f*ga(ax-.40,.17)*ga(y-.10,.16));                 // bruised sockets
     for(const q of [-1,1]) c=C(c,[.05,.02,.02],.7*f*ga(x-q*.085,.028)*ga(y+.285,.022));   // nostrils
     c=C(c,[.27,.22,.21],.20*f*ss(-.28,-.6,y)*ss(.35,.8,N(x*150,y*150,z*150))); // stubble
     c=C(c,[.33,.11,.10],.8*f*ga(Math.abs(dm)-op-.022,.024)*ss(mw+.02,mw-.06,ax));
@@ -60,17 +60,17 @@ export function makeHead(o={}){
     let q=c.createRadialGradient(256,256,14,256,256,74);q.addColorStop(0,'#9aa59a');q.addColorStop(.55,'#7f8b84');q.addColorStop(.9,'#3c4644');q.addColorStop(1,'#1d2322');c.fillStyle=q;c.beginPath();c.arc(256,256,74,0,7);c.fill();
     c.strokeStyle='rgba(230,235,220,.35)';c.lineWidth=1.4;for(let k=0;k<90;k++){const a=k/90*6.283;c.beginPath();c.moveTo(256+20*Math.cos(a),256+20*Math.sin(a));c.lineTo(256+(50+r()*18)*Math.cos(a),256+(50+r()*18)*Math.sin(a));c.stroke();}
     c.fillStyle='#020202';c.beginPath();c.arc(256,256,17,0,7);c.fill();});
-  g.eyes=[];
-  for(const sd of [-1,1]){const e=new THREE.Group();e.position.set(sd*.0325,.0155,.0722);g.add(e);
+  g.eyes=[];const eo=pl?1.02:.66, el=pl?1.16:.74, es=pl?.84:1;
+  for(const sd of [-1,1]){const e=new THREE.Group();e.position.set(sd*.0325,.0155,.0722+(pl?.0015:0));e.scale.setScalar(es);g.add(e);
     const eg=new THREE.SphereGeometry(.0196,48,36);const P=eg.attributes.position,U=eg.attributes.uv;for(let k=0;k<P.count;k++){const x=P.getX(k)/.0196,y=P.getY(k)/.0196,z=P.getZ(k)/.0196;const a=Math.acos(cl(z,-1,1))/1.9,l=Math.hypot(x,y)||1;U.setXY(k,.5+.5*a*x/l,.5+.5*a*y/l);}
     const ball=mesh(eg,new THREE.MeshPhysicalMaterial({map:it,roughness:.12,clearcoat:1,clearcoatRoughness:.03}),null,e,false);g.eyes.push(ball);
     const lm=new THREE.MeshPhysicalMaterial({color:new THREE.Color(.25,.165,.16),roughness:.55,side:THREE.DoubleSide});
-    const up=mesh(new THREE.SphereGeometry(.0210,48,18,0,6.2832,0,.66),lm,null,e);up.rotation.x=.18;   // upper lid pulled right back
-    const lo=mesh(new THREE.SphereGeometry(.0208,48,18,0,6.2832,Math.PI-.74,.74),lm,null,e);lo.rotation.x=-.12;
+    const up=mesh(new THREE.SphereGeometry(.0210,48,18,0,6.2832,0,eo),lm,null,e);up.rotation.x=.18;   // upper lid pulled right back
+    const lo=mesh(new THREE.SphereGeometry(.0208,48,18,0,6.2832,Math.PI-el,el),lm,null,e);lo.rotation.x=-.12;
   }
   // teeth: two rows, a few too many
   const tm=new THREE.MeshPhysicalMaterial({color:new THREE.Color(.74,.67,.50),roughness:.28,clearcoat:.6}), r=rng(9);
-  for(const row of [1,-1])for(let k=-13;k<=13;k++){const x=k*.044; if(Math.abs(x)>.57)continue; const y=mouthY(x)+row*.028*(1-Math.pow(Math.abs(x)/.64,3)), zz=Math.sqrt(Math.max(.05,1-x*x-y*y)), jw=1-.27*ss(0,1,-y);
+  if(!pl)for(const row of [1,-1])for(let k=-13;k<=13;k++){const x=k*.044; if(Math.abs(x)>.57)continue; const y=mouthY(x)+row*.028*(1-Math.pow(Math.abs(x)/.64,3)), zz=Math.sqrt(Math.max(.05,1-x*x-y*y)), jw=1-.27*ss(0,1,-y);
     const t=mesh(new THREE.CapsuleGeometry(.00168,.0044*(1-.5*Math.abs(x)/.6),4,8),tm,[x*.079*jw*.94,y*.122-.0015,zz*.099*.955-.0075],g,false);t.scale.set(1,1,.8);t.rotation.set(0,Math.atan2(x*.079,zz*.12)*1.1,(r()-.5)*.14+ .9*x);}
   for(const sd of [-1,1]){const em=new THREE.MeshPhysicalMaterial({color:new THREE.Color(.56,.36,.30),roughness:.55});const e=mesh(new THREE.SphereGeometry(.024,28,24),em,[sd*.080,.002,-.008],g);e.scale.set(.34,1.18,.72);e.rotation.set(-.15,sd*.35,sd*-.12);
     const rim=mesh(new THREE.TorusGeometry(.0205,.0036,10,36),em,[sd*.0865,.002,-.004],g);rim.scale.set(.75,1.22,1);rim.rotation.y=sd*1.18;}
@@ -113,10 +113,10 @@ export function makeMan(){
 // ---------------------------------------------------------------- the street
 function sidingTex(c0){return tex(256,256,(c)=>{c.fillStyle=c0;c.fillRect(0,0,256,256);const r=rng(8);for(let y=0;y<256;y+=16){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,y,256,2);c.fillStyle='rgba(255,255,255,.07)';c.fillRect(0,y+2,256,2);for(let k=0;k<10;k++){c.fillStyle=`rgba(0,0,0,${r()*.09})`;c.fillRect(r()*256,y+3,20+r()*60,12);}}});}
 function winTex(on,seed){return tex(128,192,(c)=>{const r=rng(seed+3);if(on){const g=c.createRadialGradient(64,80,5,64,96,120);g.addColorStop(0,'#ffe2a0');g.addColorStop(1,'#b06a2a');c.fillStyle=g;c.fillRect(0,0,128,192);c.fillStyle='rgba(120,55,30,.65)';for(const s of [0,1])for(let k=0;k<4;k++){c.fillRect(s?128-9*k-9:9*k,0,6,192);}if(r()<.4){c.fillStyle='rgba(60,30,15,.6)';c.fillRect(40,120,46,72);}}else{const g=c.createLinearGradient(0,0,60,192);g.addColorStop(0,'#46566a');g.addColorStop(.5,'#1b232d');g.addColorStop(1,'#0c1015');c.fillStyle=g;c.fillRect(0,0,128,192);c.fillStyle='rgba(200,215,235,.10)';c.beginPath();c.moveTo(0,130);c.lineTo(90,0);c.lineTo(120,0);c.lineTo(0,175);c.fill();}});}
-export function makeStreet(scene){
+export function makeStreet(scene,seed=41,ci=0){
   const st=new THREE.Group();scene.add(st);const trim=M(0xb9b6ac),roofM=M(0x1d1c1e,{roughness:.95});
-  const cols=['#5b6672','#6b5f55','#4f5b57','#6f6b66','#5a4c4a','#4d5866','#64625a'];let x=-42,r=rng(41),k=0;
-  while(x<42){const w=6.2+r()*1.8,h=5.6+r()*1.1,z=-9.5-r()*.8,m=M(0xffffff,{map:sidingTex(cols[k%7])});m.map.repeat.set(3,3);const cx=x+w/2;box(w,h,7,m,[cx,h/2,z-3.5],st);
+  const cols=['#5b6672','#6b5f55','#4f5b57','#6f6b66','#5a4c4a','#4d5866','#64625a'];let x=-42,r=rng(seed),k=0;
+  while(x<42){const w=6.2+r()*1.8,h=5.6+r()*1.1,z=-9.5-r()*.8,m=M(0xffffff,{map:sidingTex(cols[(k*(ci?3:1)+ci)%7])});m.map.repeat.set(3,3);const cx=x+w/2;box(w,h,7,m,[cx,h/2,z-3.5],st);
     const sh=new THREE.Shape();sh.moveTo(-w/2-.4,0);sh.lineTo(0,w*.40);sh.lineTo(w/2+.4,0);sh.closePath();mesh(new THREE.ExtrudeGeometry(sh,{depth:7.6,bevelEnabled:false}),roofM,[cx,h-.02,z-7.3],st);
     for(const s of [-1,1]){const b=box(Math.hypot(w/2+.45,w*.40)+.1,.16,.12,trim,[cx+s*(w/4+.1),h+w*.2,z+.34],st);b.rotation.z=-s*Math.atan2(w*.4,w/2+.4);}
     box(.7,1.9,.7,M(0x4a2f28),[cx+w*.24,h+w*.30,z-3],st);
