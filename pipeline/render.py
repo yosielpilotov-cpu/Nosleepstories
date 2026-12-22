@@ -232,8 +232,10 @@ NV = (0.72, 0.82, 0.76)  # night-vision tint
 def nvc(ctx, v, a=1.0):  # grey level in night-vision palette
     ctx.set_source_rgba(v*NV[0], v*NV[1], v*NV[2], a)
 
-def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0):
-    """Silhouette standing with feet at (x,y), scale s (1 = 420 px tall)."""
+def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0, face=0.0, cap=False, rim=None):
+    """Silhouette standing with feet at (x,y), scale s (1 = 420 px tall).
+    face 0..1 = how much of a pale human face shows (0 = pure black head; grows as he steps into the light).
+    cap = police cap. rim = (r,g,b) back-light colour drawn as a thin edge glow behind the body."""
     h = 420*s; ctx.save(); ctx.translate(x, y)
     sw = math.sin(walk*8)*0.06*s*420 if walk else 0
     ctx.set_source_rgb(0.015, 0.018, 0.017)
@@ -248,6 +250,17 @@ def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0)
     # neck + head
     ctx.rectangle(-14*s, -h*0.86, 28*s, h*0.08); ctx.fill()
     ctx.save(); ctx.translate(0, -h*0.91); ctx.scale(1, 1.18); ctx.arc(0, 0, 40*s, 0, 2*math.pi); ctx.restore(); ctx.fill()
+    if cap:  # flat police cap: crown + brim
+        ctx.move_to(-44*s, -h*0.955); ctx.curve_to(-46*s, -h*1.03, 46*s, -h*1.03, 44*s, -h*0.955); ctx.close_path(); ctx.fill()
+        ctx.save(); ctx.translate(0, -h*0.952); ctx.scale(1, 0.22); ctx.arc(0, 0, 46*s, 0, 2*math.pi); ctx.restore(); ctx.fill()
+    if rim:  # thin back-light edge so the black shape reads against the red room
+        ctx.save(); ctx.set_source_rgba(*rim, 0.55); ctx.set_line_width(3*s)
+        ctx.save(); ctx.translate(0, -h*0.91); ctx.scale(1, 1.18); ctx.arc(0, 0, 41*s, 0.95*math.pi, 2.05*math.pi); ctx.restore(); ctx.stroke()
+        for sd in (-1, 1): ctx.move_to(sd*63*s, -h*0.80); ctx.curve_to(sd*71*s, -h*0.6, sd*77*s, -h*0.55, sd*70*s, -h*0.41); ctx.stroke()
+        ctx.restore()
+    if facing == "toward" and face > 0:
+        _face(ctx, s, -h*0.915, face, smile, cap)
+        smile = 0.0; eyeglow = 0.0; facing = "face_done"
     if facing == "toward":
         hy = -h*0.92
         for dx in (-15*s, 15*s):
@@ -260,6 +273,32 @@ def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0)
             for k in range(-3, 4):
                 ctx.move_to(k*6*s, hy+22*s); ctx.line_to(k*6*s, hy+30*s*(0.7+0.3*smile)); ctx.stroke()
     ctx.restore()
+
+def _face(ctx, s, hy, a, grin, cap):
+    """Pale human face inside the head: dead eyes, a grin far too wide. Drawn at alpha a."""
+    ctx.save(); ctx.translate(0, hy); ctx.push_group()
+    ctx.save(); ctx.scale(1, 1.2); ctx.arc(0, 0, 35*s, 0, 2*math.pi); ctx.restore()
+    g = cairo.RadialGradient(-6*s, -8*s, 4*s, 0, 0, 44*s)
+    g.add_color_stop_rgb(0, 0.86, 0.83, 0.77); g.add_color_stop_rgb(0.6, 0.62, 0.58, 0.53); g.add_color_stop_rgb(1, 0.18, 0.16, 0.15)
+    ctx.set_source(g); ctx.fill()
+    for sd in (-1, 1):  # sunken eye sockets + tiny pupils that stare straight at you
+        ctx.save(); ctx.translate(sd*13*s, -6*s); ctx.scale(1, 0.72); ctx.arc(0, 0, 9*s, 0, 2*math.pi); ctx.restore()
+        ctx.set_source_rgba(0.05, 0.04, 0.04, 0.95); ctx.fill()
+        ctx.set_source_rgba(0.95, 0.95, 0.9, 1); ctx.arc(sd*13*s, -6*s, 1.8*s, 0, 2*math.pi); ctx.fill()
+        ctx.set_source_rgba(0.1, 0.08, 0.07, 0.8); ctx.set_line_width(2.2*s)   # brows pulled up, too calm
+        ctx.move_to(sd*5*s, -16*s); ctx.line_to(sd*21*s, -19*s); ctx.stroke()
+    ctx.set_source_rgba(0.25, 0.22, 0.2, 0.7); ctx.set_line_width(2*s); ctx.move_to(-2*s, 2*s); ctx.line_to(-4*s, 10*s); ctx.line_to(2*s, 11*s); ctx.stroke()
+    w = 22*s + 9*s*grin   # the grin: corners pulled almost to the ears
+    ctx.move_to(-w, 14*s); ctx.curve_to(-w*0.5, 30*s+6*s*grin, w*0.5, 30*s+6*s*grin, w, 14*s)
+    ctx.curve_to(w*0.5, 22*s, -w*0.5, 22*s, -w, 14*s); ctx.close_path()
+    ctx.set_source_rgb(0.07, 0.02, 0.02); ctx.fill_preserve(); ctx.save(); ctx.clip()
+    ctx.set_source_rgb(0.9, 0.88, 0.8)
+    for k in range(-6, 7): ctx.rectangle(k*3.4*s - 1.3*s, 17*s, 2.6*s, 6*s); ctx.fill()
+    ctx.restore()
+    ctx.set_source_rgba(0.1, 0.05, 0.05, 0.8); ctx.set_line_width(1.6*s)
+    for sd in (-1, 1): ctx.move_to(sd*w, 14*s); ctx.line_to(sd*(w+3*s), 10*s); ctx.stroke()
+    if cap: ctx.set_source_rgba(0, 0, 0, 0.55); ctx.rectangle(-40*s, -44*s, 80*s, 14*s); ctx.fill()   # brim shadow on the forehead
+    ctx.pop_group_to_source(); ctx.paint_with_alpha(a); ctx.restore()
 
 def fig_at(p):
     """driveway position p: 0 = porch (near cam), 1 = end of driveway"""
@@ -411,7 +450,8 @@ def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0
         ctx.set_source_rgb(0.35, 0.05, 0.04); ctx.rectangle(840, 420, 190, 440); ctx.fill()
         glow(ctx, 935, 640, 260, (1, 0.2, 0.1), 0.5*bath_open)
         if fig and fig.get("where") == "bathroom":
-            figure(ctx, 935, 860, 0.95, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0))
+            figure(ctx, 935, 860, 0.95, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0),
+                   face=fig.get("face", 0), cap=fig.get("cap", False), rim=fig.get("rim"))
         ctx.set_source_rgb(0.13*L_, 0.09*L_, 0.07*L_)
         ctx.move_to(840, 420); ctx.line_to(840+190*(1-0.8*bath_open), 420+30*bath_open); ctx.line_to(840+190*(1-0.8*bath_open), 860-30*bath_open); ctx.line_to(840, 860); ctx.close_path(); ctx.fill()
         glow(ctx, 935, 870, 220, (1, 0.2, 0.1), 0.35*bath_open)
@@ -444,7 +484,12 @@ def gas_store(ctx, t, f, lit=1.0, fig=None, zoom=1.0, zc=(540, 900), bath_glow=0
     if fig and fig.get("where") == "aisle":
         figure(ctx, 640, 1000, 0.75, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0))
     if fig and fig.get("where") == "counter":
-        figure(ctx, 540, 1900, 2.6, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0))
+        figure(ctx, 540, 1900, 2.6, facing="toward", smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0),
+               face=fig.get("face", 0), cap=fig.get("cap", False))
+    if fig and fig.get("where") == "walk":  # walking from the restroom door (p=0) up to the counter (p=1)
+        q = fig.get("p", 0); qq = q*q
+        figure(ctx, 935 + (540-935)*q, 860 + (1900-860)*qq, 0.95 + (2.6-0.95)*qq, facing="toward", smile=fig.get("smile", 0),
+               face=fig.get("face", 0), cap=fig.get("cap", False), walk=fig.get("walk", 0), rim=fig.get("rim"))
     # counter (foreground) + register
     ctx.set_source_rgb(0.16*L_, 0.11*L_, 0.08*L_); ctx.rectangle(-200, 1240, W+400, 800); ctx.fill()
     ctx.set_source_rgb(0.22*L_, 0.16*L_, 0.11*L_); ctx.rectangle(-200, 1240, W+400, 34); ctx.fill()
