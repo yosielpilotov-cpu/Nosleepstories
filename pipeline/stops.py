@@ -24,6 +24,7 @@ def mix(a, b, k): return tuple(a[i] + (b[i]-a[i])*k for i in range(3))
 
 # ---------------------------------------------------------------- the man
 SKIN, SKIN_D, SKIN_DD = (0.88, 0.80, 0.73), (0.68, 0.58, 0.53), (0.38, 0.30, 0.30)   # pale but human
+EYE_OPEN = 1.5  # how wide the lids are held open (1 = relaxed); the user wants a wide, unblinking stare
 UNCANNY = 0.5   # 0 = ordinary man, 1 = the inhuman version the user asked for (eyes too big and wide apart, pinpoint pupils, grin to the cheekbones)
 COAT, COAT_D = (0.30, 0.29, 0.27), (0.16, 0.155, 0.15)
 
@@ -71,16 +72,16 @@ def man_head(ctx, cx, cy, R, look_up=1.0, smile=1.0, blink=0.0, tilt=0.0, uc=Non
     # forehead wrinkles (brows are raised, too calm)
     ctx.set_source_rgba(*SKIN_DD, 0.35); ctx.set_line_width(0.9*u)
     for k in range(3):
-        y = -34*u + k*5*u; ctx.move_to(-20*u, y + 2*u); ctx.curve_to(-8*u, y - 2*u, 8*u, y - 2*u, 20*u, y + 2*u); ctx.stroke()
+        y = -38*u + k*3.8*u; ctx.move_to(-20*u, y + 2*u); ctx.curve_to(-8*u, y - 2*u, 8*u, y - 2*u, 20*u, y + 2*u); ctx.stroke()
     # eyes
     for sd in (-1, 1):
-        ex, ey = sd*(15 + 3.5*uc)*u, -8*u; es = 1 + 0.3*uc
-        ell(ctx, ex, ey + 1*u, (12 + 4*uc)*u, (8 + 4*uc)*u); ctx.set_source(rad(ex, ey, 0, (13 + 5*uc)*u, [(0, (0.22, 0.15, 0.18, 0.55 + 0.3*uc)), (1, (*SKIN_DD, 0))])); ctx.fill()   # sunken, bruised socket
+        ex, ey = sd*(15 + 3.5*uc)*u, -8*u; es = 1 + 0.3*uc; ev = es*EYE_OPEN; dv = (EYE_OPEN - 1)*7*u
+        ell(ctx, ex, ey + 1*u, (12 + 4*uc)*u, (8 + 4*uc)*u + dv); ctx.set_source(rad(ex, ey, 0, (13 + 5*uc)*u, [(0, (0.22, 0.15, 0.18, 0.55 + 0.3*uc)), (1, (*SKIN_DD, 0))])); ctx.fill()   # sunken, bruised socket
         ctx.save()
-        ctx.move_to(ex - 10*es*u, ey); ctx.curve_to(ex - 4*es*u, ey - 7.5*es*u, ex + 4*es*u, ey - 7.5*es*u, ex + 10*es*u, ey)
-        ctx.curve_to(ex + 4*es*u, ey + 7*es*u, ex - 4*es*u, ey + 7*es*u, ex - 10*es*u, ey); ctx.close_path(); ctx.clip_preserve()
+        ctx.move_to(ex - 10*es*u, ey); ctx.curve_to(ex - 4*es*u, ey - 7.5*ev*u, ex + 4*es*u, ey - 7.5*ev*u, ex + 10*es*u, ey)
+        ctx.curve_to(ex + 4*es*u, ey + 7*ev*u, ex - 4*es*u, ey + 7*ev*u, ex - 10*es*u, ey); ctx.close_path(); ctx.clip_preserve()
         ctx.set_source(rad(ex, ey, 0, 9*u, [(0, (0.95, 0.93, 0.88)), (1, (0.78, 0.7, 0.66))])); ctx.fill()
-        iy = ey + 1.5*u - 5.5*u*look_up; ix = ex - sd*0.6*u
+        iy = ey + 1.0*u - 4.6*u*look_up; ix = ex - sd*0.6*u
         ir_ = 4.4*u*(1 - 0.15*uc); icol = mix((0.42, 0.36, 0.25), (0.72, 0.74, 0.7), uc)
         ctx.set_source(rad(ix, iy, 0.5*u, ir_, [(0, icol), (0.75, mix(icol, (0.3, 0.3, 0.3), 0.4)), (1, (0.15, 0.15, 0.15))])); ctx.arc(ix, iy, ir_, 0, 2*math.pi); ctx.fill()
         ctx.set_source_rgb(0.02, 0.02, 0.02); ctx.arc(ix, iy, 1.9*u*(1 - 0.55*uc), 0, 2*math.pi); ctx.fill()
@@ -88,11 +89,12 @@ def man_head(ctx, cx, cy, R, look_up=1.0, smile=1.0, blink=0.0, tilt=0.0, uc=Non
         ctx.set_source_rgba(0.4, 0.3, 0.28, 0.3*(1 - uc)); ctx.rectangle(ex - 11*u, ey - 8*u, 22*u, 1.5*u + 8*u*blink); ctx.fill()   # upper lid shadow / blink
         ctx.restore()
         ctx.set_source_rgba(0.18, 0.13, 0.12, 0.85); ctx.set_line_width(1.3*u)   # lid line
-        ctx.move_to(ex - 10.5*es*u, ey); ctx.curve_to(ex - 4*es*u, ey - 8*es*u, ex + 4*es*u, ey - 8*es*u, ex + 10.5*es*u, ey); ctx.stroke()
+        ctx.move_to(ex - 10.5*es*u, ey); ctx.curve_to(ex - 4*es*u, ey - 8*ev*u, ex + 4*es*u, ey - 8*ev*u, ex + 10.5*es*u, ey); ctx.stroke()
+        ctx.set_source_rgba(0.35, 0.2, 0.2, 0.6); ctx.set_line_width(0.9*u); ctx.move_to(ex - 10*es*u, ey); ctx.curve_to(ex - 4*es*u, ey + 7.2*ev*u, ex + 4*es*u, ey + 7.2*ev*u, ex + 10*es*u, ey); ctx.stroke()   # lower lid
         ctx.set_source_rgba(*SKIN_DD, 0.5); ctx.set_line_width(0.8*u)             # bags under the eyes
-        ctx.move_to(ex - 7*u, ey + 5.5*u); ctx.curve_to(ex - 2*u, ey + 8.5*u, ex + 3*u, ey + 8.5*u, ex + 8*u, ey + 5*u); ctx.stroke()
+        ctx.move_to(ex - 7*u, ey + 6.5*u + dv); ctx.curve_to(ex - 2*u, ey + 9.5*u + dv, ex + 3*u, ey + 9.5*u + dv, ex + 8*u, ey + 6*u + dv); ctx.stroke()
         ctx.set_source_rgb(0.24, 0.22, 0.2); ctx.set_line_width(2.2*u)             # thin raised brows
-        ctx.move_to(ex - sd*8*u, ey - 11*u); ctx.curve_to(ex - sd*2*u, ey - 15*u, ex + sd*5*u, ey - 15.5*u, ex + sd*11*u, ey - 12*u); ctx.stroke()
+        ctx.move_to(ex - sd*8*u, ey - 11*u - dv); ctx.curve_to(ex - sd*2*u, ey - 15.5*u - dv, ex + sd*5*u, ey - 16*u - dv, ex + sd*11*u, ey - 12*u - dv*0.8); ctx.stroke()
     # nose
     ctx.set_source_rgba(*SKIN_DD, 0.45); ctx.set_line_width(1.4*u)
     ctx.move_to(-3*u, -6*u); ctx.curve_to(-4*u, 4*u, -6*u, 10*u, -7*u, 13*u); ctx.stroke()
