@@ -44,26 +44,46 @@ def banner(ctx, t, t0, head, body):
     ctx.select_font_face("DejaVu Sans", 0, 0); ctx.set_font_size(34); ctx.set_source_rgba(0.85, 0.85, 0.9, 1); ctx.move_to(225, 215); ctx.show_text(body)
     ctx.restore()
 
-def S1(ctx, t, f):  # HOOK = the climax: it is at your door, staring into the camera
-    d = D["s1"]
-    if t < 0.35: shake(ctx, f, 10)
-    x, y, s = fig_at(0.02)
-    doorcam(ctx, t, f, fig=dict(p=0.02, facing="toward", eyeglow=0.8 + 0.2*math.sin(t*6), smile=ease((t-st("s1b"))/0.6)),
-            clock="12/19  04:11:%02d" % (3+int(t)), zoom=1.55 + 0.1*t/d, zc=(x, y-0.9*420*s))
-    hook_text(ctx, t, [("SOMEONE WITH YOUR FACE IS AT YOUR DOOR.", None)], y=330, size=70, t0=-1)
-    if t > st("s1b") - 0.1: hook_text(ctx, t, [("IT SAYS YOU'RE THE FAKE.", (1, 0.4, 0.35))], y=1480, size=72, t0=st("s1b")-0.1)
+LIFT = 0.42
+FACE = "double"
+def glitch(ctx, f, a):
+    """Signal tear on the feed at each jump closer (a 0..1)."""
+    if a <= 0: return
+    q = random.Random(f*7)
+    for _ in range(int(3 + 9*a)):
+        y = q.uniform(150, 1700); ctx.set_source_rgba(0.75, 0.9, 0.82, q.uniform(0.08, 0.35)*a); ctx.rectangle(0, y, W, q.uniform(6, 60)); ctx.fill()
 
-def S2(ctx, t, f):
-    time_card(ctx, t, f, "ONE HOUR EARLIER\u2026")
+BEATS = (0.0, 0.75, 1.5)   # it is closer after every tear; the fourth change is the smile on "it says you're the fake"
+def S1(ctx, t, f):  # HOOK = the climax: it is at your door, closer at every signal tear, wearing your face
+    d = D["s1"]; k = sum(t >= b for b in BEATS) - 1; since = t - BEATS[k]
+    x, y, s = fig_at(0.02); sm = ease((t - st("s1b") - 0.05)/0.35)
+    ctx.save(); shake(ctx, f, 16*max(0, 1 - since/0.22) + 5*sm)
+    z = (1.75, 2.45, 3.3)[k] + 0.12*since + 0.5*sm
+    doorcam(ctx, t, f, fig=dict(p=0.02, facing="toward", face=1, face_style=FACE, smile=sm),
+            clock="12/23  04:11:%02d" % (3+int(t)), zoom=z, zc=(x, y-0.93*420*s + 60))
+    ctx.restore(); lift(ctx, LIFT); glitch(ctx, f, clamp(1 - since/0.2))
+    # voice, picture and text each say something different: the text is what IT says
+    hook_text(ctx, t, [("IT HAS YOUR FACE.", None)], y=345, size=76, t0=-1)
+    hook_text(ctx, t, [("\u201cTHE ONE INSIDE", (1, 0.4, 0.35)), ("ISN'T ME.\u201d", (1, 0.4, 0.35))], y=1430, size=78, t0=BEATS[2])
+
+def S2(ctx, t, f):  # rewind over the same shot: it walks backwards, away from your door
+    d = D["s2"]; p = clamp(t/d); q = ease(p); pos = 0.02 + 0.80*q
+    x, y, s = fig_at(pos); mins = int(71 - 69*p); sec = 59 - int(p*400) % 60
+    ctx.save(); ctx.translate(random.Random(f).uniform(-14, 14), 0)
+    doorcam(ctx, t, f, fig=dict(p=pos, facing="toward", face=1 - q, face_style=FACE, eyeglow=q, smile=1, walk=-t*2.2),
+            clock="12/23  %02d:%02d:%02d" % (3 + mins//60, mins % 60, sec), zoom=3.8 - 2.8*ease(p*1.6), zc=(x, y-0.93*420*s + 60*(1-q)))
+    ctx.restore(); lift(ctx, LIFT); glitch(ctx, f, 0.55)
+    ctx.select_font_face(MONO, 0, 1); ctx.set_font_size(44); ctx.set_source_rgba(1, 1, 1, 0.9); ctx.move_to(70, 290); ctx.show_text("\u25c0\u25c0 REW")
+    hook_text(ctx, t, [("ONE HOUR EARLIER\u2026", None)], y=1430, size=80, t0=-1)
 
 def S3(ctx, t, f):
     d = D["s3"]
-    doorcam(ctx, t, f, fig=dict(p=0.05 + 0.35*t/d, walk=t), clock="12/19  03:02:%02d" % (5+int(t)), zoom=1+0.04*t/d)
+    doorcam(ctx, t, f, fig=dict(p=0.05 + 0.35*t/d, walk=t), clock="12/23  03:02:%02d" % (5+int(t)), zoom=1+0.04*t/d); lift(ctx, LIFT)
     cap(ctx, "s3a", "Your doorbell camera caught you leaving the house at 3 AM.", t, y=1420, size=60, hold=1)
 
 def S4(ctx, t, f):
     d = D["s4"]
-    couch_watch(ctx, t, f, feed=dict(p=0.5), zoom=1+0.25*ease(t/d))
+    couch_watch(ctx, t, f, feed=dict(p=0.5), zoom=1+0.25*ease(t/d)); lift(ctx, LIFT)
     cap(ctx, "s4a", "But you were on the couch.", t, y=1560, hold=0.15)
     cap(ctx, "s4b", "Watching.", t, y=1560, size=74, col=RED, hold=1)
 
@@ -76,7 +96,7 @@ def S5(ctx, t, f):
     zt = st("s5b"); z = 1 + 1.6*ease((t-zt)/(d-zt)) if t > zt else 1
     if sm > 0.5: shake(ctx, f, 3)
     doorcam(ctx, t, f, fig=dict(p=p, facing=facing, smile=sm, eyeglow=sm, walk=t if t < stop else 0),
-            clock="12/19  03:04:%02d" % (10+int(t)), zoom=z, zc=(x, y-150*s))
+            clock="12/23  03:04:%02d" % (10+int(t)), zoom=z, zc=(x, y-150*s)); lift(ctx, LIFT)
     cap(ctx, "s5a", "On the screen, you walk to the end of the driveway.", t, y=1420, size=60, hold=0.2)
     cap(ctx, "s5b", "Turn around.", t, y=1420, size=64, hold=0.2)
     cap(ctx, "s5c", "And smile at the camera.", t, y=1420, size=64, col=RED, hold=1)
@@ -87,8 +107,8 @@ def S6(ctx, t, f):
     ring = st("s6b") + 0.6
     if ring < t < ring + 0.5: shake(ctx, f, 6)
     x, y, s = fig_at(p)
-    doorcam(ctx, t, f, fig=dict(p=p, facing="toward", smile=1 if t < arrive else 0.4, eyeglow=1, walk=t if t < arrive else 0),
-            clock="12/19  04:10:%02d" % (40+int(t)), zoom=1 + (0.55*ease((t-arrive)/1.5) if t > arrive else 0), zc=(x, y-0.9*420*s))
+    doorcam(ctx, t, f, fig=dict(p=p, facing="toward", face=ease((0.55-p)/0.4), face_style=FACE, smile=1 if t < arrive else 0.55, eyeglow=1, walk=t if t < arrive else 0),
+            clock="12/23  04:10:%02d" % (40+int(t)), zoom=1 + (0.55*ease((t-arrive)/1.5) if t > arrive else 0), zc=(x, y-0.9*420*s)); lift(ctx, LIFT)
     if t > ring:  # doorbell press indicator
         a = clamp((t-ring)/0.2) * (0.6 + 0.4*abs(math.sin((t-ring)*5)))
         ctx.set_source_rgba(0.3, 0.7, 1, a); ctx.select_font_face(MONO, 0, 1); ctx.set_font_size(36)
@@ -100,7 +120,7 @@ def S6(ctx, t, f):
 def S7(ctx, t, f):
     d = D["s7"]
     shake(ctx, f, 2 + 3*t/d)
-    couch_watch(ctx, t, f, feed=dict(p=0.0, facing="toward", eyeglow=1, smile=0.4), zoom=1.3 + 0.3*ease(t/d))
+    couch_watch(ctx, t, f, feed=dict(p=0.0, facing="toward", eyeglow=1, smile=0.4), zoom=1.3 + 0.3*ease(t/d)); lift(ctx, LIFT)
     cap(ctx, "s7a", "It knows your first dog's name.", t, y=1580, hold=0.2)
     cap(ctx, "s7b", "And you can't remember how you got home tonight.", t, y=1580, col=RED, hold=1)
 
@@ -114,5 +134,5 @@ if __name__ == "__main__":
         for a in sys.argv[2:]:
             n, tt = a.split(":"); frame(FN[n], float(tt), 3).write_to_png(f"v2_{n}_{tt}.png")
     else:
-        for n in sys.argv[2:]: render_scene(n, FN[n], D[n], f"v2_{n}.mp4", fade_in=(n != "s1"))  # frame one must be sharp (cold open)
+        for n in sys.argv[2:]: render_scene(n, FN[n], D[n], f"v2_{n}.mp4", fade_in=(n == "s8"), fade_out=(n == "s8"))  # frame one must be sharp (cold open)
     json.dump(D, open("durs.json", "w"))

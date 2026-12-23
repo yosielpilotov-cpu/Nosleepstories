@@ -19,8 +19,8 @@ for fn in ("take2.mp3","take3.mp3"):  # optional extra takes
         subprocess.run(["ffmpeg","-y","-loglevel","error","-i",fn,"-ar","44100","-ac","1",fn[:-4]+".wav"],check=True)
         SRC[fn[:-4]+".wav"] = sf.read(fn[:-4]+".wav")[0]
 LEAD, GAP, DOTS = 0.2, 0.3, 0.9
-LEADS = {"s1":0.0}
-TAIL = {"s1":0.35,"s2":0.25,"s3":0.3,"s4":0.4,"s5":0.4,"s6":0.5,"s7":0.7,"s8":1.8}
+LEADS = {"s1":0.0,"s2":0.06}   # 2026-12-23: the time jump is a rewind over the same shot, no black card
+TAIL = {"s1":0.2,"s2":0.08,"s3":0.3,"s4":0.4,"s5":0.4,"s6":0.5,"s7":0.7,"s8":1.8}
 GAPS = {"s8":0.25}
 tl={"scenes":{}, "lines":{}}
 order=["s1","s2","s3","s4","s5","s6","s7","s8"]

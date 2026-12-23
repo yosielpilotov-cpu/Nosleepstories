@@ -30,6 +30,14 @@ Goal: raise the retention curve and keep it as flat as possible until the end. E
 8. ENDING: the A/B tiles go over the running scene, 6 s or less, each option read once. The last image and line lead back into the first frame, so it loops.
 9. Center column: text and focal point inside x 145-935, y 230-1650.
 
+## Five rules added 2026-12-23 (user approved)
+Taken from the open-source library coreyhaines31/marketingskills (MIT: ad-creative hook system, social, ab-testing), kept only where they match our own data.
+1. READ THE DROP BEFORE FIXING. Lost before second 3 = the picture failed: change the opening image and nothing else. Lost between 3 and 15 = what follows the hook failed: rewrite those seconds and leave the hook alone.
+2. WHAT FOLLOWS CONTINUES THE HOOK'S PROMISE. Ending A opened on "open your eyes" / "don't" and then cut to a vote card about something else: TikTok went 50% at 3 s -> 16% at 15 s. The next shot has to answer or deepen the hook (same place, same threat), never a card, a recap or channel business.
+3. VOICE, PICTURE AND TEXT SPLIT THE WORK. None repeats another. E.g. The Doorbell Clip: the voice says "it says you're the fake", the text shows what it says ("The one inside isn't me."), the picture shows the smile.
+4. CONTRAST HOOK FIRST. Two real options or two statements that can't both be true, readable without knowing the series. Our best so far: Ending A, "He says: open your eyes. / The bathroom says: don't." (805 YouTube views in 9 h, ~4x the channel's normal; Instagram skip 29%, the best of the two interactive series). One hit is a hint, not proof: keep testing it.
+5. FOUR AND ONE. About four of every five videos repeat what already works; one tests something new. Change one thing per test and write in stories.md which one.
+
 ## Every day
 1. Pull the curves (TikTok: `video_view_retention_second/percentage`; YouTube: `elapsed_video_time_ratio` + `audience_watch_ratio`, filtered to one video per request) and run `pipeline/tools/retention.py` with the episode's timeline.json.
 2. Name the scene with the worst drop in each new video, look at its frames, write the likely cause in stories.md, and state the ONE thing today's episode changes because of it.

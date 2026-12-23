@@ -96,6 +96,9 @@ def rewind(d=1.2):
     return lp(np.sin(2*np.pi*np.cumsum(f0)/SR)*0.5+rng.standard_normal(n)*0.3,3)*env(n,0.05,0.2)
 # frame-one hit for the cold open
 add(sfx,0.0,sting(2.0),0.55); add(sfx,0.0,thump(),0.9)
+def tear(d=0.16):  # signal tear: short burst of filtered noise + a low knock
+    n=int(d*SR); tt=np.arange(n)/SR; x=rng.standard_normal(n); return ((x-lp(x,9))*np.exp(-tt*22)*0.6+np.sin(2*np.pi*62*tt)*np.exp(-tt*28))
+for at,gn in ((0.75,0.5),(1.5,0.65),(g("s1b")+0.05,0.8)): add(sfx,at,tear(),gn)
 # rewind into "one hour earlier"
 add(sfx,off["s2"],rewind(min(1.4,D["s2"])),0.25)
 # footsteps

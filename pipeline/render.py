@@ -78,6 +78,10 @@ def shake(ctx, f, amt):
     r = random.Random(f)
     ctx.translate(r.uniform(-amt, amt), r.uniform(-amt, amt))
 
+def lift(ctx, k):
+    """Raise exposure without greying the blacks (colour dodge): k 0.4 = about 1.7x brighter. Call it before drawing text."""
+    ctx.save(); ctx.identity_matrix(); ctx.set_operator(cairo.OPERATOR_COLOR_DODGE); ctx.set_source_rgb(k, k, k); ctx.paint(); ctx.restore()
+
 def rrect(ctx, x, y, w, h, r):
     ctx.new_sub_path()
     ctx.arc(x+w-r, y+r, r, -math.pi/2, 0); ctx.arc(x+w-r, y+h-r, r, 0, math.pi/2)
@@ -259,7 +263,8 @@ def figure(ctx, x, y, s, facing="away", smile=0.0, eyeglow=0.0, t=0.0, walk=0.0,
         for sd in (-1, 1): ctx.move_to(sd*63*s, -h*0.80); ctx.curve_to(sd*71*s, -h*0.6, sd*77*s, -h*0.55, sd*70*s, -h*0.41); ctx.stroke()
         ctx.restore()
     if facing == "toward" and face > 0:
-        if face_style == "manager": _human_face(ctx, s, -h*0.915, face, smile, cap, who="manager")
+        if face_style == "double": _double_face(ctx, s, -h*0.915, face, smile, cap)
+        elif face_style == "manager": _human_face(ctx, s, -h*0.915, face, smile, cap, who="manager")
         else: (_human_face if face_style == "human" else _face)(ctx, s, -h*0.915, face, smile, cap)
         if cap:  # cap goes back on top of the face
             ctx.set_source_rgb(0.015, 0.018, 0.017)
@@ -343,6 +348,51 @@ def _human_face(ctx, s, hy, a, smile, cap, who="you"):
     if cap: ctx.set_source_rgba(0, 0, 0, 0.35); ctx.rectangle(-40*s, -24*s, 80*s, 7*s); ctx.fill()
     ctx.pop_group_to_source(); ctx.paint_with_alpha(a); ctx.restore()
 
+def _double_face(ctx, s, hy, a, smile, cap=False):
+    """The impostor on the doorbell cam (The Doorbell Clip): an ordinary face in night vision, eyes that shine back,
+    and a smile that opens far too wide as smile goes 0 -> 1."""
+    ctx.save(); ctx.translate(0, hy); ctx.push_group()
+    skin, mid, dark = (0.50, 0.56, 0.52), (0.36, 0.41, 0.38), (0.10, 0.12, 0.11)
+    for sd in (-1, 1):  # ears
+        ctx.save(); ctx.translate(sd*36*s, 1*s); ctx.scale(0.5, 1); ctx.arc(0, 0, 10*s, 0, 2*math.pi); ctx.restore(); ctx.set_source_rgb(*mid); ctx.fill()
+    # head: narrower jaw than a plain oval
+    ctx.move_to(-35*s, -6*s); ctx.curve_to(-36*s, -50*s, 36*s, -50*s, 35*s, -6*s)
+    ctx.curve_to(35*s, 20*s, 22*s, 43*s, 0, 45*s); ctx.curve_to(-22*s, 43*s, -35*s, 20*s, -35*s, -6*s); ctx.close_path()
+    g = cairo.RadialGradient(0, -4*s, 6*s, 0, 2*s, 48*s)
+    g.add_color_stop_rgb(0, *skin); g.add_color_stop_rgb(0.62, *mid); g.add_color_stop_rgb(1, *dark); ctx.set_source(g); ctx.fill()
+    for sd in (-1, 1):  # hollow cheeks + eye sockets, soft
+        for (cx, cy, rr, al) in ((sd*22*s, 14*s, 15*s, 0.35), (sd*14*s, -6*s, 14*s, 0.62)):
+            q = cairo.RadialGradient(cx, cy, 0, cx, cy, rr); q.add_color_stop_rgba(0, 0.03, 0.04, 0.035, al); q.add_color_stop_rgba(1, 0.03, 0.04, 0.035, 0)
+            ctx.set_source(q); ctx.arc(cx, cy, rr, 0, 2*math.pi); ctx.fill()
+    ctx.set_source_rgb(0.05, 0.055, 0.052)  # hair, side part
+    ctx.move_to(-36*s, -4*s); ctx.curve_to(-42*s, -56*s, 42*s, -60*s, 36*s, -4*s); ctx.curve_to(32*s, -26*s, 6*s, -33*s, -10*s, -29*s)
+    ctx.curve_to(-22*s, -26*s, -31*s, -20*s, -36*s, -4*s); ctx.close_path(); ctx.fill()
+    for sd in (-1, 1):
+        ctx.set_source_rgb(0.07, 0.08, 0.075); ctx.set_line_width(3*s)  # brows: raised a little as it smiles
+        by = -17*s - 3*s*smile; ctx.move_to(sd*6*s, by + 1*s); ctx.curve_to(sd*12*s, by - 2*s, sd*18*s, by - 2*s, sd*23*s, by + 2*s); ctx.stroke()
+        op = 0.62 + 0.28*smile  # the lids pull back
+        ctx.save(); ctx.translate(sd*14*s, -5*s); ctx.scale(1, op); ctx.arc(0, 0, 7.6*s, 0, 2*math.pi); ctx.restore(); ctx.set_source_rgb(0.62, 0.68, 0.64); ctx.fill()
+        ctx.set_source_rgb(0.03, 0.035, 0.03); ctx.arc(sd*14*s, -5*s, 4.4*s, 0, 2*math.pi); ctx.fill()
+        glow(ctx, sd*14*s, -5*s, 13*s, (0.85, 1, 0.92), 0.55)               # eyeshine: the pupils throw the light back
+        ctx.set_source_rgb(0.95, 1, 0.97); ctx.arc(sd*14*s, -5*s, 2.5*s, 0, 2*math.pi); ctx.fill()
+    ctx.set_source_rgba(0.12, 0.15, 0.13, 0.9); ctx.set_line_width(1.8*s)   # nose
+    ctx.move_to(-2*s, -1*s); ctx.curve_to(-4*s, 6*s, -6*s, 10*s, -3*s, 11.5*s); ctx.line_to(4*s, 11.5*s); ctx.stroke()
+    w = 10*s + 17*s*smile; up = 13*s*smile; o = 11*s*smile; my = 24*s      # mouth: corners climb toward the ears
+    if smile < 0.08:
+        ctx.set_source_rgb(0.12, 0.14, 0.13); ctx.set_line_width(2.4*s); ctx.move_to(-w, my); ctx.curve_to(-w*0.4, my + 1*s, w*0.4, my + 1*s, w, my); ctx.stroke()
+    else:
+        def lips():
+            ctx.move_to(-w, my - up); ctx.curve_to(-w*0.5, my - up*0.05, w*0.5, my - up*0.05, w, my - up)
+            ctx.curve_to(w*0.62, my + o*1.15, -w*0.62, my + o*1.15, -w, my - up); ctx.close_path()
+        ctx.save(); lips(); ctx.clip(); ctx.set_source_rgb(0.02, 0.022, 0.02); ctx.paint()
+        ctx.set_source_rgb(0.66, 0.70, 0.64)
+        for k in range(-7, 8):  # one row too many teeth, following the curve of the upper lip
+            tx = k*3.7*s; ty = my - up*(0.28 + 0.72*(abs(tx)/max(w, 1e-6))**2) + 1.5*s; rrect(ctx, tx - 1.65*s, ty - 2*s, 3.3*s, 8.2*s*min(1, smile*1.3), 1*s); ctx.fill()
+        ctx.restore(); lips(); ctx.set_source_rgb(0.10, 0.11, 0.10); ctx.set_line_width(1.8*s); ctx.stroke()
+        ctx.set_source_rgba(0.08, 0.10, 0.09, 0.55*smile); ctx.set_line_width(1.5*s)  # short creases outside the corners
+        for sd in (-1, 1): ctx.move_to(sd*(w + 2.5*s), my - up - 6*s); ctx.curve_to(sd*(w + 5*s), my - up - 1*s, sd*(w + 4*s), my - up + 5*s, sd*(w + 1*s), my - up + 9*s); ctx.stroke()
+    ctx.pop_group_to_source(); ctx.paint_with_alpha(a); ctx.restore()
+
 def fig_at(p):
     """driveway position p: 0 = porch (near cam), 1 = end of driveway"""
     y = 1500 + (660-1500)*(1-(1-p)**1.6); s = 1.55*(1-p) + 0.42*p
@@ -384,7 +434,7 @@ def doorcam(ctx, t, f, fig=None, porch=1.0, clock="12/18  03:02:14", live=True, 
     if fig:
         x, y, s = fig_at(fig.get("p", 0.5))
         ctx.set_source_rgba(0, 0, 0, 0.35); ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.18); ctx.arc(0, 0, 90*s, 0, 2*math.pi); ctx.restore(); ctx.fill()
-        figure(ctx, x, y, s, facing=fig.get("facing", "away"), smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0), t=t, walk=fig.get("walk", 0))
+        figure(ctx, x, y, s, facing=fig.get("facing", "away"), smile=fig.get("smile", 0), eyeglow=fig.get("eyeglow", 0), t=t, walk=fig.get("walk", 0), face=fig.get("face", 0), face_style=fig.get("face_style", "grin"))
     ctx.restore()
     # fisheye darkening + scanlines + noise bands
     g = cairo.RadialGradient(W/2, 900, 380, W/2, 900, 1000)
@@ -837,7 +887,7 @@ def frame(fn, t, f):
     # fade from/to black at scene edges handled by caller
     return surf
 
-def render_scene(name, fn, dur, out, fade_in=True):
+def render_scene(name, fn, dur, out, fade_in=True, fade_out=True):
     n = int(round(dur*FPS)); tmp = out + ".tmp.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
         "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
@@ -845,7 +895,7 @@ def render_scene(name, fn, dur, out, fade_in=True):
         t = i / FPS
         s = frame(fn, t, i + hash(name) % 1000)
         # quick dip to black at scene boundaries
-        d = min(clamp(t/0.25) if fade_in else 1.0, clamp((dur - t)/0.25))
+        d = min(clamp(t/0.25) if fade_in else 1.0, clamp((dur - t)/0.25) if fade_out else 1.0)
         if d < 1:
             c = cairo.Context(s); c.set_source_rgba(0, 0, 0, 1-d); c.paint()
         s.flush(); p.stdin.write(bytes(s.get_data()))
