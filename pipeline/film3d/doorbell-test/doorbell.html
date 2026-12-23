@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf8><style>html,body{margin:0;background:#000}</style><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+// "The Doorbell Clip" Part 1 in 3D: one page, one scene per ?s=. draw(t) renders the scene at local time t; line times come from timeline.json.
+import {THREE} from '/film/world.js';import {makePorch,makeYou,groundY,FLOOR} from '/film/porch.js';
+const Q=new URLSearchParams(location.search),K=+(Q.get('k')||1),W=1080*K|0,H=1920*K|0,S=Q.get('s')||'s1',TL=await fetch('/timeline.json').then(r=>r.json());
+const st=k=>TL.lines[k][0],en=k=>TL.lines[k][0]+TL.lines[k][1],DUR=TL.scenes[S]||5;
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
+const scene=new THREE.Scene(),fog=new THREE.Color(.040,.055,.080);scene.fog=new THREE.FogExp2(fog,.030);
+{const c=document.createElement('canvas');c.width=16;c.height=512;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#070b14');g.addColorStop(.35,'#131c2c');g.addColorStop(.52,'#36455c');g.addColorStop(1,'#36455c');x.fillStyle=g;x.fillRect(0,0,16,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;scene.add(new THREE.Mesh(new THREE.SphereGeometry(80,32,24),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false})));}
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+const cam=new THREE.PerspectiveCamera(62,W/H,.03,200),look=(p,l,f)=>{cam.position.set(...p);cam.fov=f;cam.updateProjectionMatrix();cam.lookAt(...l);cam.updateMatrixWorld();};
+const P=makePorch(scene),you=makeYou();scene.add(you);
+const CAM=[0,FLOOR+1.30,17.0],door=(f=62,ty=-.07,tx=0)=>look(CAM,[CAM[0]+tx,CAM[1]+ty,CAM[2]-1],f);
+const at=(z,x=0,yaw=0)=>{you.position.set(x,groundY(z),z);you.rotation.y=yaw;};    // yaw 0 = facing the door
+const pose=(y,p=0,r=0)=>{you.headPivot.rotation.set(p,y,r*.6);you.neck.rotation.set(0,0,r*.4);};
+let step=()=>{};
+const E=new THREE.Vector3();const stare=()=>{you.updateMatrixWorld(true);you.heads.plain.getWorldPosition(E);const h=you.headPivot.rotation.x+you.body.rotation.x,d=Math.hypot(cam.position.x-E.x,cam.position.z-E.z);you.look(0,Math.atan2(E.y+.02-cam.position.y,d)-h);};   // the eyes never leave the lens
+if(S=='s1'){const b=[0,.75,1.5],g=st('s1b')+.05;step=t=>{const k=b.filter(x=>t>=x).length-1,u=t-b[k],gr=t>=g,e=gr?sm((t-g)/.22):0;you.face(gr?'grin':'plain');you.walk(0,0);
+    at([14.80,15.78,15.70][k]+.02*u,[.02,-.03,-.02][k]);you.lean([0,.06,.30][k]);pose([0,.05,0][k],[.02,-.03,-.20][k]-.05*e,[0,.10,.05][k]+.26*e);you.updateMatrixWorld(true);you.heads.plain.getWorldPosition(E);const d=CAM[2]-E.z,T=[-.05,.17,(E.y-CAM[1])/d-.02][k];door([58,50,52][k]-1.5*u-4*e,T,k==2?(E.x-CAM[0])/d:0);stare();};}
+if(S=='s2')step=t=>{const u=sm(t/DUR);you.face(u<.12?'grin':'plain');const z=mix(15.75,11.75,Math.pow(u,.8));at(z);you.lean(.30*(1-sm(t/.35)));you.walk(-t*15,sm(t/.3));pose(0,-.05-.15*(1-sm(t/.35)));door(mix(50,62,u),.20-.28*u);stare();};
+window.draw=t=>{step(t);R.render(scene,cam);};
+if(Q.get('cam')){const[c,l,f,face,z]=JSON.parse(Q.get('cam'));step=()=>{if(face)you.face(face);at(z||15.9);look(c,l,f||32);};}
+window.ready=1;
+</script>
