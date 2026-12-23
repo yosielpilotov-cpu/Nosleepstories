@@ -56,7 +56,7 @@ def O(s,ctx,t,f):
     if s=="s2": night(ctx,1,t); cap(ctx,"s2a","Every time you turn around,",t,y=1530); cap(ctx,"s2b","it's already gone.",t,y=1530,hold=.3)
     if s=="s3": night(ctx,9,t,0); cap(ctx,"s3a","So you swung a bat.",t,y=1560)
     if s=="s4": night(ctx,31,t,0); cap(ctx,"s4a","You locked every door.",t,y=1560,hold=.3)
-    if s=="s5": v=t>=1.93; night(ctx,215 if v else 214,t,1.93 if v else 0,v); cap(ctx,"s5a","You moved to another city.",t,y=1560,hold=.2); cap(ctx,"s5b","It came with you.",t,y=1560,size=74,col=RED)
+    if s=="s5": v=t>=1.93; night(ctx,215 if v else 214,t,1.93 if v else 0,v); cap(ctx,"s5a","You moved to another city.",t,y=560,hold=.2); cap(ctx,"s5b","It came with you.",t,y=1640,size=74,col=RED)
     if s=="s6":
         if t>=CUT: camera_ui(ctx,t)
         night(ctx,1000,t,0,t>=RV); cap(ctx,"s6a","Then one night, you opened your front camera.",t,y=1130 if t<CUT else 1010,size=56,end=RV-.12)
