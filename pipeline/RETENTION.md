@@ -10,6 +10,10 @@ Goal: raise the retention curve and keep it as flat as possible until the end. E
 | Night Shift P2 (climax first) | 78 | 42 | 31 | 19 | 14 | 9 |
 | 3:17 P2 (climax first) | 77 | 43 | 39 | 11 | 7 | 7 |
 | Night Shift finale (climax first) | 79 | 48 | 32 | 19 | 9 | 8 |
+| 3:17 finale (vote card + black time card at 5-11 s) | 82 | 45 | 35 | 16 | 10 | 9 |
+| Night Shift ENDING A (contrast hook) | 82 | 62->50* | 37 | 22 | 15 | 13 |
+
+*Ending A: 62% at 2 s, 50% at 3 s. Second reading 2026-12-23 (TikTok 162-270 views per video, still small).
 
 1. LEAK 1, seconds 0-3: half or more leave. Our hook images stay almost still for ~5 s.
 2. LEAK 2, seconds 5-10: the jump back in time. 3:17 P2 held 39% through second 6, then the black "TEN MINUTES EARLIER" card + a black frame + a very dark hallway took it to 14% by second 9. The full-screen vote cards sit on the same kind of slope (Night Shift P2 on YouTube: 96% at 6 s -> 67% at 9.7 s).
@@ -18,6 +22,11 @@ Goal: raise the retention curve and keep it as flat as possible until the end. E
 
 ## Targets (TikTok; today's best in brackets)
 3 s >= 60% (48) · 10 s >= 35% (19) · 30 s >= 15% (9) · Instagram skip rate <= 35% (39 for an interactive episode). Raise them once they are met.
+
+## What the 2026-12-23 reading adds
+- The 3:17 finale (made before the rules) confirms LEAK 2: its worst scene is s3, 7.0-8.5 s = the dark "TWO MINUTES EARLIER" card right after the full-screen "YOU VOTED / A WINS" card (27% -> 19% in 1.5 s, 19% of viewers lost per second). Its IG skip rate was 60%, the worst of the climax-first videos. Nothing new to fix: rule 2 already bans both cards, and every video made since follows it.
+- Ending A (contrast hook) is the best curve on every checkpoint: 50% at 3 s, 22% at 10 s, 13% at 30 s (all three targets still unmet, but closest), IG skip 31%, IG avg watch 21 s, YouTube 903 views (~4.3x the normal of 211). Its own worst drop is at 5.3-8.7 s (its vote-tag scene + "Five minutes earlier", 37% -> 24%): even a short jump costs viewers. Next test: shorten or drop the jump entirely and let the past start under the hook's last line.
+- The first second is now 82% on the two newest videos (64-79% before): the sharp first frame with text works. Seconds 1-3 are now the biggest single loss (82 -> 45-50): change what moves in those 2 seconds, not the first frame.
 
 ## Rules for every new episode
 1. FIRST 3 SECONDS: villain/danger + hook text readable on frame one, and something visibly changes at ~0.7, 1.5 and 2.3 s (he moves, a cut, a new object, a word lands). The hook is over by ~3.5 s, 5 s at most.
