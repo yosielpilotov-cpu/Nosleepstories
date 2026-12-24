@@ -58,7 +58,7 @@ def still(t0,d,g=1):   # the forest holds its breath
     t=T(d);q=fade((np.sin(2*np.pi*31*t)+.6*np.sin(2*np.pi*32.3*t))*.9,.04);put(bed,q,t0,.13*g);put(bed,fade(np.sin(2*np.pi*7040*t)*(.5+.5*np.sin(2*np.pi*.4*t)),.04),t0,.006*g,.4);put(bed,fade(bp(rn(len(t)),120,300),.04),t0,.035*g)
 
 # ---- he comes closer: each time the low note climbs a little
-for s0,s1,ns,gg in(('f1','si',[33,45],.10),('si','ta',[28,40],.10),('ta','sz',[33,45],.12),('sz','lo',[29,41],.12),('lo','cl',[32,44,45],.12),('cl','cw',[30,42],.13),('cw','fk',[31,43,44],.14)):
+for s0,s1,ns,gg in(('f1','si',[33,45],.10),('si','ta',[28,40],.10),('ta','sz',[33,45],.12),('sz','lo',[29,41],.12),('lo','cl',[32,44,45],.12),('cl','cw',[30,42],.13),('cw','fk',[31,43],.05)):
     for m in ns:zone(bed,bow(m,span(s0,s1)+.25,.35,.2),C[s0],gg)
 still(C['si'],span('si','ta'),.8);still(C['sz'],span('sz','lo'),.9);still(C['cl'],span('cl','fk'),1)
 put(fx,boom(46,.5),C['si'],.5);put(fx,boom(44,.7),C['sz'],.55);put(fx,boom(42,1.2),C['cl'],.85);breath(C['cw'],1.5,.045)
