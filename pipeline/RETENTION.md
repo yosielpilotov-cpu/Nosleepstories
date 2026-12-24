@@ -12,7 +12,7 @@ Goal: raise the retention curve and keep it as flat as possible until the end. E
 | Night Shift finale (climax first) | 79 | 48 | 32 | 19 | 9 | 8 |
 | 3:17 finale (vote card + black time card at 5-11 s) | 82 | 45 | 35 | 16 | 10 | 9 |
 | Night Shift ENDING A (contrast hook) | 80 | 48 | 33 | 21 | 14 | 12 |
-| One Stop Closer (3D, closed story, rewind jump) | 86 | 55 | 45 | 23 | 19 | 18 |
+| One Stop Closer (3D, closed story, rewind jump) | 84 | 54 | 45 | 24 | 20 | 19 |
 
 Read 2026-12-24 (TikTok 175-273 views for the last four videos, still small). Ending A read 50/22/13 at 3/10/30 s a day earlier.
 
@@ -34,6 +34,11 @@ Read 2026-12-24 (TikTok 175-273 views for the last four videos, still small). En
 - Worst scene: s2, the rewind "FIVE DAYS EARLIER", 5.2-6.6 s: 45% -> 33%, 19% of viewers lost per second. It isn't black and it moves, and it still leaks. So the JUMP ITSELF costs viewers, not only the black card. s3 after it (calm bus, empty stop) loses 33% -> 23%.
 - TEST for the next closed stories: NO time jump. Open on the strongest image and go forward from there. It Only Watches already does this: compare its 5-10 s with One Stop Closer's 45% -> 23%.
 - Shares are close to zero (Instagram: 2 shares over 12 reels; TikTok: 4 over 8 videos). Judge every idea also by "who would you send this to, and why?".
+
+## What the 2026-12-24 afternoon reading adds (One Stop Closer at 246 TikTok views)
+- Same shape as the morning: s2, the rewind, is still the worst scene (17% of viewers lost per second).
+- NEW LEAK, THE EPILOGUE: the last scene (49.7-55.3 s) loses 7.6% per second, more than any scene after second 10. The twist was already spoken at 47.5 s, then 5.6 s of "Monday again" followed. Once the twist lands, people leave. RULE: after the spoken twist, the loop beat is 3 s at most (one image, one short line) and the film ends.
+- YouTube (Ending A) agrees with TikTok: its steepest fall is the jump at 5-8.5 s.
 
 ## Rules for every new episode
 1. FIRST 3 SECONDS: villain/danger + hook text readable on frame one, and something visibly changes at ~0.7, 1.5 and 2.3 s (he moves, a cut, a new object, a word lands). The hook is over by ~3.5 s, 5 s at most.
