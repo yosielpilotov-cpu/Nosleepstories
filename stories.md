@@ -38,6 +38,8 @@ Ongoing series (2 videos a day from 2026-12-19, a one-week test: one new episode
   - Who shares it: anyone, to their friends' group chat: "which one of us is it?" (use that in the caption / pinned comment).
   - One thing tested: a closed story made to be shared. Watch shares per reach.
   - Other ideas shown to the user, not chosen yet: "Don't play it" (a voice message from your own number, dated tomorrow) and "It learns your knock".
+- CANON 2026-12-24 (user, live session): the monster of It Only Watches is the user's OWN creation, from a game they made. Name: THE WATCHER. The first entity ever born and one of the purest forms of energy. Tall, thin, with claws; you can tell it could destroy you at any moment. It ONLY watches: never attacks, never does anything else. It tries to hide but can always be seen, sometimes close, sometimes far.
+- It Only Watches: ON HOLD, don't suggest posting it (this replaces "12-24, 7 PM NY"). The user wants it to have a closed ending; being worked out in the live session. The daily run must not remake it or use The Watcher in another story until that is settled.
 
 USER DECISION 2026-12-21 (after analysing a hit reel in our format: @paralisisaldormir, "Un hombre baila en la ventana de enfrente", 116 s, 198K likes, 16.3K shares, 19.3K saves) — apply from the next NEW episodes on (The Doorbell Clip Part 2 and every new series), keeping each series' own look:
 1. A VILLAIN WITH ITS OWN FACE per series (memorable, drawn in cairo, not a generic black silhouette), shown big in the FIRST FRAME together with the one-line premise/hook text.
