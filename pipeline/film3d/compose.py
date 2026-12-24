@@ -36,6 +36,9 @@ def O(s,ctx,t,f):
     if s=="s7": cap(ctx,"s7a","But someone scratched a warning into the shelter.",t,y=1520,size=58,hold=.1); cap(ctx,"s7b","\u201cIf he reaches your stop, don't\u2026\u201d",t,y=1520,italic=True,col=RED,hold=.1); cap(ctx,"s7c","The last word is gone.",t,y=1520)
     if s=="s8": B(0,"FRI 6:42 AM",1,1.65,True); cap(ctx,"s8a","Friday. You open the curtains.",t,hold=.1); cap(ctx,"s8b","He's at your stop.",t,hold=0); cap(ctx,"s8c","His back is to you.",t,hold=.1); cap(ctx,"s8d","His face isn't.",t,size=76,col=RED,hold=.4)
     if s=="s9": B(0,"FRI 6:43 AM",hot=True); cap(ctx,"s9a","Your neighbor is walking straight at him." if LATE else "Your neighbor walks his dog right past him.",t,hold=0); cap(ctx,"s9b","He can't see him." if LATE else "He doesn't even look.",t,hold=.1); cap(ctx,"s9c","But the dog does.",t,col=RED)
+    if s=="s11": cap(ctx,"s11a","The last word is on your window.",t,hold=.1); cap(ctx,"s11b","Smile.",t,size=92,col=RED,hold=.6)   # closed ending (standalone version)
+    if s=="s12": cap(ctx,"s12a","You touch your face.",t,hold=.2); cap(ctx,"s12b","You already are.",t,size=76,col=RED,hold=.8)
+    if s=="s13": B(5,"MON 6:42 AM",0,.35); cap(ctx,"s13a","Monday. Someone on a bus looks at you.",t,hold=.1); cap(ctx,"s13b","And you smile.",t,size=76,col=RED,hold=1.0)
     if s=="s10":
         c=st("s10d")-.08; big(ctx,"WHAT DO YOU DO?" if t<c else "COMMENT  A  OR  B",262,80,(1,1,1) if t<c else (1,.82,.3),a=clamp((t-st("s10a")+.08)/.08),pop=pop(t,c) if t>=c else pop(t,st("s10a")-.08))
         ab_tiles(ctx,t,st("s10b")-.15,"Run out. Warn your neighbor." if LATE else "Go out. Warn your neighbor.","Stay in. Call 911 again.",y0=1140,dy=185,t1=st("s10c")-.15,icons=("run","911"))
