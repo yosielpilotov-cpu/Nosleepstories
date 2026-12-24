@@ -28,8 +28,9 @@ def cap(ctx,k,text,t,y=1500,size=64,hold=.35,col=(1,1,1),end=None):
                 ctx.move_to(x,yy); ctx.text_path(w); ctx.set_source_rgba(0,0,0,.88*a); ctx.set_line_width(13); ctx.stroke_preserve(); ctx.set_source_rgba(*c,a); ctx.fill()
             x+=ctx.text_extents(w+" ")[4]; n+=1
     ctx.restore()
-def night(ctx,v,t,flip=-9,hot=False):
-    s=f"NIGHT {v:,}"; k=max(0,1-(t-flip)/.16) if t>=flip else 0
+def tag(ctx,s,t): night(ctx,0,t,0,False,s)
+def night(ctx,v,t,flip=-9,hot=False,s=None):
+    s=s or f"NIGHT {v:,}"; k=max(0,1-(t-flip)/.16) if t>=flip else 0
     ctx.save(); ctx.select_font_face("DejaVu Sans",0,1); ctx.set_font_size(38); w=ctx.text_extents(s)[4]; ctx.translate(145+(w+44)/2,266); ctx.scale(1+.12*k,1+.12*k); ctx.set_source_rgba(0,0,0,.62); rrect(ctx,-(w+44)/2,-34,w+44,68,14); ctx.fill(); ctx.set_source_rgba(*(RED if hot else (1,1,1)),1); ctx.move_to(-w/2,14); ctx.show_text(s); ctx.restore()
 def bracket(ctx,cx,cy,r,col,a,lw=5):
     if a<=0: return
@@ -49,11 +50,12 @@ def camera_ui(ctx,t):
     if t>=2.28: b=1 if t>RV or int((t-2.28)*12)%2==0 else .25; bracket(ctx,IT[0]+j(4.4),IT[1]+j(5.2),IT[2]*(1+.30*max(0,1-(t-2.28)/.2)),RED if t>=RV else GOLD,b,6)
 def O(s,ctx,t,f):
     if s=="s1":
-        if t<1.5:
-            big(ctx,"IT COULD TEAR",300,98); big(ctx,"YOU APART.",408,98)
-            if t>=.75: big(ctx,"IT ONLY WATCHES.",1540,98,RED,p=pop(t,.75))
-        else: big(ctx,"IT ONLY WATCHES.",300,98,RED,p=pop(t,1.5))   # up on its forehead, so nothing covers the two faces
-    if s=="s2": night(ctx,1,t); cap(ctx,"s2a","Every time you turn around,",t,y=1530); cap(ctx,"s2b","it's already gone.",t,y=1530,hold=.3)
+        if t<1.32:
+            big(ctx,"DON'T LOOK OUT",300,98); big(ctx,"YOUR WINDOW.",408,98)
+            if t>=.72: big(ctx,"IT'S LOOKING IN.",1560,98,RED,p=pop(t,.72))
+        else: big(ctx,"IT'S LOOKING IN.",290,98,RED,p=pop(t,1.32 if t<2.42 else 2.42))
+    if s=="s2":
+        k=0 if t<1.62 else 1 if t<2.86 else 2; night(ctx,k+1,t,(0,1.62,2.86)[k]); cap(ctx,"s2a","It tries to hide.",t,y=1560,hold=.25); cap(ctx,"s2b","It's not very good at it.",t,y=1560,size=60,hold=.3)
     if s=="s3": night(ctx,9,t,0); cap(ctx,"s3a","So you swung a bat.",t,y=1560)
     if s=="s4": night(ctx,31,t,0); cap(ctx,"s4a","You locked every door.",t,y=1560,hold=.3)
     if s=="s5": v=t>=1.93; night(ctx,215 if v else 214,t,1.93 if v else 0,v); cap(ctx,"s5a","You moved to another city.",t,y=560,hold=.2); cap(ctx,"s5b","It came with you.",t,y=1640,size=74,col=RED)
@@ -65,8 +67,11 @@ def O(s,ctx,t,f):
     if s=="s8":
         k=min(6,int(clamp((t-.10)/2.35)*7)); N=(1,214,365,590,744,999,1000)[k]; (night(ctx,N,t,.10+k*2.35/7,k==6) if t<4.55 else None)
         cap(ctx,"s8a","It could have torn you apart a thousand times.",t,y=1570,size=56,hold=.2); cap(ctx,"s8b","It never does.",t,y=1560,hold=.25); cap(ctx,"s8c","It only watches.",t,y=300,size=88,col=RED,hold=.6)
-    if s=="s9": cap(ctx,"s9a","Go on.",t,y=1560,size=72,hold=.2); cap(ctx,"s9b","Turn around.",t,y=1560,size=72,hold=.6); cap(ctx,"s9c","You won't see it.",t,y=1560,size=76,col=RED,hold=1.2)
-GR="eq=contrast=1.07:gamma=1.12:saturation=0.90,vignette=PI/6.6,noise=alls=5:allf=t"; GX={"s5":"gamma=1.22","s4":"gamma=1.18","s9":"gamma=1.20","s8":"gamma=1.14"}
+    if s=="s9": tag(ctx,"40,000 YEARS AGO",t); cap(ctx,"s9a","It was the first thing ever born.",t,y=1560,hold=.2)
+    if s=="sa": tag(ctx,"300 YEARS AGO",t); cap(ctx,"saa","It has watched everyone who ever lived.",t,y=1560,hold=.2)
+    if s=="sb": tag(ctx,"TODAY",t); cap(ctx,"sba","All the way to the end.",t,y=1650,size=56,hold=.8)
+    if s=="sc": cap(ctx,"sca","Then it turns to the next one.",t,y=1560,size=70,col=RED if t>1.1 else (1,1,1),hold=.9)
+GR="eq=contrast=1.07:gamma=1.12:saturation=0.90,vignette=PI/6.6,noise=alls=5:allf=t"; GX={"s1":"gamma=1.24","s2":"gamma=1.16","s9":"gamma=1.12","sa":"gamma=1.18","sb":"gamma=1.06","sc":"gamma=1.06","s5":"gamma=1.22","s4":"gamma=1.18","s8":"gamma=1.14"}
 def gr(s): return GR.replace("gamma=1.12",GX.get(s,"gamma=1.12"))
 def run(s):
     n=int(round(D[s]*30)); dec=subprocess.Popen(["ffmpeg","-loglevel","error","-i",f"raw_{s}.mp4","-vf",gr(s),"-f","rawvideo","-pix_fmt","bgra","-"],stdout=subprocess.PIPE)
