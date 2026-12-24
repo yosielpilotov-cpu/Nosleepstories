@@ -158,7 +158,7 @@ int main(int c,char**a){OPEN=!strcmp(a[2],"open");EO=!strcmp(a[2],"eyes");H_=!st
     MX(.22f,.155f,.135f,.32f*fr*ss(-.045f,-.070f,p.y)*(1-lip)*ns(mul(p,460)))
     float ls=fr*ss(.0015f,-.0015f,len(sub(ms(p),v(.0415f,.0265f,.0800f)))-.0290f)*ss(.0190f,.0215f,p.z-.080f);MX(.10f,.055f,.05f,.55f*ls) K[n]=mul(c,ao);continue;}
   if(H_==2){man0(p,&m);static const float C[4][3]={{.135f,.021f,.024f},{.44f,.30f,.24f},{.050f,.058f,.085f},{.42f,.41f,.39f}};V k=v(C[m][0],C[m][1],C[m][2]);float w=.86f+.28f*n1;K[n]=mul(k,w*ao);continue;}
-  if(H_&&EO){float so=.80f*ga(hypotf(ax-.040f,p.y-.029f)-.024f,.010f)*ss(.02f,.06f,p.z);col=v(mix(col.x,.10f,so),mix(col.y,.06f,so),mix(col.z,.07f,so));}
+  if(H_&&EO){float so=.97f*ga(fmaxf(0,hypotf(ax-.040f,p.y-.029f)-.026f),.0125f)*ss(.02f,.06f,p.z);col=v(mix(col.x,.10f,so),mix(col.y,.06f,so),mix(col.z,.07f,so));}
   else if(H_){float am=atan2f(ax,p.z-.005f),dy=p.y-mouthY(am),fr=ss(.02f,.06f,p.z),in=ss(AM+.03f,AM-.06f,am);float red=.55f*ga(hypotf(ax,p.y+.026f)-.004f,.016f)*fr+.42f*ga(hypotf(ax-.054f,p.y+.024f),.018f)*fr+.50f*ss(.080f,.092f,ax)*ga(p.y-.01f,.04f);
     float lip=in*fr*(ga(dy-(OPEN?.0145f:.0060f),.0050f)+ga(dy+(OPEN?.0155f:.0070f),.0055f));lip=cl(lip,0,1);float gum=OPEN?in*fr*ss(.0125f,.0070f,fabsf(dy)):0;
     col=v(mix(col.x,.56f,red*.6f),mix(col.y,.25f,red*.6f),mix(col.z,.21f,red*.6f));col=v(mix(col.x,.33f,lip*.80f),mix(col.y,.165f,lip*.80f),mix(col.z,.155f,lip*.80f));col=v(mix(col.x,.13f,gum),mix(col.y,.028f,gum),mix(col.z,.030f,gum));

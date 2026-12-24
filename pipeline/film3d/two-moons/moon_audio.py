@@ -31,7 +31,7 @@ fade=lambda x,q=.08:x*np.clip(np.arange(len(x))/(q*SR),0,1)*np.clip((len(x)-np.a
 def zone(B,x,t0,g,pan=0,q=.08):put(B,fade(x,q),t0,g,pan)
 def span(s,e):return e-C[s] if isinstance(e,float) else C[e]-C[s]
 # ---- fire and crickets: loud = safe. Crickets stop when he is there
-for s,e,g in(('hk','si',.40),('si','fl',.10),('fl','la',.12),('la','mv',.40),('mv','jt',.10),('jt','f4',.40),('f4','mo',.30),('cb','fc',.12),('rn','st',.20),('st','cr',.42)):
+for s,e,g in(('hk','si',.40),('fl','la',.12),('la','mv',.40),('mv','jt',.10),('jt','f4',.40),('f4','mo',.30),('cb','fc',.12),('rn','st',.20),('st','cr',.16)):
     d=span(s,e);zone(fx,crackle(d,46,700,7000)*1.2+lp(rn(int(d*SR)),240)*.55,C[s],g,0,.03)
 def crick(d,f,rate,ph):
     t=T(d);c=(t*rate+ph)%1;g=np.zeros(len(t))
@@ -48,13 +48,16 @@ def gtr(t0,t1,seq=G,st=.21,g=.17,det=0,k0=0):
 gtr(0,C['f1']+.46);x=T(.22);put(fx,bp(rn(len(x)),300,2600)*np.exp(-x*26)*np.sin(2*np.pi*190*x),C['f1']+.46,.5,.3)   # hand on the strings
 gtr(C['la'],C['f2']-.02,[53,60,65,69,72,69],.17,.17);gtr(C['jt']+.25,C['f3']-.15,G,.24,.10)
 # ---- under it
-for t0,t1,ns,g in(('f1','fl',[33,45],.13),('fl','la',[33,40],.13),('f2','mv',[32,44],.13),('mv','sw',[31,43,44],.17),('sw','jt',[33,45],.13),('f3','f4',[29,41],.12),('f4','mo',[28,40,41],.14)):
+for t0,t1,ns,g in(('f1','si',[33,45],.13),('fl','la',[33,40],.13),('f2','mv',[32,44],.13),('sw','jt',[33,45],.13),('f3','f4',[29,41],.12),('f4','mo',[28,40,41],.14)):
     for m in ns:zone(bed,bow(m,span(t0,t1)+.3,.3,.3),C[t0],g,0)
-for s,d,ns in(('si',1.6,[76,77]),('mv',1.7,[75,76,81]),('f3',2.4,[69,70]),('f4',1.9,[70,71])):
+for s,d,ns in(('f3',2.4,[69,70]),('f4',1.9,[70,71])):
     for i,m in enumerate(ns):put(bed,glass(m,d,.05 if s in('si','mv')else .6,.8),C[s]+(.45 if s=='mv' else 0),.045 if s in('si','mv') else .026,(-.4,.4,0)[i])
-put(fx,boom(46,1.5),C['si'],.75);put(fx,boom(42,1.6),b('4b')-.02,.85)
-x=T(.8);put(fx,bp(rn(len(x)),160,700)*np.sin(np.pi*x/.8)**2*(.6+.4*np.sin(2*np.pi*13*x)),b('4b')+.05,.30,.3)   # wood creaks as he leans
-for i in range(9):put(fx,bp(rn(700),500,2200)*np.exp(-np.arange(700)/160),b('4b')+.1+i*.055+R.random()*.02,.35*R.random()+.1,.3)
+put(fx,boom(46,.5),C['si'],.55);put(fx,boom(42,1.6),b('4b')-.02,.85)
+def breath(t0,d,g):   # one breath of something enormous, far above
+    t=T(d);u=t/d;x=bp(rn(len(t)),110,420)*1.6+bp(rn(len(t)),500,1100)*.35;put(bed,x*(np.sin(np.pi*np.clip(u/.45,0,1))**2+.75*np.sin(np.pi*np.clip((u-.52)/.48,0,1))**1.5),t0,g)
+def still(t0,d,g=1):   # the forest holds its breath
+    t=T(d);q=fade((np.sin(2*np.pi*31*t)+.6*np.sin(2*np.pi*32.3*t))*.9,.04);put(bed,q,t0,.13*g);put(bed,fade(np.sin(2*np.pi*7040*t)*(.5+.5*np.sin(2*np.pi*.4*t)),.04),t0,.006*g,.4);put(bed,fade(bp(rn(len(t)),120,300),.04),t0,.035*g)
+still(C['si'],span('si','fl'));still(C['mv'],span('mv','sw'));breath(C['mv']+.35,span('mv','sw')-.25,.16)
 for s in('fl','sw'):put(fx,click(),C[s]+.03,.55,.2)
 for s in('fl','sw'):
     d=span(s,'tr'if s=='fl'else'jt');z=T(d);zone(fx,bp(rn(len(z)),250,1100)*(.4+.6*np.abs(np.sin(2*np.pi*1.4*z))),C[s],.07)
@@ -63,7 +66,7 @@ put(fx,boom(60,.5),C['tr'],.35)
 t0=C['mo'];put(fx,boom(34,2.4),t0,.28);put(bed,glass(88,2.9,.5,1.2),t0,.018);put(bed,glass(89,2.9,.9,1.2),t0,.013,.4);zone(bed,bow(24,2.9,1.4,.2,160),t0,.05)
 def lid(g,t):   # a very large, soft, wet blink
     q=T(.34);put(fx,lp(rn(len(q)),420)*np.sin(np.pi*q/.34)**3,t,.9*g);put(fx,boom(38,.7),t+.12,.55*g);put(fx,bp(rn(2600),900,3200)*np.exp(-np.arange(2600)/500),t+.20,.10*g)
-lid(1,mo+1.45);lid(.8,mo+2.50)
+lid(1,mo+1.45);still(C['mo'],span('mo','cb'),.8)
 # ---- the climb: rising strings, a pulse that gets quicker, cut to one chord at the face
 t0=C['cb'];d=C['fc']-t0;t=T(d);u=t/d;put(fx,click(),t0+.03,.6,.2)
 for k,(m,rise) in enumerate(((33,12),(40,12),(45,13),(52,13),(57,14),(58,14))):
@@ -71,9 +74,7 @@ for k,(m,rise) in enumerate(((33,12),(40,12),(45,13),(52,13),(57,14),(58,14))):
 p=0
 while p<d-.1:put(fx,boom(50+10*p/d,.4),t0+p,.35+.45*p/d);p+=.62-.36*p/d
 z=rn(len(t));put(bed,bp(z,300,1400)*u**2,t0,.10)
-t0=C['fc'];put(fx,boom(33,2.6),t0,1.05);put(fx,boom(55,.8),t0,.5)
-for i,m in enumerate((45,51,57,58,63,70)):put(bed,bow(m,1.42,.01,.35,2600)*np.exp(-T(1.42)*.6),t0,.10,(-.5,.5,-.3,.3,0,.1)[i])
-lid(.5,t0+.62)
+t0=C['fc'];d=span('fc','rn');put(fx,boom(36,.35),t0,.5);still(t0,d,1.1);breath(t0+.45,d-.5,.22)   # the climb is cut off: nothing, and its face
 # ---- run
 t0=C['rn'];e=C['st']
 i=0;t=t0
@@ -82,21 +83,19 @@ while t<e+.55:
 for k in range(5):put(fx,boom(58,.3),t0+k*.2,.4)
 # ---- he stays: wide, low and almost sad
 t0=C['st'];d=C['cr']-t0
-for i,m in enumerate((33,40,45,52,57,60)):zone(bed,bow(m,d+.2,.8,.7,900),t0,.075,(-.5,.5,-.2,.2,-.6,.6)[i],.1)
-for i,m in enumerate((76,72,71)):put(bed,glass(m,1.7,.3,.9),t0+.35+i*.78,.05,.2*(-1)**i)
-put(fx,boom(36,2),t0,.6)
+still(t0,d,1);breath(t0+.2,2.6,.10);put(fx,boom(40,.5),a('9c')-.05,.5)
 # ---- car
-t0=C['cr'];d=D-t0;z=T(d);en=sum(np.sin(2*np.pi*47*h*z+.5*np.sin(2*np.pi*.7*z))/h for h in(1,2,3,4));ty=bp(rn(len(z)),90,650);ins=np.clip((C['rd']-t0-z)/.05,0,1)
+t0=C['cr'];d=C['rd']+2.55-t0;z=T(d);en=sum(np.sin(2*np.pi*47*h*z+.5*np.sin(2*np.pi*.7*z))/h for h in(1,2,3,4));ty=bp(rn(len(z)),90,650);ins=0
 zone(fx,lp(en,260)*.10+ty*.22,t0,.55,0,.05);gtr(t0+.10,C['c2']-.10,G,.27,.095)
 for i in range(9):
     q=t0+.2+i*.62
     if q<C['rd']:w=T(.4);put(fx,bp(rn(len(w)),300,1500)*np.sin(np.pi*w/.4)**3,q,.10,.5)
 t0=C['c2']
 for i,m in enumerate((33,45,69,70)):zone(bed,(bow(m,C['rd']-t0+.1,.7,.1)if m<60 else glass(m,C['rd']-t0+.1,.8,.1)*.35),t0+.2,.12,0)
-t0=C['rd'];put(fx,boom(33,2.8),t0,.9);d=D-t0
-for i,m in enumerate((33,39,45,51,57)):zone(bed,bow(m,d,.05,.5,700),t0,.085,(-.5,.5,-.2,.2,0)[i],.02)
-lid(1.0,t0+1.25)
-for i,m in enumerate((57,64,69,72)):put(bed,pluck(m-.35*(i>1),1.6),D-.86+i*.21,.13,.2)    # the guitar starts again: the loop
+t0=C['rd'];put(fx,boom(33,1.8),t0,.55);d=2.55
+for i,m in enumerate((33,39,45,51,57)):zone(bed,bow(m,d,1.6,.01,900),t0,.10,(-.5,.5,-.2,.2,0)[i],.02)
+still(t0+2.55,D-t0-2.55,1.2);put(fx,boom(36,.4),t0+2.55,.5)
+0    # the guitar starts again: the loop
 # ---- space
 n=int(1.7*SR);ir=np.stack([lp(rn(n),3600)*np.exp(-np.arange(n)/SR*4.2) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0));ir[:int(.018*SR)]=0
 wet=lambda B,g:B+g*np.stack([fftconvolve(B[:,c],ir[:,c])[:N] for c in(0,1)],1)

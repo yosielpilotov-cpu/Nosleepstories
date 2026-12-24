@@ -2,24 +2,24 @@
 import {THREE,rng} from './world.js';import {EU as E0,NZ} from './engrave.js';
 export const EU=Object.assign(E0,{uFire:{value:new THREE.Vector4(0,.5,0,1)}});
 const HAT=`uniform float uPx,uGap,uBoil,uGain;uniform vec4 uFire;varying vec3 vWp;varying vec3 vWn;varying float vDz;${NZ}
-float hatch(vec3 d,vec3 n,float k,float gap,float sd){float fw=uPx*vDz*max(.16,length(d-n*dot(n,d)));float lv=log2(fw*gap),fl=floor(lv),f=lv-fl;float P=exp2(fl+1.);
- float c=dot(vWp,d)+fw*gap*.42*(en(vec2(dot(vWp,d.yzx)*2.1/P*.11+sd,uBoil+sd))-.5);float x=c/P;float a=abs(fract(x)-.5)*2.;float aa=2.2*fw/P;float ln=smoothstep(k-aa,k+aa,a);
+float hatch(vec3 d,vec3 n,float k,float gap,float sd,float bo){float fw=uPx*vDz*max(.16,length(d-n*dot(n,d)));float lv=log2(fw*gap),fl=floor(lv),f=lv-fl;float P=exp2(fl+1.);
+ float c=dot(vWp,d)+fw*gap*.42*(en(vec2(dot(vWp,d.yzx)*2.1/P*.11+sd,bo+sd))-.5);float x=c/P;float a=abs(fract(x)-.5)*2.;float aa=2.2*fw/P;float ln=smoothstep(k-aa,k+aa,a);
  float P2=P*2.;float b=abs(fract(c/P2)-.5)*2.;float aa2=2.2*fw/P2;float ln2=smoothstep(k-aa2,k+aa2,b);return mix(ln2,ln,smoothstep(.25,.75,f));}`;
 export function ink(g,o={}){const m=new THREE.MeshLambertMaterial({color:new THREE.Color(g,g,g),vertexColors:!!o.vc,side:o.side??0});m.onBeforeCompile=s=>{Object.assign(s.uniforms,EU);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vWn;varying float vDz;').replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=normalize(mat3(modelMatrix)*objectNormal);vDz=-mvPosition.z;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+HAT).replace('#include <opaque_fragment>',`float L=dot(outgoingLight,vec3(.35,.5,.15))*uGain;L=pow(clamp(L,0.,4.),.5);L=clamp(L,0.,1.);
    vec3 n=normalize(vWn);vec3 fd=uFire.xyz-vWp;float wm=uFire.w*exp(-dot(fd,fd)/11.)*(.45+.55*clamp(dot(n,normalize(fd))*1.6+.3,0.,1.));
-   vec3 d=abs(n.y)>.72?normalize(vec3(.25,0.,1.)):normalize(vec3(${o.dir||'.16,1.,.10'}));vec3 e=abs(n.y)>.72?normalize(vec3(1.,0.,.2)):normalize(vec3(.9,.75,.35));float gp=uGap*${(o.gap||1).toFixed(2)};
-   float A=hatch(d,n,clamp(1.-L*1.22,0.,1.)*1.06-.03,gp,0.),B=hatch(e,n,clamp(.86-L*1.9,0.,1.)*1.05-.03,gp,3.);float v=A*B;v*=smoothstep(.015,.07,L);
+   vec3 d=abs(n.y)>.72?normalize(vec3(.25,0.,1.)):normalize(vec3(${o.dir||'.16,1.,.10'}));vec3 e=abs(n.y)>.72?normalize(vec3(1.,0.,.2)):normalize(vec3(.9,.75,.35));float bo=${o.still?'0.':'uBoil'};float gp=uGap*${(o.gap||1).toFixed(2)};
+   float A=hatch(d,n,clamp(1.-L*1.22,0.,1.)*1.06-.03,gp,0.,bo),B=hatch(e,n,clamp(.86-L*1.9,0.,1.)*1.05-.03,gp,3.,bo);float v=A*B;v*=smoothstep(.015,.07,L);
    gl_FragColor=vec4(v,L,clamp(wm,0.,1.)*.8,vDz);`).replace('#include <tonemapping_fragment>','').replace('#include <colorspace_fragment>','').replace('#include <fog_fragment>','').replace('#include <dithering_fragment>','').replace('#include <premultiplied_alpha_fragment>','');};
-  m.customProgramCacheKey=()=>'night'+(o.dir||'')+(o.gap||1)+(o.vc?1:0);m.blending=THREE.NoBlending;return m;}
+  m.customProgramCacheKey=()=>'night'+(o.still?'s':'')+(o.dir||'')+(o.gap||1)+(o.vc?1:0);m.blending=THREE.NoBlending;return m;}
 export const inkify=(g,f)=>g.traverse(o=>{if(o.isLight){o.visible=false;o.intensity=0;}if(o.isMesh){o.material=f(o);o.customDepthMaterial=undefined;}});
 // eyes: uMoon 1 = a full moon, 0 = its own pale eye; uLid 0 open .. 1 closed
 export const EY={uMoon:{value:0},uLid:{value:0},uBr:{value:1}};
 export const eyeMat=map=>new THREE.ShaderMaterial({uniforms:{...EY,map:{value:map}},blending:THREE.NoBlending,vertexShader:'varying vec2 u;varying vec3 q;varying float z;void main(){u=uv;q=normalize(position);vec4 p=modelViewMatrix*vec4(position,1.);z=-p.z;gl_Position=projectionMatrix*p;}',
  fragmentShader:`varying vec2 u;varying vec3 q;varying float z;uniform sampler2D map;uniform float uMoon,uLid,uBr;${NZ}
- void main(){float e=pow(dot(texture2D(map,u).rgb,vec3(.33)),.55)*1.08;vec2 p=q.xy*2.6;float m=.98-.24*smoothstep(.45,.75,.6*en(p*1.2+4.)+.4*en(p*2.6+9.));for(int i=0;i<7;i++){vec2 c=vec2(eh(vec2(float(i),3.)),eh(vec2(float(i),8.)))*1.5-.75;float r=.05+.13*eh(vec2(float(i),5.));float d=length(q.xy-c);m-=.13*smoothstep(.03,.0,abs(d-r));}
-  float v=mix(min(e,1.),m,uMoon)*uBr;float lid=(1.-uLid)*1.04;float cl=smoothstep(lid-.05,lid,abs(q.y+.08*q.x*q.x));if(uLid<.01)cl=0.;gl_FragColor=cl>.5?vec4(0.,.3,0.,z):vec4(v,1.,1.,z);}`});
+ void main(){float e=pow(dot(texture2D(map,u).rgb,vec3(.33)),.55)*1.08;vec2 p=q.xy*2.6;float m=.98-.24*smoothstep(.45,.75,.6*en(p*1.2+4.)+.4*en(p*2.6+9.));for(int i=0;i<7;i++){vec2 c=vec2(eh(vec2(float(i),3.)),eh(vec2(float(i),8.)))*1.5-.75;float r=.05+.13*eh(vec2(float(i),5.));float d=length(q.xy-c);m-=(.03+.10*uMoon)*smoothstep(.03,.0,abs(d-r));}
+  float rr=length(q.xy);float pu=(1.-uMoon)*smoothstep(.125,.105,rr);float v=m*(1.-.20*(1.-uMoon)*smoothstep(.55,.95,rr));v*=1.-(1.-uMoon)*.30*smoothstep(.05,.0,abs(rr-.20));v=mix(v,.01,pu)*uBr;float lid=(1.-uLid)*1.04;float cl=smoothstep(lid-.05,lid,abs(q.y+.08*q.x*q.x));if(uLid<.01)cl=0.;gl_FragColor=cl>.5?vec4(0.,.3,0.,z):vec4(v,1.,1.,z);}`});
 // the fire: flat tongues of colour, redrawn 8 times a second
 export const fireMat=(s=0)=>new THREE.ShaderMaterial({uniforms:{T:{value:0},S:{value:s}},side:2,blending:THREE.NoBlending,vertexShader:'varying vec2 u;varying float z;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);z=-p.z;gl_Position=projectionMatrix*p;}',
  fragmentShader:`varying vec2 u;varying float z;uniform float T,S;${NZ}void main(){float y=u.y,x=(u.x-.5)*2.;float w=(en(vec2(x*2.2+S*9.,y*2.6-T*2.4))-.5)*.9*y+(en(vec2(x*6.+S,y*6.-T*4.))-.5)*.35*y;x+=w;float r=.62*sqrt(max(0.,sin(min(1.,y*1.08+.09)*3.1416)))*pow(1.-y,.55)+.02;r*=.72+.55*en(vec2(x*3.+S*4.,T*1.7));float k=abs(x)/max(r,.001)+.15*y;
