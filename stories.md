@@ -29,6 +29,15 @@ Ongoing series (2 videos a day from 2026-12-19, a one-week test: one new episode
   - What v4 changed (user feedback on v3: "un poquito acelerado, le faltan pausas"): the voice runs at its real speed (it was sped up 5%), 0.3-0.8 s between most lines, slower camera moves on the Monday smile, the bus leaving, the curtains and the head turn. The first 6.6 s are the same as v3. The narrator now says option A in full ("A. Go out, and warn your neighbor.") and "But the dog does."; the user noticed the voice said less than the tile.
 
 - UPDATE 2026-12-24 (~8:30 AM NY, live session; WINS over earlier notes on format): the user approved changing the daily format to CLOSED STANDALONE STORIES IN 3D, with no A/B vote and no parts, instead of A/B episodes. A/B only as an occasional extra (e.g. an alternate ending of a story that already worked). It Only Watches: still not to be remade; suggested 2026-12-24, 7 PM NY, waiting for the user's yes. The Doorbell Clip: still paused.
+- PLAN for the 2026-12-24 daily run (idea approved by the user ~8:45 AM NY, live session): make ONE video today, "FOUR WENT. FIVE CAME BACK." (3D, standalone, closed ending, 35-45 s).
+  - Premise: four friends go to a cabin and five come back. Everyone remembers everyone, and nobody knows who the extra one is. You go through old photos to find out. The one who is in none of them is YOU.
+  - Hook: contrast, readable with the sound off: a group photo with five faces + "FOUR WENT." / "FIVE CAME BACK." NO time jump: go forward from the photo.
+  - Ticking element: suspects crossed out, 5 -> 1. P = the last old photo, where your place is empty. Say the twist out loud in one short line, then loop into the group photo.
+  - Play fair: plant small clues that it's you (four beds, four mugs, nobody answers you directly) so a second watch pays off. All five look equally normal and slightly off; no obvious culprit.
+  - Five characters are costly: use the photo and close-ups, not the whole group in every shot. Reuse the hooded "you" and head code from film3d/it-only-watches with a distinct face, hair and colour per friend.
+  - Who shares it: anyone, to their friends' group chat: "which one of us is it?" (use that in the caption / pinned comment).
+  - One thing tested: a closed story made to be shared. Watch shares per reach.
+  - Other ideas shown to the user, not chosen yet: "Don't play it" (a voice message from your own number, dated tomorrow) and "It learns your knock".
 
 USER DECISION 2026-12-21 (after analysing a hit reel in our format: @paralisisaldormir, "Un hombre baila en la ventana de enfrente", 116 s, 198K likes, 16.3K shares, 19.3K saves) — apply from the next NEW episodes on (The Doorbell Clip Part 2 and every new series), keeping each series' own look:
 1. A VILLAIN WITH ITS OWN FACE per series (memorable, drawn in cairo, not a generic black silhouette), shown big in the FIRST FRAME together with the one-line premise/hook text.
