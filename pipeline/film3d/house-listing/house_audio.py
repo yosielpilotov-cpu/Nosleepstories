@@ -51,7 +51,7 @@ wow*=1-.055*np.clip((tt-11.2)/1.0,0,1)-.24*np.clip((tt-12.6)/1.7,0,1)**1.6   # t
 put(tvb,fade(warp(W,tt,wow),.01)[:int(C['call']*SR)],0,1.0)
 # till bell, wipes, numbers
 def bell(f=2093,d=.9):t=T(d);return (np.sin(2*np.pi*f*t)+.6*np.sin(2*np.pi*f*1.5*t)+.3*np.sin(2*np.pi*f*2.76*t))*np.exp(-t*6)
-q=LN['1c']['w'][2][1]-.10;put(tvb,click(),q,.8);put(tvb,bell(),q+.05,.17);put(tvb,bell(2637),q+.13,.15)
+q=LN['1b']['w'][4][1]-.10;put(tvb,click(),q,.8);put(tvb,bell(),q+.05,.17);put(tvb,bell(2637),q+.13,.15)
 def harp(ms,st,d=.7,g=1):
     y=np.zeros(int((len(ms)*st+d)*SR)+10)
     for k,m in enumerate(ms):x=vib(m,d);i=int(k*st*SR);y[i:i+len(x)]+=x*g
@@ -59,6 +59,10 @@ def harp(ms,st,d=.7,g=1):
 put(tvb,harp([72,76,79,84,88,91,96],.036),C['k']-.02,.13);put(tvb,bp(rn(int(.3*SR)),900,4200)*np.sin(np.pi*T(.3)/.3)**2,C['l'],.35);put(tvb,harp([84,88,91],.05),C['b'],.16);put(tvb,harp([79,78,77,76,75,74,73],.045),C['d'],.12)
 for c in ('k','l','b','d'):put(tvb,click(),C[c]+.20,.35)
 put(tvb,click(),2.62,.35)
+# the opening: a hit under his face, and the air of the camera pulling back
+put(fx,boom(46,.9),.0,.55)
+for i,m in enumerate((50,51,57)):put(bed,bow(m,2.0,.02,1.4,900),.0,.045,(-.5,.5,0)[i])
+t=T(.50);put(fx,bp(rn(len(t)),300,2600)*np.sin(np.pi*t/.5)**2,C['p0']-.03,.20)
 # the snap zoom
 t=T(.40);put(bed,lp(rn(len(t)),900)*(t/.40)**3,C['zoom']-.36,.40);put(fx,boom(48,.8),C['zoom']+.08,.50)
 for i,m in enumerate((50,51,57)):put(bed,bow(m,1.5,.02,1.2,900),C['zoom']+.06,.05,(-.5,.5,0)[i])
@@ -124,7 +128,7 @@ tv2=wet(np.stack([tv,tv],1),.10);bed=wet(bed,.35);fx=wet(fx,.20)
 # ---- the old microphone (user, 2026-12-25). In this film ALL the voice comes out of the television, and the set wears out: WEAR = how old each line sounds. KEY = the moments you realize something: narrower, dirtier, and the last word hangs in the speaker
 from scipy.signal import sosfiltfilt
 R2=np.random.default_rng(77)
-WEAR={'1a':.25,'1b':.25,'1c':.28,'1d':.62,'2a':.32,'3a':.34,'4a':.36,'5a':.45,'6a':.40,'6b':.42,'6c':.78,'7a':.50,'7b':.56,'7c':.62,'8a':.85,'8b':.80,'9a':.55,'10a':.90};KEY={'1d':.20,'6c':.24,'8a':.26,'8b':.26,'10a':.26};SOFT={'9a':2.5,'10a':3.0}   # whispered lines: a whisper is nearly noise, so it keeps more treble, gets less dirt and a few dB more
+WEAR={'1a':.25,'1b':.28,'1c':.62,'2a':.32,'3a':.34,'4a':.36,'5a':.45,'6a':.40,'6b':.42,'6c':.78,'7a':.50,'7b':.56,'7c':.62,'8a':.85,'8b':.80,'9a':.55,'10a':.90};KEY={'1c':.20,'6c':.24,'8a':.26,'8b':.26,'10a':.26};SOFT={'9a':2.5,'10a':3.0}   # whispered lines: a whisper is nearly noise, so it keeps more treble, gets less dirt and a few dB more
 def kw(x):   # loudness as the ear weighs it (BS.1770)
     s1=[[1.53512485958697,-2.69169618940638,1.19839281085285,1,-1.69065929318241,.73248077421585],[1,-2,1,1,-1.99004745483398,.99007225036621]];return np.sqrt((sosfilt(np.array(s1),x)**2).mean()+1e-12)
 def oldmic(x,w,soft=0):   # the words stay clear because the dirt goes UNDER the filtered voice, band by band; drive over the whole voice made half the words unreadable
@@ -138,7 +142,7 @@ def oldmic(x,w,soft=0):   # the words stay clear because the dirt goes UNDER the
 v,_=sf.read('house/voice.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];v=hp(v,75);v*=.115/np.sqrt((v[np.abs(v)>.01]**2).mean());
 v0=v.copy();v=np.zeros(N);om=np.zeros(N);ok=np.zeros(N);off=int(C['off']*SR);lv=np.sqrt((v0[np.abs(v0)>.01]**2).mean());old=[(0,.25)]
 for ln,w in WEAR.items():
-    i=int((a(ln)-.05)*SR);j=int((b(ln)+.07)*SR);seg=v0[i:j].copy();y=fade(oldmic(np.pad(seg,(0,int(.05*SR))),w,int(ln in SOFT))[:len(seg)],.006);p,q=int(.05*SR),len(seg)-int(.07*SR);y*=kw(seg[p:q])/kw(y[p:q])*10**(SOFT.get(ln,1.0 if ln in KEY else .5)/20);v[i:j]+=y
+    i=max(0,int((a(ln)-.05)*SR));j=int((b(ln)+.07)*SR);seg=v0[i:j].copy();y=fade(oldmic(np.pad(seg,(0,int(.05*SR))),w,int(ln in SOFT))[:len(seg)],.006);p,q=int(.05*SR),len(seg)-int(.07*SR);y*=kw(seg[p:q])/kw(y[p:q])*10**(SOFT.get(ln,1.0 if ln in KEY else .5)/20);v[i:j]+=y
     old+=[(a(ln)-.08,w),(b(ln)+.10,w)];om[i:j]=1
     if ln in KEY:
         ok[i:j]=1;lw=b(ln)-a(ln)-.05

@@ -1,9 +1,9 @@
 // The film "The House Was Cheap" as numbers: when every shot starts and ends, its camera and its action. Shared by the 3D page and by the compositor. t = film time in seconds.
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=v=>{v=cl(v);return v*v*(3-2*v);},mix=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>cl((t-a)/(b-a)),mv=(A,B,q)=>[A[0].map((v,k)=>mix(v,B[0][k],q)),A[1].map((v,k)=>mix(v,B[1][k],q)),mix(A[2],B[2],q)];
 const back=v=>{v=cl(v);const c=1.35;return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2);};
-export const T={zoom:4.42,k:5.72,l:7.48,b:9.14,d:10.90,call:14.30,grid:16.25,six:20.55,st:21.20,dr:23.42,sr:25.72,yo:28.02,live:30.45,look:32.40,wide:34.30,j1:35.42,j2:35.90,j3:36.36,off:36.95,refl:37.45,on:40.80,win:41.35,end:42.70};
+export const T={p0:1.86,p1:2.30,zoom:4.42,k:5.72,l:7.48,b:9.14,d:10.90,call:14.30,grid:16.25,six:20.55,st:21.20,dr:23.42,sr:25.72,yo:28.02,live:30.45,look:32.40,wide:34.30,j1:35.42,j2:35.90,j3:36.36,off:36.95,refl:37.45,on:40.80,win:41.35,end:42.70};
 export const SHOT={
- yard:{set:'yard',a:0,b:T.k+.42,fps:30,f(t){const A=[[-.10,1.62,14.2],[.02,2.80,0],57],B=[[.02,1.66,13.5],[.06,2.72,0],56],Z=[[.55,1.75,12.9],[.86,2.15,6.95],25],Z2=[[.60,1.78,12.5],[.88,2.23,6.95],24];return {cam:t<T.zoom?mv(A,B,t/T.zoom):t<T.zoom+.34?mv(B,Z,back((t-T.zoom)/.34)):mv(Z,Z2,seg(t,T.zoom+.34,T.k+.42))};}},
+ yard:{set:'yard',a:0,b:T.k+.42,fps:30,f(t){const A=[[-.10,1.62,14.2],[.02,2.80,0],57],B=[[.02,1.66,13.5],[.06,2.72,0],56],Z=[[.55,1.75,12.9],[.86,2.15,6.95],25],Z2=[[.60,1.78,12.5],[.88,2.23,6.95],24];const C0=[[.72,1.92,11.2],[.90,2.70,6.95],15],C1=[[.72,1.92,10.9],[.90,2.70,6.95],13.5];if(t<T.p1){const q=sm(seg(t,T.p0,T.p1));return {cam:mv(mv(C0,C1,seg(t,0,T.p0)),mv(A,B,t/T.zoom),q)};}return {cam:t<T.zoom?mv(A,B,t/T.zoom):t<T.zoom+.34?mv(B,Z,back((t-T.zoom)/.34)):mv(Z,Z2,seg(t,T.zoom+.34,T.k+.42))};}},
  kitchen:{set:'kitchen',a:T.k,b:T.l+.42,fps:30,f(t){return {cam:mv([[-.10,1.46,5.25],[.50,1.40,0],58],[[.22,1.58,4.55],[.82,1.62,0],52],sm(seg(t,T.k-.3,T.l+.5)))};}},
  living:{set:'living',a:T.l,b:T.b+.42,fps:30,f(t){const q=sm(seg(t,T.l-.3,T.b+.5));return {cam:mv([[-.45,1.40,5.80],[.72,1.42,.3],55],[[.62,1.46,5.45],[.86,1.52,.3],52],q)};}},
  bath:{set:'bath',a:T.b,b:T.d+.42,fps:30,f(t){return {cam:mv([[-.12,1.05,4.75],[.26,1.52,0],58],[[.06,1.78,4.25],[.36,1.78,0],53],sm(seg(t,T.b-.2,T.d+.4)))};}},

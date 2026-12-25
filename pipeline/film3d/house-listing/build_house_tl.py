@@ -1,8 +1,8 @@
 # Voice track and word times of "The House Was Cheap". Every line has a fixed start; the pictures are cut to these times (house_film.js).
 import json,sys;import numpy as np,scipy.io.wavfile as wf;sys.path.insert(0,'house');from words import W
-SR=48000;src={k:wf.read(f'house/{k}.wav')[1].astype(float)/32768 for k in ('n1','v1')}
+SR=48000;src={k:wf.read(f'house/{k}.wav')[1].astype(float)/32768 for k in ('n1','v1','h1')}
 # key, take, first word, number of words, start in the film
-L=[('1a','n1',0,4,.15),('1b','n1',4,4,1.62),('1c','n1',8,3,2.84),('1d','v1',6,6,4.15),('2a','v1',12,5,6.10),('3a','v1',17,4,7.82),('4a','v1',21,4,9.50),('5a','v1',25,7,11.25),('6a','n1',11,5,14.55),('6b','n1',16,7,16.40),('6c','n1',23,6,18.95),
+L=[('1a','h1',0,7,.02),('1b','h1',7,5,2.42),('1c','h1',12,4,4.24),('2a','v1',12,5,6.10),('3a','v1',17,4,7.82),('4a','v1',21,4,9.50),('5a','v1',25,7,11.25),('6a','n1',11,5,14.55),('6b','n1',16,7,16.40),('6c','n1',23,6,18.95),
  ('7a','v1',47,4,21.45),('7b','v1',51,5,23.65),('7c','v1',56,4,25.95),('8a','v1',60,3,28.15),('8b','v1',63,2,30.60),('9a','v1',65,5,32.50),('10a','v1',70,4,34.85)]
 DUR=42.70;out=np.zeros(int(DUR*SR));TL={'dur':DUR,'lines':{}};n=int(.02*SR);k20=np.ones(n)/n
 for key,s,i,c,t in L:
