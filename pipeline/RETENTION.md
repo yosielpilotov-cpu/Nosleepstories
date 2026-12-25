@@ -62,3 +62,7 @@ Taken from the open-source library coreyhaines31/marketingskills (MIT: ad-creati
 
 ## Before delivering: check the finished file
 Contact sheet of the first 12 s at 2 fps (no black or static stretch), YAVG per second, payoff second, loop.
+
+## The narrator says the hook (user, 2026-12-25; RULE FOR EVERY NEXT VIDEO)
+- The FIRST spoken line is the unsettling one, said by the narrator from the first second. Hook text on screen is not enough, and no calm set-up line ("You're camping with your friends.") goes before it.
+- Why: The Fire Went Out on YouTube, first 7 hours (YouTube Studio's AI review, pasted by the user): 558 views, 42% stayed to watch, average view 25 s of 48 s, 5 likes, no comments or shares. More than half swiped away. Likely causes, not proven: dark first frame, he is small in the fog, calm first line. Its curve has not been read yet.
