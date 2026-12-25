@@ -24,3 +24,4 @@
 - Un hábito se marca una vez por día (fecha local) y se puede desmarcar solo si su energía no se ha gastado.
 - La energía no caduca. Perder un combate no quita progreso: se vuelve al campamento.
 - El progreso se guarda en el dispositivo.
+- Estilo visual: pixel art (pedido por el usuario). Los dibujos fuente están en `tools/source.mjs` y `tools/bake.mjs` genera `art/`.

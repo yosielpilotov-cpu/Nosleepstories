@@ -79,7 +79,7 @@
       <div class="panel"><div class="mine"><div><b>Vida</b><span>${b.hp} / ${st.maxHp}</span></div><div><b>Maná</b><span>${b.mana} / ${st.maxMana}</span></div>${bar(b.hp, st.maxHp)}${bar(b.mana, st.maxMana, "mana")}</div>
       <p class="log" aria-live="polite">${log || f.tip}</p>
       <div class="acts"><button data-act="attack">${A.icons.attack}Atacar<small>Usa tu Fuerza</small></button>
-        <button data-act="magic" ${b.mana ? "" : "disabled"}>${A.icons.magic}Magia<small>Gasta 1 de maná</small></button>
+        <button data-act="magic" ${b.mana ? "" : "disabled"}>${A.icons.magic}Magia<small>-1 de maná</small></button>
         <button data-act="defend">${A.icons.defend}Defender<small>+1 de maná</small></button>
         <button data-act="potion" ${S.potions ? "" : "disabled"}>${A.icons.potion}Poción<small>Te ${S.potions === 1 ? "queda" : "quedan"} ${S.potions}</small></button></div>
       <button class="plain" data-do="flee">Retirarse</button></div></div>`;
