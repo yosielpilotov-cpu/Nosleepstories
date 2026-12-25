@@ -1,7 +1,7 @@
 <!doctype html><meta charset=utf8><style>@font-face{font-family:TO;src:url(/node_modules/@fontsource/titan-one/files/titan-one-latin-400-normal.woff2)}html,body{margin:0;background:#000}</style><canvas id=c></canvas>
 <script type=module>
 // "The Countdown": the 3D shots (nye/seq) cut together with lettering. draw(t) -> canvas #c
-import {T,SHOT} from '/film/nye_film.js';import {loadLogo,drawLogo,bulbs} from '/film/logo.js';
+import {T,SHOT} from '/film/nye_film.js';import {loadLogo,bulbs} from '/film/logo.js';import {drawName} from '/film/logo2.js';
 const W=1080,H=1920,cv=document.getElementById('c');cv.width=W;cv.height=H;const b=cv.getContext('2d'),LN=(await fetch('/nye/timeline.json').then(r=>r.json())).lines;await document.fonts.load('60px TO');await loadLogo();
 const INK='#1d1230',YE='#ffd21f',RD='#ff3b30',WH='#fffdf2';
 const cl=(v,a=0,c=1)=>Math.max(a,Math.min(c,v)),sm=v=>{v=cl(v);return v*v*(3-2*v);},mix=(a,c,t)=>a+(c-a)*t,seg=(t,a,c)=>cl((t-a)/(c-a)),hr=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v);},back=(v,c=1.7)=>{v=cl(v);return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2);};
@@ -29,6 +29,6 @@ window.draw=async t=>{b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompos
  else if(t<T.off){full(await im('look',t),t>T.turn?zoomIn(t,T.turn,.05):1);
   if(t>T.no){const i=await im('face',t),q=.55*sm(seg(t,T.no+.15,T.beh))+.45*seg(t,T.beh,T.beh+.12);b.fillStyle=`rgba(6,3,16,${.80*q})`;b.fillRect(0,0,W,H);b.globalCompositeOperation='lighter';b.globalAlpha=q;{const z=t>T.beh?1.42+.05*seg(t,T.beh,T.off)+.12*Math.exp(-(t-T.beh)*9):1;full(i,z,(z-1)*-90,(z-1)*330);}b.globalAlpha=1;b.globalCompositeOperation='source-over';}
   frame();}
- else if(t>T.off+.42){const a=t-T.off-.42,q=back(a/.25,1.6),bl=a>.95&&a<1.10?1:0;b.save();b.translate(540,900);b.scale(.75+.25*q,.75+.25*q);drawLogo(b,0,-330,900,{blink:bl,look:a<.55?[0,0]:[0,0]});b.restore();}
+ else if(t>T.off+.42){const a=t-T.off-.42,q=back(a/.25,1.6),bl=a>.95&&a<1.10?1:0;b.save();b.translate(540,900);b.scale(.75+.25*q,.75+.25*q);drawName(b,'onlooker',0,-330,960,{blink:bl});b.restore();}
  count(t);if(t<T.off)caps(t);};
 window.ready=true;</script>
