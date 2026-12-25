@@ -121,13 +121,45 @@ tv=tvb[:N];tv=bp(tv,230,4600);tv=np.tanh(tv*1.7)/1.7;tv+=.22*bp(tv,900,1500);hum
 n=int(1.5*SR);ir=np.stack([lp(rn(n),3400)*np.exp(-np.arange(n)/SR*4.6) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0));ir[:int(.016*SR)]=0
 wet=lambda B,g:B+g*np.stack([fftconvolve(B[:,c],ir[:,c])[:N] for c in(0,1)],1)
 tv2=wet(np.stack([tv,tv],1),.10);bed=wet(bed,.35);fx=wet(fx,.20)
-v,_=sf.read('house/voice.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];v=hp(v,75);v*=.115/np.sqrt((v[np.abs(v)>.01]**2).mean());vr=np.stack([fftconvolve(v,ir[:,c])[:N] for c in(0,1)],1)
+# ---- the old microphone (user, 2026-12-25). In this film ALL the voice comes out of the television, and the set wears out: WEAR = how old each line sounds. KEY = the moments you realize something: narrower, dirtier, and the last word hangs in the speaker
+from scipy.signal import sosfiltfilt
+R2=np.random.default_rng(77)
+WEAR={'1a':.25,'1b':.25,'1c':.28,'1d':.62,'2a':.32,'3a':.34,'4a':.36,'5a':.45,'6a':.40,'6b':.42,'6c':.78,'7a':.50,'7b':.56,'7c':.62,'8a':.85,'8b':.80,'9a':.55,'10a':.90};KEY={'1d':.20,'6c':.24,'8a':.26,'8b':.26,'10a':.26};SOFT={'9a':2.5,'10a':3.0}   # whispered lines: a whisper is nearly noise, so it keeps more treble, gets less dirt and a few dB more
+def kw(x):   # loudness as the ear weighs it (BS.1770)
+    s1=[[1.53512485958697,-2.69169618940638,1.19839281085285,1,-1.69065929318241,.73248077421585],[1,-2,1,1,-1.99004745483398,.99007225036621]];return np.sqrt((sosfilt(np.array(s1),x)**2).mean()+1e-12)
+def oldmic(x,w,soft=0):   # the words stay clear because the dirt goes UNDER the filtered voice, band by band; drive over the whole voice made half the words unreadable
+    x=x/(np.sqrt((x[np.abs(x)>.25*np.abs(x).max()]**2).mean())+1e-9);n=len(x);t=np.arange(n)/SR;x=np.interp(t+.0006*np.sin(2*np.pi*.9*t)+.00006*np.sin(2*np.pi*6.3*t),t,x)
+    e=np.sqrt(np.maximum(lp(x**2,20),0))+1e-5;x=x*np.minimum(e**-(.10+.12*w),2.6)*np.clip((e-.006)/.010,0,1)   # an old microphone has little loud and little soft
+    lo,hi=270+180*w-60*soft,4100-1400*w+900*soft;y=bp(x,lo,hi,2);q=lo;dirt=0
+    for f in(900,1900,hi):b=bp(y,q,f,2);r=np.sqrt((b**2).mean())+1e-9;d=1+1.2*w;dirt=dirt+(np.tanh(d*b/r+.25)-np.tanh(.25))*r/np.tanh(d)*.8;q=f
+    m=(.20+.25*w)*(1-.6*soft);y=bp((1-m)*y+m*dirt,lo*.95,hi*1.06,2);y=y+(.45+.40*w)*bp(y,950,1500,1)+.35*bp(y,2100,2700,1)
+    for dl,g in((.0021,.34),(.0047,-.20)):k=int(dl*SR);y[k:]+=g*y[:-k]   # the small wooden box round the speaker
+    return y
+v,_=sf.read('house/voice.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];v=hp(v,75);v*=.115/np.sqrt((v[np.abs(v)>.01]**2).mean());
+v0=v.copy();v=np.zeros(N);om=np.zeros(N);ok=np.zeros(N);off=int(C['off']*SR);lv=np.sqrt((v0[np.abs(v0)>.01]**2).mean());old=[(0,.25)]
+for ln,w in WEAR.items():
+    i=int((a(ln)-.05)*SR);j=int((b(ln)+.07)*SR);seg=v0[i:j].copy();y=fade(oldmic(np.pad(seg,(0,int(.05*SR))),w,int(ln in SOFT))[:len(seg)],.006);p,q=int(.05*SR),len(seg)-int(.07*SR);y*=kw(seg[p:q])/kw(y[p:q])*10**(SOFT.get(ln,1.0 if ln in KEY else .5)/20);v[i:j]+=y
+    old+=[(a(ln)-.08,w),(b(ln)+.10,w)];om[i:j]=1
+    if ln in KEY:
+        ok[i:j]=1;lw=b(ln)-a(ln)-.05
+        for r in(1,2,3):o=int(.145*r*SR);L=min(len(y),off-i-o);v[i+o:i+o+L]+=bp(y,600,2400)[:L]*KEY[ln]*.55**(r-1)*np.clip((np.arange(L)/SR-lw)/.05,0,1)*np.clip((L-np.arange(L))/(.003*SR),0,1)
+        tk=T(.03);tk=bp(R2.standard_normal(len(tk)),900,3000)*np.exp(-tk*300);k=i-int(.03*SR);v[k:k+len(tk)]+=tk*.012
+# the open microphone: hiss, crackle and a little mains hum, from the first frame until the set is switched off
+tt=np.arange(N)/SR;wr=np.interp(tt,*zip(*sorted(old)));k=int(.10*SR);sm=lambda x:np.convolve(x,np.ones(k)/k,'same');om=sm(om);ok=sm(ok)
+qt=np.interp(tt,*zip(*sorted(q for ln in WEAR for g in [.45 if ln in SOFT else 1] for q in((a(ln)-.25,1),(a(ln)-.08,g),(b(ln)+.02,g),(b(ln)+.25,1)))))   # and the crackle steps back while it whispers
+i=np.zeros(N);h=R2.random(N)<(10+34*wr)/SR;i[h]=R2.standard_normal(h.sum())*(1+2.2*(R2.random(h.sum())<.12));h=bp(R2.standard_normal(N),420,3300,1);h/=np.sqrt((h**2).mean())
+mic=(bp(i,700,3200,1)*2.4+h*.030+.016*np.sin(2*np.pi*120*tt))*lv*(.30+.70*wr)*(.45+.30*om+.35*ok)*qt;mic[off:]=0
+vr=np.stack([fftconvolve(v*(1-.5*ok),ir[:,c])[:N] for c in(0,1)],1)
 e=np.sqrt(np.convolve(v**2,np.ones(int(.12*SR))/int(.12*SR),'same'));duck=1-np.clip(e/.035,0,1)*.70;k=int(.16*SR);duck=np.convolve(duck,np.ones(k)/k,'same')
 from scipy.ndimage import maximum_filter1d
 pr=maximum_filter1d(np.clip(e/.030,0,1),int(.34*SR));k=int(.20*SR);pr=np.convolve(pr,np.ones(k)/k,'same')   # the voice is talking (held through the little gaps, so the music does not pump)
 tv2*=.62*(1-.80*pr)[:,None];bed*=.80*(1-.72*pr)[:,None]
-tight=np.convolve(np.clip(e/.030,0,1),np.ones(int(.07*SR))/int(.07*SR),'same');fx*=.66*(1-.62*tight)[:,None];mix=tv2+bed+fx+v[:,None]+vr*.05
+tight=np.convolve(np.clip(e/.030,0,1),np.ones(int(.07*SR))/int(.07*SR),'same');fx*=.66*(1-.62*tight)[:,None]
+# a pocket in the background, only where the voice lives (300-4200 Hz): the low hits stay
+mid=lambda B:np.stack([sosfiltfilt(butter(1,[300,4200],'band',fs=SR,output='sos'),B[:,c]) for c in(0,1)],1);pk=(.34*om+.18*ok)[:,None]
+tv2*=(1-.18*om-.36*ok)[:,None];bed-=mid(bed)*pk;fx-=mid(fx)*pk
+mix=tv2+bed+fx+v[:,None]+vr*.05+mic[:,None]
 mix=np.tanh(mix*1.25)/1.25;f=int(.004*SR);mix[-f:]*=np.linspace(1,0,f)[:,None];mix*=.89/np.abs(mix).max();sf.write('house/mix.wav',mix,SR)
-P=lambda x:bp(x,300,4000);b2=(tv2+bed+fx).mean(1);print('voice over bed, dB:')
+P=lambda x:bp(x,300,4000);b2=(tv2+bed+fx).mean(1)+mic;sf.write('house/v_clean.wav',v0,SR);sf.write('house/v_mic.wav',v+mic,SR);print('voice over bed, dB:')
 for kk in LN:i,j=int(a(kk)*SR),int(b(kk)*SR);print(kk,round(20*np.log10(np.sqrt((P(v)[i:j]**2).mean())/np.sqrt((P(b2)[i:j]**2).mean())),1),end=' | ')
 cs=sorted(C.items(),key=lambda q:q[1]);print();print('level per part dB',{k:round(20*np.log10(np.sqrt((mix[int(t*SR):int((cs+[('',D)])[i+1][1]*SR)]**2).mean()+1e-12))) for i,(k,t) in enumerate(cs) if (cs+[('',D)])[i+1][1]-t>.05})
