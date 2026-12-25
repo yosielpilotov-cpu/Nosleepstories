@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><canvas id=c width=1080 height=1920></canvas><script type=module>
+import {loadLogo,drawLogo,bulbs,firework} from '/film/logo.js';const x=c.getContext('2d'),Q=new URLSearchParams(location.search);await loadLogo();
+if(Q.get('logo')){c.height=900;x.fillStyle='#2a1c4a';x.fillRect(0,0,1080,900);drawLogo(x,540,60,960);window.ready=true;}else{
+const im=new Image();im.src='/nye/a.png';await im.decode();x.drawImage(im,0,0,1080,1920);
+firework(x,150,380,250,'#ff4f8a',.95,3);firework(x,950,330,240,'#ffc23d',.95,5);firework(x,470,170,200,'#48b8ff',.9,8);
+const g=x.createLinearGradient(0,0,0,620);g.addColorStop(0,'#0d062066');g.addColorStop(1,'#0d062000');x.fillStyle=g;x.fillRect(0,0,1080,620);
+drawLogo(x,540,170,830);bulbs(x,'THE COUNTDOWN',540,775,112);
+window.ready=true;}</script>
