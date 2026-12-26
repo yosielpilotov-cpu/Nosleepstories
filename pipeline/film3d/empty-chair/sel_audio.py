@@ -71,7 +71,15 @@ swell(C['snap'],.5,.5)
 # the shutter; the flash; a held cluster, cut dead by the first buzz
 for o in(0,.055):put(fx,clunk(),C['snap']+o,1.0)
 put(fx,boom(34,1.4),C['snap'],1.1)
-for i,m in enumerate((50,56,57,62,63,69)):put(bed,fade(bow(m,D-C['snap'],.01,.02,2400),.004),C['snap'],.040,(-.6,.6,-.2,.3,0,.1)[i])
+for i,m in enumerate((50,56,57,62,63,69)):put(bed,fade(bow(m,1.05,.01,.30,2400),.004),C['snap'],.040,(-.6,.6,-.2,.3,0,.1)[i])
+buzz(27.02,1.1)
+for a0,b0,ms in((C['snap']+.9,C['smile'],(38,44)),(C['smile'],C['jump'],(39,45,51)),(C['jump'],C['end'],(40,46,52,58))):
+    for i,m in enumerate(ms):put(bed,bow(m,b0-a0+.25,.2,.25,420),a0,.075,(-.4,.4,0,.2)[i])
+for t0 in(C['smile'],C['jump']):put(fx,boom(44,1.2),t0,.75);put(fx,vib2(75 if t0==C['smile'] else 74,1.2),t0,.09)
+for k in range(11):
+    q=27.5+k*.52
+    for o,g in((0,.45),(.16,.30)):t=T(.2);put(fx,np.sin(2*np.pi*(58*t+3*(1-np.exp(-t*30))/3))*np.exp(-t*20),q+o,g)
+put(fx,boom(38,.9),LN['10b']['e']-.15,.8);swell(C['end'],.7,.6)
 n=int(1.5*SR);ir=np.stack([lp(rn(n),3400)*np.exp(-np.arange(n)/SR*4.6) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0));ir[:int(.016*SR)]=0
 def wet(B,g,cuts=()):
     y=np.stack([fftconvolve(B[:,c],ir[:,c])[:N] for c in(0,1)],1)
@@ -90,7 +98,7 @@ def oldmic(x,w,soft=0):   # the words stay clear because the dirt goes UNDER the
     for dl,g in((.0021,.34),(.0047,-.20)):k=int(dl*SR);y[k:]+=g*y[:-k]   # the small wooden box round the speaker
     return y
 
-WEAR={'5b':.35,'6a':.60,'7a':.70,'8a':.70};SOFT={'6a':2,'7a':2.5,'8a':2.5};KEY={'5b':.16,'6a':.18,'8a':.20}
+WEAR={'5b':.35,'6a':.60,'7a':.70,'8a':.70,'9a':.55};SOFT={'6a':2,'7a':2.5,'8a':2.5,'9a':1};KEY={'5b':.16,'6a':.18,'8a':.20}
 v,_=sf.read('sel/voice.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];v=hp(v,75);v*=.115/np.sqrt((v[np.abs(v)>.01]**2).mean())
 v0=v.copy();om=np.zeros(N);ok=np.zeros(N);off=int(C['off']*SR)
 for ln,w in WEAR.items():
