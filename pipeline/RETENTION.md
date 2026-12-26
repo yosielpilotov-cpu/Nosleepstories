@@ -67,3 +67,9 @@ Taken from the open-source library coreyhaines31/marketingskills (MIT: ad-creati
 
 ## Before delivering: check the finished file
 Contact sheet of the first 12 s at 2 fps (no black or static stretch), YAVG per second, payoff second, loop.
+
+## What the 2026-12-26 reading adds
+- The spoken hook + face close on frame one fixed the 2-second leak: TikTok 1/2/3 s = 76/60/50 for The House Was Cheap vs 74/43/36 for The Fire Went Out (128 and 211 views, hints). Its 10 s (26%) is the best yet.
+- NEW LEAK, REPEATED BEATS: The House Was Cheap loses 43% -> 28% in 4-8 s while three photos show the same reveal ("He's in the yard / kitchen / behind the lamp", same pose, plain view). RULE: in 4-10 s each beat escalates (closer, bigger, new fact); no list of three equal reveals.
+- YouTube curve of The Fire Went Out (584 analytics views): all the loss is in 2-10 s (watch ratio 168% -> 108%), then nearly flat to the end. Same lesson as TikTok: fix the opening, not the build-up.
+- Standalone vs A/B (full test review in stories.md): TikTok full watch 1.5-4.6% -> 10-18%, IG skip 48-64% -> 36-47%. Keep closed stories.
