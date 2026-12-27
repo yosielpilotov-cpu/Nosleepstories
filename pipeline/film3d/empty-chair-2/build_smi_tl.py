@@ -1,0 +1,15 @@
+# Voice track and word times of "The Empty Chair, Part 2". Every line has a fixed start; the pictures are cut to these times (smi_film.js).
+import json,numpy as np,scipy.io.wavfile as wf
+SR=48000;x=wf.read('smi/v.wav')[1].astype(float)/32768
+W=[(q.split()[0],float(q.split()[1]),float(q.split()[2])) for q in "You .162 .322|smiled. .442 1.242|And 1.522 1.682|now... 1.762 2.362|you 2.642 2.722|can't 2.802 3.122|stop. 3.202 3.762|It 4.864 4.882|sends 4.962 5.202|you 5.282 5.362|the 5.442 5.522|photo. 5.602 6.522|That's 7.234 7.362|not 7.482 7.602|your 7.722 7.842|smile. 7.922 8.442|You 9.282 9.362|try 9.442 9.602|to 9.642 9.682|close 9.762 9.922|your 10.002 10.082|mouth. 10.242 10.642|It 11.010 11.042|won't 11.082 11.282|close. 11.362 11.882|Then 12.704 12.722|you 12.802 12.882|look 12.962 13.042|next 13.122 13.362|to 13.402 13.442|you. 13.522 14.082|The 14.482 14.562|seat 14.642 14.802|is 14.882 14.962|empty. 15.042 15.722|It's 16.002 16.162|gone. 16.242 16.749|But 17.362 17.442|up 17.522 17.602|ahead... 17.682 18.442|someone's 18.722 19.122|riding 19.202 19.442|alone. 19.522 20.322|And 20.770 20.802|there's 20.842 20.962|a 21.042 21.202|phone 21.322 21.442|in 21.482 21.522|your 21.602 21.762|hand. 21.922 22.402|You 22.962 23.202|don't 23.282 23.602|want 23.682 23.762|to 23.842 23.922|take 24.002 24.082|the 24.162 24.242|picture. 24.322 25.122|Your 25.702 25.762|hand 25.922 26.082|does. 26.162 26.882|The 27.282 27.442|chair 27.562 27.682|behind 27.762 28.162|them... 28.482 28.842|is 28.882 28.962|supposed 29.042 29.522|to 29.562 29.602|be 29.682 29.762|empty. 29.842 30.40".split("|")]
+L=[('1a', 0, 2, 0.05), ('1b', 2, 5, 1.25), ('2a', 7, 5, 4.2), ('2b', 12, 4, 6.75), ('3a', 16, 6, 8.65), ('3b', 22, 3, 10.55), ('4a', 25, 6, 12.2), ('4b', 31, 4, 14.4), ('4c', 35, 2, 16.1), ('5a', 37, 3, 17.65), ('5b', 40, 3, 18.95), ('5c', 43, 7, 21.2), ('6a', 50, 7, 23.5), ('6b', 57, 3, 26.3), ('7a', 60, 4, 29.1), ('7b', 64, 5, 31.0)]
+DUR=33.8;out=np.zeros(int(DUR*SR));TL={'dur':DUR,'lines':{}};n=int(.02*SR);e=np.sqrt(np.convolve(x**2,np.ones(n)/n,'same'))
+for key,i,c,t in L:
+    w=W[i:i+c];pv=W[i-1][2] if i else 0;nx=W[i+c][1] if i+c<len(W) else len(x)/SR
+    lo=max(w[0][1]-.14,(pv+w[0][1])/2 if i else 0);hi=min(w[-1][2]+.40,(nx+w[-1][2])/2 if i+c<len(W) else nx)
+    # cut at the quietest point near both ends
+    q=lambda a,b:int(a*SR)+int(np.argmin(e[int(a*SR):max(int(a*SR)+1,int(b*SR))]))
+    A=q(lo,w[0][1]+.01) if i else 0;B=q(max(w[-1][2]-.02,hi-.22),hi) if i+c<len(W) else len(x);y=x[A:B].copy();r=np.sqrt((y[np.abs(y)>.004]**2).mean());y*=(.085/r)**.75;f=int(.012*SR);y[:f]*=np.linspace(0,1,f);y[-f:]*=np.linspace(1,0,f)
+    p=int(t*SR);out[p:p+len(y)]+=y[:len(out)-p];off=t-A/SR;TL['lines'][key]={'s':round(t,3),'e':round(t+len(y)/SR,3),'w':[[a,round(max(t,b+off),3)] for a,b,_ in w]}
+wf.write('smi/voice.wav',SR,(np.clip(out,-1,1)*32767).astype(np.int16));json.dump(TL,open('smi/timeline.json','w'),indent=0);pe=0
+for k,v in TL['lines'].items():print(k,v['s'],v['e'],'gap %.2f'%(v['s']-pe),' '.join(f"{a}@{b}" for a,b in v['w']));pe=v['e']
