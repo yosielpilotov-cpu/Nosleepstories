@@ -11,12 +11,15 @@ def lay(x,segs,xf=.25):
     return o
 def even(x,p,w=.5):   # bring the quiet notes up and the loud part down, slowly
     n=len(x)//480;e=np.sqrt(gaussian_filter1d((x[:n*480]**2).mean(1).reshape(n,480).mean(1),w*100,truncate=3))+.012;e=np.interp(np.arange(len(x)),np.arange(n)*480+240,e);return x*((e/np.median(e))**-p)[:,None]
-if os.path.exists('poo/m1.wav'):
-    x,_=sf.read('poo/m1.wav');y=even(lay(x,[(0,0,35.2),(35.95,40.3,47.75),(43.15,45.0,52.4),(51.35,0,4.6)]),.35);sf.write('poo/mus1.wav',y*.5/np.abs(y).max()*np.clip((N-np.arange(N))/(.5*SR),0,1)[:,None],SR)
-if os.path.exists('poo/m2.wav'):
-    x,_=sf.read('poo/m2.wav');z=np.arange(N)/SR
-    # the record stops dead when the shadow grips you, and comes back when it is gone
-    t=np.interp(z,[0,35.6,37.2,46.9,47.0,56],[0,35.6,36.5,36.5,40.4,49.4]);g=np.interp(z,[0,35.6,36.9,37.2,47.6,48.8,56],[1,1,.8,0,0,1,1]);q=t*SR;x=even(x,.25)
-    y=np.stack([np.interp(q,np.arange(len(x)),x[:,c]) for c in(0,1)],1)*g[:,None];sf.write('poo/mus2.wav',y*.5/np.abs(y).max()*np.clip((N-np.arange(N))/(.5*SR),0,1)[:,None],SR)
-for n in(1,2):
-    if os.path.exists(f'poo/mus{n}.wav'):x,_=sf.read(f'poo/mus{n}.wav');print(n,[round(20*np.log10(np.sqrt((x[i*SR:(i+1)*SR]**2).mean())+1e-6)) for i in range(55)])
+import sys;sys.path.insert(0,'film');from poo_map import inv,DUR
+N=int(DUR*SR);d=inv(17.5)-15.55;z=np.arange(N)/SR;nrm=lambda y,r:y/np.sqrt((y[np.abs(y).max(1)>1e-3]**2).mean())*r
+# 1) the guitar of the old record, bright: it slows down and dies on "It doesn't.", comes back when everyone looks up, dies again on the last line
+x,_=sf.read('poo/m2.wav');x=even(x,.25);g=np.zeros((N,2))
+def disc(a,b,s0,slow=.75,fin=.02):   # plays from film time a, dies at film time b
+    A,B=inv(a),inv(b);t=np.where(z<B-slow,z-A,0);u=np.clip((z-(B-slow))/slow,0,1);t=np.where(z<B-slow,z-A,(B-slow-A)+slow*(u-u**2/2));q=(s0+np.clip(t,0,None)*1.03)*SR
+    y=np.stack([np.interp(q,np.arange(len(x)),x[:,c]) for c in(0,1)],1);return y*(np.clip((z-A)/fin,0,1)*(z<B)*np.clip((B-z)/.12,0,1))[:,None]
+g=nrm(disc(0,17.0,0),1.0)+nrm(disc(57.0,62.95,24.2,.95,.5),.9)
+# 2) the horror score, from the moment the shadow opens its arms
+h,_=sf.read('poo/m1.wav');h=even(lay(h,[(15.4+d,15.4,35.2),(35.95+d,40.3,47.75),(43.15+d,45.0,50.6),(inv(62.9),2.8,6.6)]),.45);h=nrm(h,1.25)
+y=g+h;y*=np.clip((N-np.arange(N))/(.4*SR),0,1)[:,None];sf.write('poo/mus3.wav',y*.5/np.abs(y).max(),SR)
+print('guitar dies',round(inv(17.0),2),'| horror in',round(inv(17.35),2),'| guitar back',round(inv(57.0),2),'| dies',round(inv(62.95),2));print([round(20*np.log10(np.sqrt((y[i*SR//2:(i+1)*SR//2]**2).mean())+1e-4)) for i in range(int(DUR*2))])

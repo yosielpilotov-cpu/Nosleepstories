@@ -88,3 +88,7 @@ Measured on the user's screen recording of "Te despiertas en una sala con dos...
 ## The synthesized music is out (user, 2026-12-27)
 
 "Ya se lo que no me gusta. Es la musica." The scores drawn in code sound artificial. For "Under You" three sound versions were sent to compare: A recorded-sounding piano and strings, B an old summer record that dies when the shadow grips you, C no music. Whatever the user picks is the default from then on. The same goes for the effects ("los sfx son medio raros tambien"): no more effects drawn in code. Use generated realistic sounds (eleven_text_to_sound_v3, one sound per prompt, 2 to 33 credits each), few of them, only where something is seen on screen. See under-you/poo_sfx.py and under-you/sound/.
+
+## Start bright, then switch (user, 2026-12-27)
+
+For a story in a happy place: the voice starts a bit more lively (pitch about 140 Hz against the usual 100; 210 was too much) over a cheerful tune, and at the twist the tune dies and real horror music comes in, so the twist is felt more. First used in "Under You"; compare its curve at the twist with the other films before making it the default.

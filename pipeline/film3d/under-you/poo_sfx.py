@@ -20,7 +20,6 @@ def loop(n,rms,pts):
 amb+=loop('water',.013,[(0,1),(35.2,1),(35.7,.45),(57,.45),(60.1,.45),(61.32,.0),(65.6,0)])
 amb+=loop('pool',.040,[(0,0),(56.9,0),(57.9,1),(60.05,.9),(61.31,0),(65.6,0)])
 amb+=loop('night',.014,[(0,0),(60.0,0),(61.32,1),(65.6,1)])
-put(fx,'hit',0.0,.45)
 put(fx,'swim',14.7,.10,0,.9,fo=.4)                       # you lift your arm
 put(fx,'under',17.75,.40,at='pk');put(fx,'hit',17.6,1.4)     # it opens its arms
 put(fx,'swim',27.6,.14,0,.9,fo=.4,pan=.4)                 # you push the ball
@@ -44,4 +43,4 @@ for k in range(6):
     if t>61.3:a=on[k%len(on)]/SR;put(fx,'steps',t,.26,a,a+.32,fo=.1)
 put(fx,'hit',64.3,.40,rate=.85)
 sf.write('poo/amb.wav',amb,SR);sf.write('poo/fxr.wav',fx,SR)
-print('steps found',len(on),'| fx level',[round(20*np.log10(np.sqrt((fx[i*SR:(i+1)*SR]**2).mean())+1e-4)) for i in range(55)])
+print('steps found',len(on),'| fx level',[round(20*np.log10(np.sqrt((fx[i*SR:(i+1)*SR]**2).mean())+1e-4)) for i in range(int(DUR))])
