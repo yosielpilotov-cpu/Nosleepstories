@@ -57,7 +57,8 @@ window.draw=async t=>{b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompos
  else if(t<T.ahead){full(await im('look',t));snow(t);}
  else if(t<T.hand){full(await im('ahead',t),zoomIn(t,T.ahead,.04));snow(t);}
  else if(t<T.snap){const i=await im('vf',t);b.filter='blur(9px)';full(i,1.5);b.filter='none';b.fillStyle='rgba(10,6,28,.42)';b.fillRect(0,0,W,H);snow(t);const p=.62*sm(seg(t,24.1,25.9))-.16*sm(seg(t,25.9,26.25))+.54*sm(seg(t,26.55,27.34));view(t,{view:i,press:p,shake:sm(seg(t,23.6,24.6))*(1-seg(t,27.1,27.3)),z:mix(1.12,1.0,sm(seg(t,T.hand,21.9)))+.10*sm(seg(t,25.9,27.4)),down:t>27.32});}
- else if(t<T.rev){const a=t-T.snap;full(st.shot,1.10-.05*Math.exp(-a*5)+.02*a);flash(a);}
+ else if(t<T.turn){const a=t-T.snap;full(st.shot,1.10-.05*Math.exp(-a*5)+.02*a);flash(a);}
+ else if(t<T.rev){full(await im('turn',t),zoomIn(t,T.turn,.03));snow(t);flash(t-T.turn+.22);}
  else{full(await im('rev',t),zoomIn(t,T.rev,.03));snow(t);}
  if(t<2.9){const q=back((t-.10)/.25,1.8)*(t>2.7?1-seg(t,2.7,2.9):1);if(q>.02&&t>.1){txt('PART 2',W/2,235,64,WH,{sc:q});txt('YOU CHOSE A',W/2,318,82,YE,{sc:q,rot:-.02});}}
  caps(t);};

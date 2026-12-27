@@ -34,8 +34,8 @@ C['off']=C['end']
 r_=np.random.default_rng(8)
 z=np.arange(N)/SR
 for q in(0,1):
-    w=rn(N);g=np.clip(1+lp(rn(N),.6)*260,.25,2.2);w=bp(w,180,620,1)*g+.35*bp(w,700,1500,1)*np.clip(1+lp(rn(N),.9)*200,0,2.4);bed[:,q]+=w*.050*np.interp(z,[0,3.9,4.1,8.4,8.6,12.0,12.3,17,21,27.3,27.45,28.7,29,D],[.5,.5,.8,.8,.4,.5,1.3,1.2,.8,.5,.05,.05,.9,.4])
-p=2*np.pi*52*z;m=np.sin(p)+.5*np.sin(2*p)+.25*np.sin(3*p+.5);bed+=(lp(m,190)*.036*np.interp(z,[0,12,12.4,17.4,17.8,27.3,27.45,28.7,29,D],[1,1,.35,.35,.8,1,.1,.1,.9,.7]))[:,None]
+    w=rn(N);g=np.clip(1+lp(rn(N),.6)*260,.25,2.2);w=bp(w,180,620,1)*g+.35*bp(w,700,1500,1)*np.clip(1+lp(rn(N),.9)*200,0,2.4);bed[:,q]+=w*.050*np.interp(z,[0,3.9,4.1,8.4,8.6,12.0,12.3,17,21,27.3,27.45,28.4,28.6,31.3,31.5,D],[.5,.5,.8,.8,.4,.5,1.3,1.2,.8,.5,.05,.05,.3,.2,.9,.4])
+p=2*np.pi*52*z;m=np.sin(p)+.5*np.sin(2*p)+.25*np.sin(3*p+.5);bed+=(lp(m,190)*.036*np.interp(z,[0,12,12.4,17.4,17.8,27.3,27.45,28.4,28.6,31.2,31.5,D],[1,1,.35,.35,.8,1,.1,.1,1,1.3,.9,.7]))[:,None]
 q=.25;k=0
 while q<D-.1:
     t=T(.09);x=(np.sin(2*np.pi*310*t)*np.exp(-t*70)+.6*bp(rn(len(t)),900,3200)*np.exp(-t*130));put(fx,x,q,.10,.4 if k%2 else -.4);put(fx,x,q+.085,.06,.4 if k%2 else -.4);q+=.92;k+=1
@@ -70,7 +70,13 @@ swell(C['ahead'],.5,.3);put(fx,boom(44,1.2),C['ahead'],.7);put(bed,glass(81,2.6,
 put(fx,boom(40,1.4),C['hand'],.75);heart(21.2,24.0,.62);heart(24.0,27.2,.46,1.15)
 for q in np.concatenate([np.arange(24.2,25.8,.12),np.arange(26.6,27.3,.075)]):t=T(.03);put(fx,(bp(rn(len(t)),700,4200)*np.exp(-t*220)+.6*np.sin(2*np.pi*r_.uniform(300,520)*t)*np.exp(-t*160)),q+r_.uniform(0,.03),.16,.3)
 swell(C['snap'],.7,.5);shutter(C['snap'])
-buzz(C['rev']+.25,.8);put(fx,boom(44,1.2),C['rev'],.6);swell(31.0,1.0,.25);put(fx,boom(36,2.0),32.0,.95);put(bed,glass(86,1.8,.3,.4),31.9,.015);put(bed,glass(87,1.8,.5,.4),31.9,.013);swell(C['end'],.6,.6)
+# the change: bones, a neck that keeps coming, a cluster that slides up with it
+for i,m in enumerate((38,44,45,51,57,58)):
+    d=C['rev']-C['turn'];t=T(d);f=440*2**((m-69)/12)*2**(np.clip((t-.9)/1.5,0,1)**2*7/12);x=sum(np.sin(2*np.pi*np.cumsum(f*k)/SR+i)/k**1.3 for k in range(1,9))*(.25+.75*(t/d)**1.5)*(1+.25*np.sin(2*np.pi*(6+i*.3)*t));put(bed,fade(lp(x,2600),.02),C['turn'],.040,(-.6,.6,-.2,.3,0,.1)[i])
+heart(C['turn']+.05,C['turn']+1.0,.42,1.1);breath(C['turn']+.1,1.0,.40)
+for q in np.concatenate([np.arange(C['turn']+.5,C['turn']+1.1,.11),np.arange(C['turn']+1.1,C['turn']+2.25,.055)]):t=T(.045);put(fx,(bp(rn(len(t)),500,4600)*np.exp(-t*170)+.8*np.sin(2*np.pi*r_.uniform(170,420)*t)*np.exp(-t*120)),q+r_.uniform(0,.03),r_.uniform(.18,.34),r_.uniform(-.4,.4))
+creak(C['turn']+1.2,.16,180,1.0,0);put(fx,boom(34,1.6),C['turn']+2.2,1.0);put(fx,clunk(),C['turn']+2.2,.7)
+buzz(C['rev']+.25,.8);put(fx,boom(44,1.2),C['rev'],.6);swell(33.6,1.0,.25);put(fx,boom(36,2.0),34.6,.95);put(bed,glass(86,1.8,.3,.4),34.5,.015);put(bed,glass(87,1.8,.5,.4),34.5,.013);swell(C['end'],.6,.6)
 n=int(1.5*SR);ir=np.stack([lp(rn(n),3400)*np.exp(-np.arange(n)/SR*4.6) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0));ir[:int(.016*SR)]=0
 def wet(B,g,cuts=()):
     y=np.stack([fftconvolve(B[:,c],ir[:,c])[:N] for c in(0,1)],1)
