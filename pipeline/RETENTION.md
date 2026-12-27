@@ -87,4 +87,4 @@ Measured on the user's screen recording of "Te despiertas en una sala con dos...
 
 ## The synthesized music is out (user, 2026-12-27)
 
-"Ya se lo que no me gusta. Es la musica." The scores drawn in code sound artificial. For "Under You" three sound versions were sent to compare: A recorded-sounding piano and strings, B an old summer record that dies when the shadow grips you, C no music. Whatever the user picks is the default from then on. Effects (water, steps, breath, hits) stay in code.
+"Ya se lo que no me gusta. Es la musica." The scores drawn in code sound artificial. For "Under You" three sound versions were sent to compare: A recorded-sounding piano and strings, B an old summer record that dies when the shadow grips you, C no music. Whatever the user picks is the default from then on. The same goes for the effects ("los sfx son medio raros tambien"): no more effects drawn in code. Use generated realistic sounds (eleven_text_to_sound_v3, one sound per prompt, 2 to 33 credits each), few of them, only where something is seen on screen. See under-you/poo_sfx.py and under-you/sound/.

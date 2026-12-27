@@ -118,7 +118,10 @@ def wet(B,g,cuts=()):
     y=np.stack([fftconvolve(B[:,c],ir[:,c])[:N] for c in(0,1)],1)
     for q in cuts:k=int(q*SR);y[k:k+int(.6*SR)]*=np.linspace(0,1,int(.6*SR))[:len(y)-k,None]
     return B+g*y
-bed=wet(bed,.35);fx=wet(fx,.28);mu=np.zeros((N,2))
+bed=wet(bed,.35);fx=wet(fx,.28)
+if os.environ.get('FX','real')=='real':   # recorded effects from poo_sfx.py
+    bed=sf.read('poo/amb.wav')[0][:N];fx=sf.read('poo/fxr.wav')[0][:N];bed=np.pad(bed,((0,N-len(bed)),(0,0)))*1.25;fx=np.pad(fx,((0,N-len(fx)),(0,0)));fx=fx+.12*np.stack([fftconvolve(fx[:,c],ir[:,c])[:N] for c in(0,1)],1)
+mu=np.zeros((N,2))
 if MUS.endswith('.wav'):
     x,_=sf.read(MUS);x=x if x.ndim==2 else np.stack([x,x],1);x=x[:N];mu[:len(x)]=x;mu/=np.sqrt((mu**2).mean());mu*=float(os.environ.get('MG','.05'))
 # ---- the voice: clean, and through the old microphone only when something is realized
