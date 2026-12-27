@@ -35,7 +35,7 @@ r_=np.random.default_rng(8)
 z=np.arange(N)/SR
 for q in(0,1):
     w=rn(N);g=np.clip(1+lp(rn(N),.6)*260,.25,2.2);w=bp(w,180,620,1)*g+.35*bp(w,700,1500,1)*np.clip(1+lp(rn(N),.9)*200,0,2.4);bed[:,q]+=w*.050*np.interp(z,[0,D],[.05,.05])
-p=2*np.pi*52*z;m=np.sin(p)+.5*np.sin(2*p)+.25*np.sin(3*p+.5);bed+=(lp(m,190)*.036*np.interp(z,[0,2.3,9.7,13,14,17.5,17.65,20,24,29.6,32,35,35.4,38.8,39.2,42.3,43.8,43.95,46.1,D],[.9,.6,.8,.35,.5,.9,1.6,1.1,1.0,1.2,1.5,1.6,.10,.08,.5,.9,1.0,1.7,2.0,1.6]))[:,None]
+p=2*np.pi*52*z;m=np.sin(p)+.5*np.sin(2*p)+.25*np.sin(3*p+.5);bed+=(lp(m,190)*.036*np.interp(z,[0,2.3,9.7,13,14,17.5,17.65,20,24,29.6,32,35,35.4,38.8,39.2,42.3,43.8,43.95,46.1,50.9,55.9,56.3,60.3,60.5,64,D],[.9,.6,.8,.35,.5,.9,1.6,1.1,1.0,1.2,1.5,1.6,.10,.08,.5,.9,1.0,1.7,2.0,1.5,1.3,.05,.03,.40,.9,1.1]))[:,None]
 def creak(t0,g,f=520,d=.55,pan=0):t=T(d);u=t/d;ph=np.cumsum(f*(1+.35*np.sin(np.pi*u))+30*np.sin(2*np.pi*17*t))/SR;x=(2*(ph%1)-1);x=bp(x,500,2600)*(.5+.5*np.sign(np.sin(2*np.pi*(38+20*u)*t)))*np.sin(np.pi*u)**1.2;put(fx,lp(x,3000),t0,g,pan)
 def swell(t1,d=.4,g=.4):t=T(d);put(bed,lp(rn(len(t)),1000)*(t/d)**3,t1-d,g)
 def buzz(t0,g=1):
@@ -54,7 +54,7 @@ def ding(t0,g=.3):put(fx,vib2(84,1.6),t0,g);put(fx,vib2(80,1.8),t0+.28,g*.9)
 def slide(t0,d,g=.2):x=bp(rn(int(d*SR)),180,1500,1);put(fx,fade(x*(1+.3*np.sin(2*np.pi*13*T(d))),.08),t0,g);put(fx,clunk(),t0+d-.03,g*1.3)
 # water: small slaps against the edge, for as long as you are in it
 for q in(0,1):
-    w=bp(rn(N),260,1500,1)*np.clip(1+lp(rn(N),1.1)*230,0,2.6);bed[:,q]+=w*.030*np.interp(z,[0,35.2,35.6,D],[1,1,.35,.30])
+    w=bp(rn(N),260,1500,1)*np.clip(1+lp(rn(N),1.1)*230,0,2.6);bed[:,q]+=w*.030*np.interp(z,[0,35.2,35.6,56.8,58,60.3,60.6,D],[1,1,.35,.30,.95,.95,.30,.25])
 def bows(L,g=.070):
     for a0,b0,ms in L:
         for i,m in enumerate(ms):put(bed,bow(m,b0-a0+.2,min(.35,(b0-a0)/4),.25,420),a0,g,(-.4,.4,0,.2)[i%4])
@@ -88,7 +88,24 @@ bows([(39.0,42.4,(38,44,45)),(42.4,43.85,(38,44))],.06);heart(40.6,43.8,.85,.75)
 put(fx,boom(33,2.4),43.9,1.35);under(43.8,2.2,.6)
 for i,m in enumerate((50,51,56,57,63)):put(bed,bow(m,3.5,.12,.1,1700),43.9,.036,(-.6,.6,-.2,.3,0)[i])
 for k in range(12):creak(44.0+k*.17,.05,430-k*18,.2,(-.5,.5)[k%2])
-put(fx,boom(30,1.6),46.12,1.5);put(fx,vib2(94,.9),46.12,.12);heart(44.6,47.4,.40,.8)
+put(fx,boom(30,1.6),46.12,1.5);put(fx,vib2(94,.9),46.12,.12);heart(44.6,54.6,.44,.75)
+def step(t0,g=.3,f=95,pan=0):t=T(.16);put(fx,np.sin(2*np.pi*f*t)*np.exp(-t*34)+.35*bp(rn(len(t)),300,2400)*np.exp(-t*70),t0,g,pan)
+bows([(47.2,50.6,(39,45,51)),(50.6,52.6,(41,47,53,54)),(52.6,55.9,(38,44,50))])
+t=T(.75);put(fx,bp(rn(len(t)),300,1800)*(t/.75)**2*np.clip((.75-t)/.05,0,1),51.0,.40);under(51.1,1.6,.6);step(51.75,.6,80,.3);step(51.9,.4,90,.3);breath(52.1,.8,.30)
+for k in range(14):creak(52.5+k*.23,.04,460-k*14,.2,(-.5,.1)[k%2])   # it scratches at the edge of the shade
+t=T(1.5);u=t/1.5;put(fx,bp(rn(len(t)),500,6000,1)*np.sin(np.pi*u**.6)**2*(.6+.4*np.sign(np.sin(2*np.pi*(30-14*u)*t))),55.85,.32);put(fx,boom(38,1.4),55.9,.8)
+for k,m in enumerate((74,71,67,62)):put(fx,vib2(m,1.2),56.0+k*.13,.05)
+# the pool comes back: birds, water, a major chord
+def chirp(t0,g,f=3200,pan=0):
+    for k in range(3):t=T(.09);put(fx,np.sin(2*np.pi*np.cumsum(f*(1+.25*np.sin(np.pi*t/.09)))/SR)*np.sin(np.pi*t/.09)**2,t0+k*.13,g,pan)
+for q,f,p_ in((57.9,3100,-.6),(58.7,3700,.5),(59.4,2900,-.3),(59.9,3500,.7)):chirp(q,.045,f,p_)
+splash(58.3,.16,.7,-.6);splash(59.5,.14,.7,.6)
+for i,m in enumerate((50,57,62,66,69)):put(bed,glass(m,3.0,.5,1.0),57.5,.022,(-.4,.4,-.1,.2,0)[i])
+# evening: crickets, your steps, and nothing beside them
+t=T(5.2);put(bed,np.sin(2*np.pi*4300*t)*(np.sin(2*np.pi*17*t)>0)*(np.sin(2*np.pi*1.4*t)>-.1)*env(t,.5,.3,5.2),60.4,.010)
+for k in range(6):step(60.75+k*.604,.32,95,(-.1,.1)[k%2])
+bows([(60.4,65.5,(38,45,50))],.055);bows([(63.9,65.5,(51,56))],.05);put(fx,boom(33,1.6),64.3,1.1)
+for i,m in enumerate((62,68)):put(bed,glass(m,1.6,.1,.6),64.3,.03,(-.4,.4)[i])
 n=int(1.5*SR);ir=np.stack([lp(rn(n),3400)*np.exp(-np.arange(n)/SR*4.6) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0));ir[:int(.016*SR)]=0
 def wet(B,g,cuts=()):
     y=np.stack([fftconvolve(B[:,c],ir[:,c])[:N] for c in(0,1)],1)
@@ -107,7 +124,7 @@ def oldmic(x,w,soft=0):   # the words stay clear because the dirt goes UNDER the
     for dl,g in((.0021,.34),(.0047,-.20)):k=int(dl*SR);y[k:]+=g*y[:-k]   # the small wooden box round the speaker
     return y
 
-WEAR={'8':.42,'10':.25,'18':.48};SOFT={'8':2,'10':2,'18':2.5};KEY={'18':.14}
+WEAR={'8':.42,'10':.25,'18':.48,'20':.22,'25':.40};SOFT={'8':2,'10':2,'18':2.5,'20':2,'25':2};KEY={'18':.14}
 v,_=sf.read('poo/voice.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];v=hp(v,75);v*=.115/np.sqrt((v[np.abs(v)>.01]**2).mean())
 v0=v.copy();om=np.zeros(N);ok=np.zeros(N);off=int(C['off']*SR)
 for ln,w in WEAR.items():
