@@ -72,3 +72,11 @@ Contact sheet of the first 12 s at 2 fps (no black or static stretch), YAVG per 
 ## Titles (2026-12-26)
 YouTube: "The Watcher/Onlooker [House Listing]" had 11 views after 15 h; the three before it, titled with a hook, had about 1000 or more ("If he reaches your stop, don't ____" 1226). Not proof (Christmas night, scheduled upload), but titles are now a hook line with #shorts, never a series name in brackets. On 12-26 at about 11 AM NY the title was changed to "He's in every photo of this house. 📺 #shorts": check whether views move.
 Same video on Instagram: skip rate 38% (The Fire Went Out 47%) but 15 s average watch (29 s): the opening holds, the middle loses people.
+
+## The reference look (2026-12-27, user: "las animaciones de paralisisaldormir estan a otro nivel")
+Measured on the user's screen recording of "Te despiertas en una sala con dos..." (116 s, 61.4K likes, 2K comments, 641 reposts, 1.7K shares, 5.1K saves):
+- 3D that looks code-made: simple bodies, but every surface has a texture (concrete, knit, beard hairs, wrinkles), one motivated light, blurred background.
+- At least 22 hard cuts in 116 s; close-ups of objects (hand, lock, numbers) between the faces. Faces act: brows, blinks, tears, mouth.
+- Colour tells the story: red = somebody lied, cold green = calm. A number on the wall counts down (12, 11...).
+- Captions word by word at the top, current word white, old words grey, key words in a black box. A/B as two picture tiles over the running scene.
+- Our answer: pipeline/film3d/quality-test (physical materials, sculpted head, strand hair, shadows, depth of field, grade). Don't copy their story, characters or look.
