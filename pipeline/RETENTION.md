@@ -73,3 +73,8 @@ Contact sheet of the first 12 s at 2 fps (no black or static stretch), YAVG per 
 - NEW LEAK, REPEATED BEATS: The House Was Cheap loses 43% -> 28% in 4-8 s while three photos show the same reveal ("He's in the yard / kitchen / behind the lamp", same pose, plain view). RULE: in 4-10 s each beat escalates (closer, bigger, new fact); no list of three equal reveals.
 - YouTube curve of The Fire Went Out (584 analytics views): all the loss is in 2-10 s (watch ratio 168% -> 108%), then nearly flat to the end. Same lesson as TikTok: fix the opening, not the build-up.
 - Standalone vs A/B (full test review in stories.md): TikTok full watch 1.5-4.6% -> 10-18%, IG skip 48-64% -> 36-47%. Keep closed stories.
+
+## What the 2026-12-27 reading adds (The Empty Chair, TikTok, a hint until reach arrives)
+- 63% at 3 s, 43% at 10 s, 24% at 30 s: all three targets met for the first time. Raise them: 3 s >= 65, 10 s >= 45, 30 s >= 25.
+- NEW LEAK, THE EMPTY BEAT: "You turn around. / Nobody." over a still empty chair for ~2.5 s loses 7 points in one second (6-7 s). A beat whose answer is "nothing" must still change something on screen.
+- NEW LEAK, THE EARLY FULL REVEAL: the creature's whole face at 17.5-19 s (55% of the film) is followed by 37% -> 30% in three seconds. Once the mystery is fully seen, people go. RULE: reveal in stages and keep the full face for P in the last third.
