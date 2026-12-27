@@ -84,3 +84,7 @@ Measured on the user's screen recording of "Te despiertas en una sala con dos...
 ## No awkward pauses (user, 2026-12-27)
 
 "Hay pausas incomodas": in "Under You" v2 the voice stopped for 1 to 2 s while nothing new happened. Rule: between lines leave at most about 0.4 s. A longer silence is allowed only while something happens on screen (the shadow opens its arms, the chase, it dissolves). Before sending a film, print the gaps between the voice lines and cut the dead air next to the picture cuts (pipeline/film3d/under-you/poo_map.py does it for picture, voice and sound together).
+
+## The synthesized music is out (user, 2026-12-27)
+
+"Ya se lo que no me gusta. Es la musica." The scores drawn in code sound artificial. For "Under You" three sound versions were sent to compare: A recorded-sounding piano and strings, B an old summer record that dies when the shadow grips you, C no music. Whatever the user picks is the default from then on. Effects (water, steps, breath, hits) stay in code.
