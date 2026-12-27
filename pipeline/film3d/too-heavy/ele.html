@@ -8,7 +8,7 @@ const cl=(v,a=0,c=1)=>Math.max(a,Math.min(c,v)),sm=v=>{v=cl(v);return v*v*(3-2*v
 const cache=new Map();async function im(n,t){const s=SHOT[n],N=Math.ceil((s.b-s.a)*s.fps),k=Math.max(0,Math.min(N-1,Math.floor((t-s.a)*s.fps+1e-4))),u='/ele/seq/'+n+'_'+String(k).padStart(4,'0')+'.jpg';if(cache.has(u))return cache.get(u);const i=new Image();i.src=u;try{await i.decode();}catch(e){console.error('missing '+u);return null;}if(cache.size>30)cache.delete(cache.keys().next().value);cache.set(u,i);return i;}
 function full(i,z=1,dx=0,dy=0){if(!i)return;b.imageSmoothingQuality='high';b.drawImage(i,W/2-W*z/2+dx,H/2-H*z/2+dy,W*z,H*z);}
 function txt(s,x,y,z,col,o={}){b.save();b.translate(x,y);b.rotate(o.rot||0);b.scale(o.sc??1,o.sc??1);b.font=`${z}px TO`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.strokeStyle=INK;b.lineWidth=z*.25;b.strokeText(s,0,0);b.fillStyle=col;b.fillText(s,0,0);b.restore();}
-const HOT={'1a':['ALONE'],'1b':['TOO','HEAVY.'],'2b':['STILL'],'3':['STAIRS.'],'4b':['FIRST.'],'4c':['NOBODY'],'5b':['WAITING'],'6b':['YOUR'],'6d':['STOPS.'],'7c':['LOCK'],'8a':['SCALE.'],'8b':['NOT'],'9a':['GOT','OFF...'],'9b':['YOUR','FLOOR.']},BIG=['1b','9b'],RED=['1b','2b','8b','9b'],Y0={'1b':1290};
+const HOT={'1a':['ALONE'],'1b':['TOO','HEAVY.'],'2b':['STILL'],'3':['STAIRS.'],'4b':['FIRST.'],'5b':['WAITING'],'6b':['YOUR'],'6d':['STOPS.'],'7c':['LOCK'],'8a':['SCALE.'],'8b':['NOT'],'9a':['GOT','OFF...'],'9b':['YOUR','FLOOR.'],'10a':['BACK.'],'10c':['SO','DOES','IT.'],'11b':['JUMP','OUT.'],'12a':['STILL'],'12b':['GOOD.'],'13b':['JUST','YOU.'],'14b':['SOMEONE','ELSE']},BIG=['1b','9b','12b'],RED=['1b','2b','8b','9b','10c','14b'],Y0={'1b':1500};
 const CUT=Object.values(T);
 function caps(t){for(const k in LN){const l=LN[k];const nx=Object.values(LN).filter(q=>q.s>l.s).sort((p,q)=>p.s-q.s)[0];let E=l.e+.35;if(nx)E=Math.min(E,Math.max(nx.w[0][1]-.06,l.w.at(-1)[1]+.25));for(const c of CUT)if(c>l.w.at(-1)[1]+.35)E=Math.min(E,c);const s0=l.w[0][1]-.05;if(t<s0||t>=E)continue;
   
@@ -37,11 +37,12 @@ function snow(t){for(let k=0;k<95;k++){const r=2+5*hr(k),v=110+150*hr(k+50),x=((
 
 const N=Object.keys(SHOT);
 window.draw=async t=>{b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.fillStyle='#000';b.fillRect(0,0,W,H);
- if(t<52.45){const n=N.find(n=>t>=SHOT[n].a&&t<SHOT[n].b)||'last';let z=n=='cab'?1:zoomIn(t,SHOT[n].a,.025),dx=0,dy=0;
-  if(n=='run'){dy=14*Math.sin(t*19);dx=8*Math.sin(t*9.5);}
-  if(n=='scale'&&t>44.05&&t<46.2){const k=5*seg(t,44.6,46.1);dx=k*Math.sin(t*91);dy=k*Math.sin(t*77);z*=1.01;}
-  if(n=='four'&&t>29.9&&t<30.3)dy=-10*Math.exp(-(t-29.9)*12)*Math.sin((t-29.9)*40);
-  if(n=='last'&&t>49.9)z*=1+.05*seg(t,49.9,52.45);
-  full(await im(n,t),z*(dx||dy?1.02:1),dx,dy);}
+ {const n=N.find(n=>t>=SHOT[n].a&&t<SHOT[n].b)||'down';let z=n=='cab'?1:zoomIn(t,SHOT[n].a,.025),dx=0,dy=0;
+  if(n=='scale'&&t>31.3&&t<33.1){const k=5*seg(t,31.6,33);dx=k*Math.sin(t*91);dy=k*Math.sin(t*77);z*=1.01;}
+  if(n=='four'&&t>20.4&&t<20.8)dy=-10*Math.exp(-(t-20.4)*12)*Math.sin((t-20.4)*40);
+  if(n=='inn'&&t>43.75&&t<44.3)dy=22*Math.exp(-(t-43.75)*9)*Math.sin((t-43.75)*42);
+  if(n=='jump'&&t>48.7&&t<49.1)dy=12*Math.exp(-(t-48.7)*12)*Math.sin((t-48.7)*50);
+  if(n=='last'&&t>36.3)z*=1+.05*seg(t,36.3,38.7);
+  full(await im(n,t),z*(dx||dy?1.03:1),dx,dy);}
  caps(t);};
 window.ready=true;</script>

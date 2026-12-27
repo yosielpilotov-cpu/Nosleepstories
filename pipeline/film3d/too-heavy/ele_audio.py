@@ -34,8 +34,8 @@ C['off']=C['end']
 r_=np.random.default_rng(8)
 z=np.arange(N)/SR
 for q in(0,1):
-    w=rn(N);g=np.clip(1+lp(rn(N),.6)*260,.25,2.2);w=bp(w,180,620,1)*g+.35*bp(w,700,1500,1)*np.clip(1+lp(rn(N),.9)*200,0,2.4);bed[:,q]+=w*.050*np.interp(z,[0,29.8,29.95,33.4,35.5,40.6,D],[.16,.16,.03,.03,.10,.12,.14])
-p=2*np.pi*52*z;m=np.sin(p)+.5*np.sin(2*p)+.25*np.sin(3*p+.5);bed+=(lp(m,190)*.036*np.interp(z,[0,8.6,18,29.8,29.92,33,35.5,38.9,41,44,46.2,46.35,48,D],[.9,.8,1.0,1.25,.0,.05,.35,.6,.5,.8,1.4,.3,.9,1.5]))[:,None]
+    w=rn(N);g=np.clip(1+lp(rn(N),.6)*260,.25,2.2);w=bp(w,180,620,1)*g+.35*bp(w,700,1500,1)*np.clip(1+lp(rn(N),.9)*200,0,2.4);bed[:,q]+=w*.050*np.interp(z,[0,20.35,20.45,23.2,24.7,43.7,44,D],[.16,.16,.03,.03,.10,.10,.16,.16])
+p=2*np.pi*52*z;m=np.sin(p)+.5*np.sin(2*p)+.25*np.sin(3*p+.5);bed+=(lp(m,190)*.036*np.interp(z,[0,8,13,20.3,20.42,23,24.7,27.4,29,31,33.1,33.2,34.7,38.6,38.7,43.7,43.8,48.6,49,52,53,56.8,57,D],[.9,.8,1.0,1.25,0,.05,.35,.6,.5,.8,1.4,.3,.9,1.5,.7,1.0,1.4,1.4,.6,.25,.12,.12,.9,1.2]))[:,None]
 def creak(t0,g,f=520,d=.55,pan=0):t=T(d);u=t/d;ph=np.cumsum(f*(1+.35*np.sin(np.pi*u))+30*np.sin(2*np.pi*17*t))/SR;x=(2*(ph%1)-1);x=bp(x,500,2600)*(.5+.5*np.sign(np.sin(2*np.pi*(38+20*u)*t)))*np.sin(np.pi*u)**1.2;put(fx,lp(x,3000),t0,g,pan)
 def swell(t1,d=.4,g=.4):t=T(d);put(bed,lp(rn(len(t)),1000)*(t/d)**3,t1-d,g)
 def buzz(t0,g=1):
@@ -52,45 +52,66 @@ def beep(m=81,d=.40):t=T(d);f=hz(m);x=np.sin(2*np.pi*f*t)+.45*np.sin(4*np.pi*f*t
 def step(t0,g=.3,f=95,pan=0):t=T(.16);put(fx,np.sin(2*np.pi*f*t)*np.exp(-t*34)+.35*bp(rn(len(t)),300,2400)*np.exp(-t*70),t0,g,pan)
 def ding(t0,g=.3):put(fx,vib2(84,1.6),t0,g);put(fx,vib2(80,1.8),t0+.28,g*.9)
 def slide(t0,d,g=.2):x=bp(rn(int(d*SR)),180,1500,1);put(fx,fade(x*(1+.3*np.sin(2*np.pi*13*T(d))),.08),t0,g);put(fx,clunk(),t0+d-.03,g*1.3)
-for q in np.arange(0,29.7,.74):
-    if 8.6<=q<11.9 or 22.7<=q<27.3:g,c=.055,650
-    elif 11.9<=q<13.1:g,c=.09,750
-    elif 13.1<=q<13.9:g,c=.17,2200
+for q in np.arange(0,60.9,.74):
+    if 20.3<q<43.8 or 51.9<q<56.8:continue
+    if 8<=q<9.7:g,c=.06,650
+    elif 9.7<=q<10.35 or 16<=q<18.6:g,c=.10,800
+    elif 48.7<=q<50.6:g,c=.085,750
+    elif 50.6<=q<52:g,c=.045,520
     elif q<2:g,c=.22,5200
-    elif q<4:g,c=.26,7000
-    else:g,c=.21,4800
+    elif q<3.9:g,c=.26,7000
+    elif q>43:g,c=.22,5200
+    else:g,c=.20,4800
     if any(a(k)-.25<q+.2<b(k)+.05 for k in LN):g*=.50
     put(fx,lp(beep(),c),q,g)
+def bows(L,g=.070):
+    for a0,b0,ms in L:
+        for i,m in enumerate(ms):put(bed,bow(m,b0-a0+.2,min(.35,(b0-a0)/4),.25,420),a0,g,(-.4,.4,0,.2)[i])
 put(fx,boom(40,1.2),0,.7);creak(.5,.10,170,.8);creak(2.7,.09,150,.8)
-for k in range(4):step(4.15+k*.40,.30)
-creak(4.95,.12,220,.6);put(fx,boom(42,1.0),6.45,.55)
-for k in range(8):step(8.75+k*.425,.34,110 if k%2 else 90,(-.2,.2)[k%2])
-ding(12.45,.20);slide(13.1,1.0);creak(14.3,.10,160,.9);creak(16.9,.12,140,1.0)
-slide(19.6,.55,.25);put(fx,clunk(),20.15,.9);slide(20.35,.22,.4);put(fx,boom(40,1.4),20.5,.9)
-for k in range(7):step(22.75+k*.161,.40,110 if k%2 else 90,(-.2,.2)[k%2])
-breath(24.9,.8,.30);breath(26.4,.8,.30);ding(26.9,.20);slide(27.3,1.3)
-st=[(0,4,(38,45)),(4,8.6,(38,44)),(8.6,11.9,(36,43)),(11.9,18,(38,44,50)),(18,22.7,(39,45,51)),(22.7,29.9,(40,46,52,53))]
-for a0,b0,ms in st:
-    for i,m in enumerate(ms):put(bed,bow(m,b0-a0+(.25 if b0<29 else 0),.35,.30 if b0<29 else .01,420),a0,.050 if a0==18 else .070,(-.4,.4,0,.2)[i])
+for k in range(4):step(4.05+k*.37,.30)
+creak(4.8,.12,220,.6);put(fx,boom(42,1.0),6.15,.55)
+for k in range(7):step(8.05+k*.227,.36,110 if k%2 else 90,(-.2,.2)[k%2])
+ding(9.9,.20);slide(10.35,.6);creak(11.4,.11,150,1.0)
+slide(13.45,.40,.25);put(fx,clunk(),13.85,.9);slide(14.05,.17,.4);put(fx,boom(40,1.4),14.2,.9)
+breath(16.9,.7,.28);ding(18.3,.20);slide(18.6,.8)
+bows([(0,3.9,(38,45)),(3.9,8,(38,44)),(8,9.7,(36,43)),(9.7,12.9,(38,44,50))]);bows([(12.9,16,(39,45,51))],.050);bows([(16,20.15,(40,46,52,53))])
 # it stops. The cable jumps, and the boards take the weight
-t=T(1.1);put(fx,np.sin(2*np.pi*np.cumsum(70+45*np.exp(-t*5)*np.cos(t*17*1.0))/SR)*np.exp(-t*3.6),29.92,.5);creak(29.95,.14,330,.7)
-for q,g in((32.12,.85),(32.88,1.0)):put(fx,boom(30,.9),q,g*.75);creak(q+.03,.17*g,120,.75,.1)
-breath(33.55,1.2,.40)
-step(35.55,.25);step(35.85,.25);slide(36.1,.65,.12);put(fx,clunk(),36.78,.9);put(fx,clunk(),38.12,.8);put(fx,click(),38.17,.8)
-creak(38.95,.22,105,.95,.4);t=T(.8);put(fx,lp(rn(len(t)),420)*np.sin(np.pi*t/.8)**2,38.95,.9,.4);put(fx,boom(32,.9),39.05,.6,.4)
-for a0,b0,ms in((38.9,40.75,(38,44)),(40.7,44.0,(38,45)),(47.8,52.42,(38,44,50,51))):
-    for i,m in enumerate(ms):put(bed,bow(m,b0-a0,.5,.25 if b0<52 else .02,420),a0,.070,(-.4,.4,0,.2)[i])
-step(42.55,.35,120,-.2);step(43.08,.35,120,.2)
-for q in np.arange(43.1,43.35,.05):put(fx,click(),q,.25)
-put(fx,vib2(88,.3),43.38,.14)
-q=44.05
-while q<46.1:u=(q-44.05)/2.05;put(fx,vib2(76+16*u,.10),q,.10+.07*u);put(fx,click(),q,.2);q+=.12-.075*u
-t=T(2.05);u=t/2.05;put(fx,np.sin(2*np.pi*np.cumsum(55+95*u**2)/SR)*u**1.5+.4*lp(rn(len(t)),500)*u**2,44.05,.55);creak(45.0,.18,140,1.05)
-put(fx,lp(beep(81,.8),6000),46.12,.20);put(fx,boom(36,1.8),46.12,1.0)
-heart(47.8,52.3,.72)
-for i,m in enumerate((50,56,57,62,63)):put(bed,bow(m,2.5,.9,.01,1500),49.92,.034,(-.6,.6,-.2,.3,0)[i])
-for k in range(8):creak(49.95+k*.2,.055,430-k*22,.20,(-.5,.5)[k%2])
-breath(51.0,1.35,.55);swell(52.42,1.2,.8);put(fx,boom(34,.3),52.40,1.1)
+t=T(1.1);put(fx,np.sin(2*np.pi*np.cumsum(70+45*np.exp(-t*5)*np.cos(t*17*1.0))/SR)*np.exp(-t*3.6),20.42,.5);creak(20.45,.14,330,.7)
+for q,g in((22.18,.85),(22.74,1.0)):put(fx,boom(30,.9),q,g*.75);creak(q+.03,.17*g,120,.42,.1)
+breath(23.2,.9,.36)
+step(24.75,.25);step(25.0,.25);slide(25.0,.55,.12);put(fx,clunk(),25.58,.9);put(fx,clunk(),26.88,.8);put(fx,click(),26.93,.8)
+creak(27.4,.22,105,.95,.4);t=T(.8);put(fx,lp(rn(len(t)),420)*np.sin(np.pi*t/.8)**2,27.4,.9,.4);put(fx,boom(32,.9),27.5,.6,.4)
+bows([(27.4,28.7,(38,44)),(28.7,31.3,(38,45)),(34.7,38.6,(38,44,50,51))])
+step(30.1,.35,120,-.2);step(30.46,.35,120,.2);put(fx,vib2(88,.3),30.68,.14)
+def climb(q0,q1):
+    q=q0;d=q1-q0
+    while q<q1:u=(q-q0)/d;put(fx,vib2(76+16*u,.10),q,.10+.07*u);put(fx,click(),q,.2);q+=.12-.075*u
+    t=T(d);u=t/d;put(fx,np.sin(2*np.pi*np.cumsum(55+95*u**2)/SR)*u**1.5+.4*lp(rn(len(t)),500)*u**2,q0,.55);creak(q0+.85,.18,140,1.0)
+climb(31.3,33.0);put(fx,lp(beep(81,.7),6000),33.02,.20);put(fx,boom(36,1.8),33.02,1.0)
+heart(34.7,38.5,.72)
+for i,m in enumerate((50,56,57,62,63)):put(bed,bow(m,2.3,.9,.05,1500),36.35,.034,(-.6,.6,-.2,.3,0)[i])
+for k in range(8):creak(36.35+k*.2,.055,430-k*22,.20,(-.5,.5)[k%2])
+breath(37.3,1.3,.50)
+# back to the elevator: your steps, and after each of them a heavier one
+for k in range(5):step(38.85+k*.50,.30);put(fx,boom(30,.5),39.10+k*.50,.28+.07*k);creak(39.12+k*.50,.05+.012*k,120,.25,-.2)
+for q in(39.55,40.35):put(fx,clunk(),q,.6);put(fx,click(),q,.6)
+bows([(38.7,41.3,(39,45,51)),(41.3,43.7,(40,46)),(43.8,46,(40,46,52,53)),(46,48.55,(41,47,53,54))])
+for k in range(3):step(41.45+k*.30,.30)
+put(fx,vib2(88,.3),41.72,.10);creak(42.9,.14,200,.7)
+put(fx,boom(34,1.6),43.75,1.25);put(fx,clunk(),43.75,1.0);creak(43.8,.24,130,1.0)
+slide(46.3,1.7,.20);heart(46.0,48.4,.45,.8)
+t=T(.75);put(fx,bp(rn(len(t)),300,1800)*(t/.75)**2,47.85,.35)
+for k in range(3):step(48.0+k*.22,.45)
+slide(48.5,.22,.45);put(fx,boom(38,1.6),48.72,1.2);put(fx,clunk(),48.72,1.1)
+for q in(49.15,49.45):put(fx,boom(46,.4),q,.45)      # something hits the doors, from inside
+breath(49.0,1.0,.34);breath(50.6,1.2,.30)
+t=T(2.2);put(fx,lp(np.sin(2*np.pi*np.cumsum(88-10*t)/SR)+.4*np.sin(4*np.pi*np.cumsum(88-10*t)/SR),400)*env(t,.3,1.0,2.2),50.9,.16)
+for q in(51.2,51.8,52.4):put(fx,vib2(84,.5),q,.07)
+# home, quiet, a major chord for once
+step(53.75,.35,120,-.2);step(54.2,.35,120,.2);put(fx,vib2(88,.4),54.75,.14)
+for i,m in enumerate((50,57,62,66)):put(bed,glass(m,3.6,.6,1.2),53.1,.020,(-.4,.4,-.1,.2)[i])
+# and downstairs
+put(fx,boom(40,.8),56.9,.45);creak(57.3,.10,170,.8);bows([(56.9,60.75,(38,45,51))]);creak(59.6,.11,150,.8)
 n=int(1.5*SR);ir=np.stack([lp(rn(n),3400)*np.exp(-np.arange(n)/SR*4.6) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0));ir[:int(.016*SR)]=0
 def wet(B,g,cuts=()):
     y=np.stack([fftconvolve(B[:,c],ir[:,c])[:N] for c in(0,1)],1)
@@ -109,7 +130,7 @@ def oldmic(x,w,soft=0):   # the words stay clear because the dirt goes UNDER the
     for dl,g in((.0021,.34),(.0047,-.20)):k=int(dl*SR);y[k:]+=g*y[:-k]   # the small wooden box round the speaker
     return y
 
-WEAR={'2b':.35,'8b':.60,'9a':.55,'9b':.65};SOFT={'8b':2,'9a':2,'9b':2.5};KEY={'9b':.16}
+WEAR={'2b':.35,'8b':.60,'9a':.55,'9b':.65,'10c':.45,'14b':.45};SOFT={'8b':2,'9a':2,'9b':2.5};KEY={'9b':.16}
 v,_=sf.read('ele/voice.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];v=hp(v,75);v*=.115/np.sqrt((v[np.abs(v)>.01]**2).mean())
 v0=v.copy();om=np.zeros(N);ok=np.zeros(N);off=int(C['off']*SR)
 for ln,w in WEAR.items():
