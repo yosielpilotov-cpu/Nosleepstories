@@ -80,3 +80,7 @@ Measured on the user's screen recording of "Te despiertas en una sala con dos...
 - Colour tells the story: red = somebody lied, cold green = calm. A number on the wall counts down (12, 11...).
 - Captions word by word at the top, current word white, old words grey, key words in a black box. A/B as two picture tiles over the running scene.
 - Our answer: pipeline/film3d/quality-test (physical materials, sculpted head, strand hair, shadows, depth of field, grade). Don't copy their story, characters or look.
+
+## No awkward pauses (user, 2026-12-27)
+
+"Hay pausas incomodas": in "Under You" v2 the voice stopped for 1 to 2 s while nothing new happened. Rule: between lines leave at most about 0.4 s. A longer silence is allowed only while something happens on screen (the shadow opens its arms, the chase, it dissolves). Before sending a film, print the gaps between the voice lines and cut the dead air next to the picture cuts (pipeline/film3d/under-you/poo_map.py does it for picture, voice and sound together).

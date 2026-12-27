@@ -9,7 +9,7 @@ const cache=new Map();async function im(n,t){const s=SHOT[n],N=Math.ceil((s.b-s.
 function full(i,z=1,dx=0,dy=0){if(!i)return;b.imageSmoothingQuality='high';b.drawImage(i,W/2-W*z/2+dx,H/2-H*z/2+dy,W*z,H*z);}
 function txt(s,x,y,z,col,o={}){b.save();b.translate(x,y);b.rotate(o.rot||0);b.scale(o.sc??1,o.sc??1);b.font=`${z}px TO`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.strokeStyle=INK;b.lineWidth=z*.25;b.strokeText(s,0,0);b.fillStyle=col;b.fillText(s,0,0);b.restore();}
 const HOT={'1':['UNDER','YOU.'],'2':['ONLY','ONE'],'4':['NOBODY'],'6':['SHADOW.'],'8':['DOESN\'T.'],'10':['MOVES'],'11':['STILL...'],'12':['PUSH'],'13':['BALL.'],'14':['SWIM.'],'16':['SAFE.'],'17':['NOBODY'],'18':['STILL','UNDER','YOU.'],'19':['UMBRELLA.'],'20':['SUN.'],'21':['SHADE.'],'22':["CAN'T"],'23':['GONE.'],'24':['LOOKS','UP.'],'25':['NEVER','SHADOW']},BIG=['8','14'],RED=['1','8','10','18','25'],Y0={'1':420};
-const CUT=Object.values(T);
+const MP=await fetch('/poo/map.json').then(r=>r.json());const src=t=>{for(const [a,c,k,q] of MP.S)if(t<q+(c-a)/k)return a+Math.max(0,t-q)*k;return 65.59;},inv=t=>{for(const [a,c,k,q] of MP.S){if(t<a)return q;if(t<=c)return q+(t-a)/k;}return MP.dur;};const CUT=Object.values(T).map(inv);
 function caps(t){for(const k in LN){const l=LN[k];const nx=Object.values(LN).filter(q=>q.s>l.s).sort((p,q)=>p.s-q.s)[0];let E=l.e+.35;if(nx)E=Math.min(E,Math.max(nx.w[0][1]-.06,l.w.at(-1)[1]+.25));for(const c of CUT)if(c>l.w.at(-1)[1]+.35)E=Math.min(E,c);const s0=l.w[0][1]-.05;if(t<s0||t>=E)continue;
   
   const big=BIG.includes(k);let Z=big?124:98;const rows=[[]];let n=0;for(const [q,s] of l.w){const u=q.toUpperCase();if(n+u.length>(big?12:18)&&n){rows.push([]);n=0;}rows.at(-1).push([u,s]);n+=u.length+1;}
@@ -17,7 +17,7 @@ function caps(t){for(const k in LN){const l=LN[k];const nx=Object.values(LN).fil
 const zoomIn=(t,a,g=.05)=>1+g*Math.exp(-(t-a)*9);
 
 const N=Object.keys(SHOT);
-window.draw=async t=>{b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.fillStyle='#000';b.fillRect(0,0,W,H);
+window.draw=async t0=>{const t=src(t0);b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.fillStyle='#000';b.fillRect(0,0,W,H);
  {const n=N.find(n=>t>=SHOT[n].a&&t<SHOT[n].b)||'end';let z=n=='hook'?1:zoomIn(t,SHOT[n].a,.025),dx=0,dy=0;
   if(n=='arm'&&t>17.6&&t<18.6){const k=9*Math.exp(-(t-17.6)*3.5);dx=k*Math.sin(t*83);dy=k*Math.sin(t*71);z*=1.012;}
   if(n=='end'&&t>43.9&&t<45){const k=7*Math.exp(-(t-43.9)*3.5);dx=k*Math.sin(t*83);dy=k*Math.sin(t*71);z*=1.01;}
@@ -25,5 +25,5 @@ window.draw=async t=>{b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompos
   if(n=='swim'){dx=4*Math.sin(t*17);dy=5*Math.sin(t*21);z*=1.015;}
   full(await im(n,t),z,dx,dy);
   if(n=='walk'){b.globalCompositeOperation='multiply';const g=b.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ffb890');g.addColorStop(.45,'#ffcda4');g.addColorStop(1,'#fabf9c');b.fillStyle=g;b.fillRect(0,0,W,H);b.globalCompositeOperation='source-over';if(t>65.35){b.fillStyle='rgba(0,0,0,'+seg(t,65.35,65.55)+')';b.fillRect(0,0,W,H);}}}
- caps(t);};
+ caps(t0);};
 window.ready=true;</script>

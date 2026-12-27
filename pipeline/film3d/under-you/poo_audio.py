@@ -7,7 +7,11 @@ tvb=np.zeros(N+SR*2);bed=np.zeros((N,2));fx=np.zeros((N,2));T=lambda d:np.arange
 def bp(x,l,h,o=2):return sosfilt(butter(o,[l,h],'band',fs=SR,output='sos'),x)
 def lp(x,f,o=2):return sosfilt(butter(o,f,'low',fs=SR,output='sos'),x)
 def hp(x,f,o=2):return sosfilt(butter(o,f,'high',fs=SR,output='sos'),x)
-def put(B,x,t,g=1,pan=0):
+import sys;sys.path.insert(0,'film');from poo_map import inv,src,gone
+def put(B,x,t,g=1,pan=0,raw=0):
+    if not raw:
+        if gone(t) and len(x)<SR:return
+        t=inv(t)
     i=int(t*SR)
     if i<0:x=x[-i:];i=0
     if B.ndim==1:x=x[:max(0,len(B)-i)];B[i:i+len(x)]+=x*g;return
@@ -30,12 +34,12 @@ def shot(t0,d=.24,g=.5):
 
 
 def vib2(m,d=1.6,g=1):t=T(d);f=hz(m);return g*(np.sin(2*np.pi*f*t)*np.exp(-t*3)+.35*np.sin(2*np.pi*3*f*t)*np.exp(-t*8))*np.clip(t/.002,0,1)*np.clip((d-t)/.05,0,1)
-C['off']=C['end']
+C={k:inv(v) for k,v in C.items()};C['off']=D
 r_=np.random.default_rng(8)
-z=np.arange(N)/SR
+z=np.arange(N)/SR;zq=np.linspace(0,D,4000);zs=np.interp(z,zq,[src(q) for q in zq])
 for q in(0,1):
-    w=rn(N);g=np.clip(1+lp(rn(N),.6)*260,.25,2.2);w=bp(w,180,620,1)*g+.35*bp(w,700,1500,1)*np.clip(1+lp(rn(N),.9)*200,0,2.4);bed[:,q]+=w*.050*np.interp(z,[0,D],[.05,.05])
-p=2*np.pi*52*z;m=np.sin(p)+.5*np.sin(2*p)+.25*np.sin(3*p+.5);bed+=(lp(m,190)*.036*np.interp(z,[0,2.3,9.7,13,14,17.5,17.65,20,24,29.6,32,35,35.4,38.8,39.2,42.3,43.8,43.95,46.1,50.9,55.9,56.3,60.3,60.5,64,D],[.9,.6,.8,.35,.5,.9,1.6,1.1,1.0,1.2,1.5,1.6,.10,.08,.5,.9,1.0,1.7,2.0,1.5,1.3,.05,.03,.40,.9,1.1]))[:,None]
+    w=rn(N);g=np.clip(1+lp(rn(N),.6)*260,.25,2.2);w=bp(w,180,620,1)*g+.35*bp(w,700,1500,1)*np.clip(1+lp(rn(N),.9)*200,0,2.4);bed[:,q]+=w*.050*np.interp(zs,[0,66],[.05,.05])
+p=2*np.pi*52*z;m=np.sin(p)+.5*np.sin(2*p)+.25*np.sin(3*p+.5);bed+=(lp(m,190)*.036*np.interp(zs,[0,2.3,9.7,13,14,17.5,17.65,20,24,29.6,32,35,35.4,38.8,39.2,42.3,43.8,43.95,46.1,50.9,55.9,56.3,60.3,60.5,64,66],[.9,.6,.8,.35,.5,.9,1.6,1.1,1.0,1.2,1.5,1.6,.10,.08,.5,.9,1.0,1.7,2.0,1.5,1.3,.05,.03,.40,.9,1.1]))[:,None]
 def creak(t0,g,f=520,d=.55,pan=0):t=T(d);u=t/d;ph=np.cumsum(f*(1+.35*np.sin(np.pi*u))+30*np.sin(2*np.pi*17*t))/SR;x=(2*(ph%1)-1);x=bp(x,500,2600)*(.5+.5*np.sign(np.sin(2*np.pi*(38+20*u)*t)))*np.sin(np.pi*u)**1.2;put(fx,lp(x,3000),t0,g,pan)
 def swell(t1,d=.4,g=.4):t=T(d);put(bed,lp(rn(len(t)),1000)*(t/d)**3,t1-d,g)
 def buzz(t0,g=1):
@@ -43,9 +47,9 @@ def buzz(t0,g=1):
     put(fx,vib2(88,.5),t0+.02,.13*g);put(fx,vib2(93,.7),t0+.12,.13*g)
 def breath(t0,d,g):t=T(d);u=t/d;x=bp(rn(len(t)),110,420)*1.6+bp(rn(len(t)),500,1300)*.45;put(bed,x*(np.sin(np.pi*np.clip(u/.45,0,1))**2+.80*np.sin(np.pi*np.clip((u-.52)/.48,0,1))**1.5),t0,g)
 def heart(a0,b0,st,g=1):
-    q=a0
+    q=inv(a0);b0=inv(b0)
     while q<b0:
-        for o,h in((0,.45),(.16,.30)):t=T(.2);put(fx,np.sin(2*np.pi*(58*t+3*(1-np.exp(-t*30))/3))*np.exp(-t*20),q+o,h*g)
+        for o,h in((0,.45),(.16,.30)):t=T(.2);put(fx,np.sin(2*np.pi*(58*t+3*(1-np.exp(-t*30))/3))*np.exp(-t*20),q+o,h*g,0,1)
         q+=st
 # the alarm: the same two notes, every .74 s, from the first frame until the moment it stops
 def beep(m=81,d=.40):t=T(d);f=hz(m);x=np.sin(2*np.pi*f*t)+.45*np.sin(4*np.pi*f*t)+.30*np.sin(6*np.pi*f*t);return np.tanh(x*1.2)*np.clip(t/.004,0,1)*np.clip((d-t)/.02,0,1)
@@ -54,10 +58,10 @@ def ding(t0,g=.3):put(fx,vib2(84,1.6),t0,g);put(fx,vib2(80,1.8),t0+.28,g*.9)
 def slide(t0,d,g=.2):x=bp(rn(int(d*SR)),180,1500,1);put(fx,fade(x*(1+.3*np.sin(2*np.pi*13*T(d))),.08),t0,g);put(fx,clunk(),t0+d-.03,g*1.3)
 # water: small slaps against the edge, for as long as you are in it
 for q in(0,1):
-    w=bp(rn(N),260,1500,1)*np.clip(1+lp(rn(N),1.1)*230,0,2.6);bed[:,q]+=w*.030*np.interp(z,[0,35.2,35.6,56.8,58,60.3,60.6,D],[1,1,.35,.30,.95,.95,.30,.25])
+    w=bp(rn(N),260,1500,1)*np.clip(1+lp(rn(N),1.1)*230,0,2.6);bed[:,q]+=w*.030*np.interp(zs,[0,35.2,35.6,56.8,58,60.3,60.6,66],[1,1,.35,.30,.95,.95,.30,.25])
 def bows(L,g=.070):
     for a0,b0,ms in L:
-        for i,m in enumerate(ms):put(bed,bow(m,b0-a0+.2,min(.35,(b0-a0)/4),.25,420),a0,g,(-.4,.4,0,.2)[i%4])
+        for i,m in enumerate(ms):put(bed,bow(m,inv(b0)-inv(a0)+.2,min(.35,(inv(b0)-inv(a0))/4),.25,420),a0,g,(-.4,.4,0,.2)[i%4])
 def drip(t0,g=.2,f=700,pan=0):t=T(.13);put(fx,np.sin(2*np.pi*np.cumsum(f*(1+1.1*t/.13))/SR)*np.exp(-t*30)*np.clip(t/.004,0,1),t0,g,pan)
 def splash(t0,g=.4,d=.6,pan=0):
     t=T(d);put(fx,bp(rn(len(t)),350,5200,1)*np.exp(-t*(4.2/d))*np.clip(t/.02,0,1),t0,g,pan)
