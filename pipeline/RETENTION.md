@@ -98,3 +98,33 @@ For a story in a happy place: the voice starts a bit more lively (pitch about 14
 - It must not die quickly or easily: give it one more turn (it waits, the protection runs out) and a cost at the end.
 - No angry slanted eyes (they look childish) and no more smiles for a while: "The Empty Chair" already used them twice. Small round eyes, and a strange shape instead of a face.
 - Check every face up close, turned to the side too: eyes must follow the curve of the head and lean with it.
+
+## Estructura de la regla
+
+### Origen
+Comparación de 2 Reels de @paralisisaldormir: "El payaso ciego, parte 1" (8,3 M de vistas) y "La misa del gallo" (1,1 M). Son solo 2 videos: es una hipótesis por probar, no una regla demostrada.
+
+### Qué se vio
+- El fuerte se entiende sin contexto. El flojo empieza a mitad de serie.
+- El fuerte muestra al monstruo desde el primer instante. En el flojo, la amenaza visible llega hacia el segundo 82.
+- El fuerte usa una amenaza y una regla. El flojo mezcla demasiadas ideas.
+- El fuerte se compartió unas 12 veces más por cada mil vistas.
+- Ambos cambian de plano cada 3-4 s: los cortes no explican la diferencia.
+
+### Estructura para 40 segundos (adaptación nuestra)
+| Tiempo | Qué pasa |
+|---|---|
+| 0-5 s | Monstruo en primer plano, una sola regla y tú rompiéndola |
+| 5-15 s | Vuelta atrás: de dónde salió la regla |
+| 15-30 s | Otra persona la rompe y paga |
+| 30-40 s | El objeto del inicio regresa y te delata |
+
+### Revisar antes de producir
+- ¿La regla cabe en una frase?
+- ¿Se entiende sin haber visto otro video?
+- ¿Se ve la amenaza en el primer segundo?
+- ¿Hay un solo monstruo y un solo objeto clave?
+- ¿La historia es original? No copiar tramas, frases ni personajes.
+
+### Prueba pendiente
+3 historias cerradas contra 3 con votación A/B, con duración y horario parecidos. Comparar compartidos y guardados por cada mil vistas.
