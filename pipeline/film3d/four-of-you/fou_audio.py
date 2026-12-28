@@ -29,12 +29,12 @@ C_=lambda t,g:put(S+'collar.wav',t,g,2.15,2.5)
 C_(1.76,.5)
 for t in(5.72,6.02,6.32,6.60):C_(t,.34)
 put(O+'hit.wav',21.95,.55);C_(24.48,.6)
-put(O+'heart.wav',24.9,.34,0,None,fi=.2,fo=.3);put(O+'hit.wav',31.43,.85)
+put(O+'heart.wav',24.9,.34,0,None,fi=.2,fo=.3);put(O+'hit.wav',32.08,.85)
 # score: one low drone that stops when the light goes off; heart only in the dark; it returns with "So why"
 m2,_=sf.read('ord/music2.wav');z=np.arange(N)/SR;m=np.zeros((N,2))
 def bed(t,a,b,g,fi=1.0,fo=1.0):
     q=m2[int(a*SR):int(b*SR)].copy();q/=np.sqrt((q**2).mean());n=len(q);k=np.arange(n)/SR;q*=(np.clip(k/fi,0,1)*np.clip((n/SR-k)/fo,0,1))[:,None]*g*2.6;i=int(t*SR);q=q[:N-i];m[i:i+len(q)]+=q
-bed(0,2.0,9.5,.060,.05,1.5);bed(7.0,10.8,20.8,.034,1.5,1.5);bed(16.0,11.0,19.5,.046,1.5,.05);bed(28.2,12.0,19.0,.040,1.0,.25);bed(31.43,9.7,13.1,.050,.01,.3)
+bed(0,2.0,9.5,.060,.05,1.5);bed(7.0,10.8,20.8,.034,1.5,1.5);bed(16.0,11.0,19.5,.046,1.5,.05);bed(28.2,12.0,16.1,.040,1.0,.15);bed(32.08,9.7,12.45,.050,.01,.3)
 e=np.sqrt(np.convolve(v**2,np.ones(5760)/5760,'same'));pr=np.convolve(np.clip(e/.03,0,1),np.ones(7200)/7200,'same');m*=(1-.50*pr)[:,None];fx*=(1-.45*pr)[:,None]
 h=bp(R.standard_normal(N),500,3000,1);h/=h.std();mic=np.convolve(om,np.ones(2400)/2400,'same')*h*.0035
 y=v[:,None]*1.0+mic[:,None]+m+fx;y=np.tanh(y*1.1)/1.1;y[-200:]*=np.linspace(1,0,200)[:,None];sf.write('fou/mix.wav',y/max(1,np.abs(y).max()/.95),SR)

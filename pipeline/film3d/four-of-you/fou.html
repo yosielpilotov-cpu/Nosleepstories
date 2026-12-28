@@ -20,7 +20,7 @@ const N=Object.keys(SHOT);
 window.draw=async t0=>{const t=src(t0);b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.fillStyle='#000';b.fillRect(0,0,W,H);
  {const n=N.find(n=>t>=SHOT[n].a&&t<SHOT[n].b)||'end';let z=n=='hook'?1:zoomIn(t,SHOT[n].a,.025),dx=0,dy=0;
   
-  for(const [p,A] of [[1.80,7],[5.74,4],[6.04,4],[6.34,4],[6.62,4],[21.95,12],[24.50,8],[31.45,18]])if(t>=p&&t<p+.7){const k=A*Math.exp(-(t-p)*6);dx+=k*Math.sin(t*83);dy+=k*Math.sin(t*71);z*=1+.012*Math.exp(-(t-p)*4);}
+  for(const [p,A] of [[1.80,7],[5.74,4],[6.04,4],[6.34,4],[6.62,4],[21.95,12],[24.50,8],[32.10,16]])if(t>=p&&t<p+.7){const k=A*Math.exp(-(t-p)*6);dx+=k*Math.sin(t*83);dy+=k*Math.sin(t*71);z*=1+.012*Math.exp(-(t-p)*4);}
   full(await im(n,t),z,dx,dy);
 }
  caps(t0);};
