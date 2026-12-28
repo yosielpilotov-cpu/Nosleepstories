@@ -8,7 +8,7 @@ const cl=(v,a=0,c=1)=>Math.max(a,Math.min(c,v)),sm=v=>{v=cl(v);return v*v*(3-2*v
 const cache=new Map();async function im(n,t){const s=SHOT[n],N=Math.ceil((s.b-s.a)*s.fps),k=Math.max(0,Math.min(N-1,Math.floor((t-s.a)*s.fps+1e-4))),u='/dog/seq/'+n+'_'+String(k).padStart(4,'0')+'.jpg';if(cache.has(u))return cache.get(u);const i=new Image();i.src=u;try{await i.decode();}catch(e){console.error('missing '+u);return null;}if(cache.size>30)cache.delete(cache.keys().next().value);cache.set(u,i);return i;}
 function full(i,z=1,dx=0,dy=0){if(!i)return;b.imageSmoothingQuality='high';b.drawImage(i,W/2-W*z/2+dx,H/2-H*z/2+dy,W*z,H*z);}
 function txt(s,x,y,z,col,o={}){b.save();b.translate(x,y);b.rotate(o.rot||0);b.scale(o.sc??1,o.sc??1);b.font=`${z}px TO`;b.textAlign='center';b.textBaseline='middle';b.lineJoin='round';b.strokeStyle=INK;b.lineWidth=z*.25;b.strokeText(s,0,0);b.fillStyle=col;b.fillText(s,0,0);b.restore();}
-const HOT={'1':['RUNNING','YOURS.'],'2':['BARKING.'],'3':['BREATHING.'],'4':['HOME...'],'5':['DOG','WINDOW.']},BIG=[],RED=['3','5'],Y0={};
+const HOT={'1':['PULLING.'],'2':['RUNNING','AWAY.'],'3':['FRIENDLY!”'],'4':['HOME...'],'5':['DOG','WINDOW.']},BIG=[],RED=['5'],Y0={};
 const src=t=>t,inv=t=>t;const CUT=Object.values(T).map(inv);
 function caps(t){for(const k in LN){const l=LN[k];const nx=Object.values(LN).filter(q=>q.s>l.s).sort((p,q)=>p.s-q.s)[0];let E=l.e+.35;if(nx)E=Math.min(E,Math.max(nx.w[0][1]-.06,l.w.at(-1)[1]+.25));for(const c of CUT)if(c>l.w.at(-1)[1]+.35)E=Math.min(E,c);const s0=l.w[0][1]-.05;if(t<s0||t>=E)continue;
   
@@ -19,8 +19,8 @@ const zoomIn=(t,a,g=.05)=>1+g*Math.exp(-(t-a)*9);
 const N=Object.keys(SHOT);
 window.draw=async t0=>{const t=src(t0);b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';b.fillStyle='#000';b.fillRect(0,0,W,H);
  {const n=N.find(n=>t>=SHOT[n].a&&t<SHOT[n].b)||'end';let z=n=='hook'?1:zoomIn(t,SHOT[n].a,.025),dx=0,dy=0;
-  if(n=='run'){dx=3*Math.sin(t*23);dy=5*Math.sin(t*29);z*=1.012;}
-  if(n=='win'&&t<9.2){const k=8*Math.exp(-(t-8.3)*4);dx=k*Math.sin(t*83);dy=k*Math.sin(t*71);z*=1.012;}
+  if(n=='run'||n=='pull'){dx=3*Math.sin(t*23);dy=5*Math.sin(t*29);z*=1.012;}
+  if(n=='win'&&t<8.75){const k=8*Math.exp(-(t-7.85)*4);dx=k*Math.sin(t*83);dy=k*Math.sin(t*71);z*=1.012;}
   full(await im(n,t),z,dx,dy);
 }
  caps(t0);};
