@@ -26,17 +26,21 @@ def put(p,t,g,a=0,b=None,fi=.008,fo=.12,cut=None):
 S='str/sfx/';M_='ord/sfx/';O='poo/sfx/';G='dog/sfx/'
 put(O+'night.wav',0,.10,0,None,fi=.05,fo=.3)
 C_=lambda t,g:put(S+'collar.wav',t,g,2.15,2.5)
-put('fou/sfx/rise.wav',.02,.72,fi=.03,fo=.02);C_(1.76,.6)
+put('fou/slow1.wav',0,.16,0,6.5,fi=1.0,fo=1.5);put('fou/slow2.wav',26.02,.62,0,6.06,fi=.8,fo=.03);C_(1.76,.6)
 for t in(5.72,6.02,6.32,6.60):C_(t,.34)
-put(O+'hit.wav',21.95,.55);C_(24.48,.6)
-put(O+'heart.wav',24.9,.22,0,None,fi=.2,fo=.3);put(O+'hit.wav',32.08,.85)
-# score: one low drone that stops when the light goes off; heart only in the dark; it returns with "So why"
-m2,_=sf.read('ord/music2.wav');z=np.arange(N)/SR;m=np.zeros((N,2))
-def bed(t,a,b,g,fi=1.0,fo=1.0):
-    q=m2[int(a*SR):int(b*SR)].copy();q/=np.sqrt((q**2).mean());n=len(q);k=np.arange(n)/SR;q*=(np.clip(k/fi,0,1)*np.clip((n/SR-k)/fo,0,1))[:,None]*g*2.6;i=int(t*SR);q=q[:N-i];m[i:i+len(q)]+=q
-bed(0,2.0,9.5,.060,.05,1.5);bed(7.0,10.8,20.8,.034,1.5,1.5);bed(16.0,11.0,19.5,.046,1.5,.05);m3,_=sf.read('fou/tens.wav');q=m3[int(1.6*SR):int(9.2*SR)].copy();k=np.arange(len(q))/SR;lv=np.sqrt(np.convolve((q**2).mean(1),np.ones(SR)/SR,'same'))+1e-5;q=q/lv[:,None]*np.interp(k,[0,.4,2.2,2.7,3.6,4.0,5.3,6.7,7.35,7.57,7.6],[0,.018,.024,.016,.016,.028,.034,.044,.095,.110,0])[:,None];i=int(24.52*SR);m[i:i+len(q)]+=q
-bed(32.08,9.7,12.45,.050,.01,.3)
+put(O+'hit.wav',21.95,.26,cut=1500);C_(24.48,.6)
+put(O+'heart.wav',24.9,.17,0,None,fi=.2,fo=.3);put(O+'hit.wav',32.08,1.0);put(O+'land.wav',32.08,.45,0,.8)
+# score: one creepy music box under everything, in 8 s phrases; it stops for the blast at 32.08 and starts over, so the last seconds lead into the first
+mb,_=sf.read('fou/box.wav');mb/=np.sqrt((mb[:30*SR]**2).mean());z=np.arange(N)/SR;m=np.zeros((N,2));k=int(32.08*SR);m[:k]=mb[:k];o=int(32.50*SR);m[o:]=mb[:N-o]
+m*=np.interp(z,[0,.05,24.4,25.2,30.9,31.9,32.08,32.49,32.6,34.6,34.8],[0,.060,.060,.050,.050,.022,0,0,.055,.055,.03])[:,None]
 e=np.sqrt(np.convolve(v**2,np.ones(5760)/5760,'same'));pr=np.convolve(np.clip(e/.03,0,1),np.ones(7200)/7200,'same');m*=(1-.50*pr)[:,None];fx*=(1-.45*pr)[:,None]
+# every line stays at least 8 dB over the music: it dips under the ones that need it
+du=np.ones(N);V3=bp(v,300,4000);M3=bp(m.mean(1),300,4000);F3=bp(fx.mean(1),300,4000)
+for l in L.values():
+    A,B_=int(l['s']*SR),int(l['e']*SR);g=1.0
+    while g>.35 and 20*np.log10(V3[A:B_].std()/np.std(M3[A:B_]*g+F3[A:B_]))<8.2:g-=.03
+    du[max(0,A-int(.15*SR)):B_+int(.15*SR)]=np.minimum(du[max(0,A-int(.15*SR)):B_+int(.15*SR)],g)
+du=np.convolve(np.pad(du,7200,'edge'),np.hanning(14400)/np.hanning(14400).sum(),'same')[7200:-7200];m*=du[:,None]
 h=bp(R.standard_normal(N),500,3000,1);h/=h.std();mic=np.convolve(om,np.ones(2400)/2400,'same')*h*.0035
 y=v[:,None]*1.0+mic[:,None]+m+fx;y=np.tanh(y*1.1)/1.1;y[-200:]*=np.linspace(1,0,200)[:,None];sf.write('fou/mix.wav',y/max(1,np.abs(y).max()/.95),SR)
 B=(m+fx).mean(1)+mic;q=lambda x:bp(x,300,4000);A_,B_=q(v),q(B)
