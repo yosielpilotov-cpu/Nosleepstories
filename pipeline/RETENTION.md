@@ -92,3 +92,9 @@ Measured on the user's screen recording of "Te despiertas en una sala con dos...
 ## Start bright, then switch (user, 2026-12-27)
 
 For a story in a happy place: the voice starts a bit more lively (pitch about 140 Hz against the usual 100; 210 was too much) over a cheerful tune, and at the twist the tune dies and real horror music comes in, so the twist is felt more. First used in "Under You"; compare its curve at the twist with the other films before making it the default.
+
+## The monster (user, 2026-12-27)
+
+- It must not die quickly or easily: give it one more turn (it waits, the protection runs out) and a cost at the end.
+- No angry slanted eyes (they look childish) and no more smiles for a while: "The Empty Chair" already used them twice. Small round eyes, and a strange shape instead of a face.
+- Check every face up close, turned to the side too: eyes must follow the curve of the head and lean with it.

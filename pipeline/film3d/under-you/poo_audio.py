@@ -136,7 +136,7 @@ def oldmic(x,w,soft=0):   # the words stay clear because the dirt goes UNDER the
     for dl,g in((.0021,.34),(.0047,-.20)):k=int(dl*SR);y[k:]+=g*y[:-k]   # the small wooden box round the speaker
     return y
 
-WEAR={'8':.42,'10':.25,'18':.48,'20':.22,'25':.40};SOFT={'8':2,'10':2,'18':2.5,'20':2,'25':2};KEY={'18':.14}
+WEAR={'8':.42,'10':.25,'18':.48,'20':.22,'30':.45};SOFT={'8':2,'10':2,'18':2.5,'20':2,'30':2.5};KEY={'18':.14}
 v,_=sf.read('poo/voice.wav');v=np.pad(v,(0,max(0,N-len(v))))[:N];v=hp(v,75);v*=.115/np.sqrt((v[np.abs(v)>.01]**2).mean())
 v0=v.copy();om=np.zeros(N);ok=np.zeros(N);off=int(C['off']*SR)
 for ln,w in WEAR.items():

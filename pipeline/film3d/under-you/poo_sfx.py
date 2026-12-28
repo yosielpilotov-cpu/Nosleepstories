@@ -17,9 +17,9 @@ def put(B,n,t,g,a=0,b=None,at=None,rate=1,fi=.01,fo=.08,pan=0):   # g = peak; at
     x=x[:N-i];B[i:i+len(x)]+=x
 def loop(n,rms,pts):
     x=S[n];k=int(.5*SR);w=np.linspace(0,1,k)[:,None];y=x[:-k].copy();y[:k]=y[:k]*np.sqrt(w)+x[-k:]*np.sqrt(1-w);y=np.tile(y,(N//len(y)+1,1))[:N];y/=np.sqrt((y**2).mean());return y*rms*np.interp(z,[inv(a) for a,_ in pts],[b for _,b in pts])[:,None]
-amb+=loop('water',.013,[(0,1),(35.2,1),(35.7,.45),(57,.45),(60.1,.45),(61.32,.0),(65.6,0)])
-amb+=loop('pool',.040,[(0,0),(56.9,0),(57.9,1),(60.05,.9),(61.31,0),(65.6,0)])
-amb+=loop('night',.014,[(0,0),(60.0,0),(61.32,1),(65.6,1)])
+amb+=loop('water',.013,[(0,1),(35.2,1),(35.7,.45),(67.3,.45),(69.7,.45),(70.0,.0),(78.4,0)])
+amb+=loop('pool',.040,[(0,0),(66.9,0),(67.7,1),(69.6,.9),(70.0,0),(78.4,0)])
+amb+=loop('night',.014,[(0,0),(69.6,0),(70.2,1),(78.4,1)])
 put(fx,'swim',14.7,.10,0,.9,fo=.4)                       # you lift your arm
 put(fx,'under',17.75,.40,at='pk');put(fx,'hit',17.6,1.4)     # it opens its arms
 put(fx,'swim',27.6,.14,0,.9,fo=.4,pan=.4)                 # you push the ball
@@ -29,18 +29,18 @@ put(fx,'under',34.6,.55,at='pk',rate=.9)
 if 'out' in S:put(fx,'out',35.25,.38,fo=.5)
 put(fx,'hit',43.9,1.6);put(fx,'under',44.6,.35,at='pk',rate=.85);put(fx,'hit',46.12,.95)
 def heart(a,b,g):d=inv(b)-inv(a);put(fx,'heart',a,g,0,min(d,7.0 if d<=7 else 12),fi=.3,fo=.5)
-heart(29.9,35.1,.30);heart(46.9,55.6,.42)
+heart(29.9,35.1,.30);heart(46.9,56.9,.42);heart(59.3,65.5,.46)
 put(fx,'land',51.78,.50,at='pk')
 d=len(S['nails'])/SR;e=inv(55.75);i0=max(0,d-(e-inv(52.6)));put(fx,'nails',52.6,.20,i0,None,fi=.3,fo=.05)
-put(fx,'ash',56.15,.32,at='pk')
+put(fx,'nails',60.9,.17,0,2.1,fi=.4,fo=.1);put(fx,'under',65.2,.50,at='pk',rate=.8);put(fx,'ash',65.6,.22,at='pk')
 # the steps, one by one, on the feet of the last shot
 x=S['steps'];m=np.abs(x).max(1);on=[];i=0
 while i<len(m):
     if m[i]>.35*m.max()*.5:on.append(max(0,i-int(.02*SR)));i+=int(.35*SR)
     else:i+=1
-for k in range(6):
-    t=60.75+k*.604
-    if t>61.3:a=on[k%len(on)]/SR;put(fx,'steps',t,.26,a,a+.32,fo=.1)
-put(fx,'hit',64.3,.40,rate=.85)
+for k in range(4):
+    t=70.25+k*.604
+    if 1:a=on[k%len(on)]/SR;put(fx,'steps',t,.26,a,a+.32,fo=.1)
+put(fx,'hit',72.4,.35,rate=.85);put(fx,'under',76.2,.35,at='pk',rate=.8);put(fx,'hit',76.78,1.6)
 sf.write('poo/amb.wav',amb,SR);sf.write('poo/fxr.wav',fx,SR)
 print('steps found',len(on),'| fx level',[round(20*np.log10(np.sqrt((fx[i*SR:(i+1)*SR]**2).mean())+1e-4)) for i in range(int(DUR))])
