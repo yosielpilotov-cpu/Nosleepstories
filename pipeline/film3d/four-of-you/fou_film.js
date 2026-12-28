@@ -32,4 +32,4 @@ export const SHOT=Object.fromEntries([
   a=t<31.15?mix(-.16,.72,sm(seg(t,28.5,30.3)))+mix(0,1.0,sm(seg(t,30.3,30.95))):0;
   if(t<31.15)return {...DK,pin:1,mr:0,w:W,cam:[EYE,aim(a,1.42),mix(60,56,sm(seg(t,28.3,31)))]};
   const M=MIR(t,.8*(1-sm(seg(t,32.3,34.8)))).cam,b=mix(1.72,PI,q),E=V(EYE,M[0],q),y=mix(1.42-1.56,(M[1][1]-M[0][1])/(M[0][2]-M[1][2]),q);
-  return {...DK,front:q<.6?1:0,pin:1,me:(t>33.55&&t<33.67)?0:1,mf:t>32.0&&t<34.55?1:0,w:q<.45?W:{you:null,cap:{ry:.80,h:[.92,0],f:'shock'},laugh:null,sleep:null,loyal:null},cam:[E,[E[0]+Math.sin(b),E[1]+y,E[2]+Math.cos(b)],mix(56,M[2],q)]};})]);
+  return {...DK,front:q<.6?1:0,pin:1,me:(t>33.55&&t<33.67)?0:1,w:q<.45?W:{you:null,cap:{ry:.80,h:[.92,0],f:'shock'},laugh:null,sleep:null,loyal:null},cam:[E,[E[0]+Math.sin(b),E[1]+y,E[2]+Math.cos(b)],mix(56,M[2],q)]};})]);
