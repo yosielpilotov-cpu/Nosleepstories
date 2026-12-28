@@ -45,8 +45,8 @@ Si el usuario pide algo que se sale de la estructura (por ejemplo, esconder la a
 ## 4. Entrega
 Muestra las piezas y después esta tabla. No generes voz ni imágenes hasta que el usuario apruebe el guion.
 
-| Seg | Se ve | Voz (inglés) | Sonido |
-|---|---|---|---|
+| Seg | Se ve | Voz (inglés) | ¿Qué se pregunta? | Sonido |
+|---|---|---|---|---|
 
 ## 5. Revisar antes de producir
 Contesta sí o no, con la prueba al lado. Un "no" se arregla antes de seguir.
@@ -57,6 +57,7 @@ Contesta sí o no, con la prueba al lado. Un "no" se arregla antes de seguir.
 - ¿Hay un solo monstruo y un solo objeto clave?
 - ¿La historia es original?
 - ¿Leído en voz alta dura unos 40 s?
+- ¿Cada frase deja una pregunta? (Ver "Bucles abiertos" en la guía. Se permite un solo alivio, de 1 s o menos.)
 
 ## 6. Después de publicar
 Anota en `stories.md` si usó la estructura y si era historia cerrada o votación A/B. Compara compartidos y guardados por cada mil vistas. No saques conclusiones antes de completar 3 y 3.

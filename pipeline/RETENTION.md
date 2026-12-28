@@ -128,3 +128,11 @@ Comparación de 2 Reels de @paralisisaldormir: "El payaso ciego, parte 1" (8,3 M
 
 ### Prueba pendiente
 3 historias cerradas contra 3 con votación A/B, con duración y horario parecidos. Comparar compartidos y guardados por cada mil vistas.
+
+BUCLES ABIERTOS (técnica de @seo.bros, por probar)
+- Cada frase contesta la pregunta anterior y abre otra.
+- Al lado de cada frase del guion se escribe qué se pregunta el espectador. Si no se pregunta nada, se cambia o se saca.
+- Nunca contestar la pregunta grande antes del final.
+- Se permite UN alivio de 1 s o menos, justo antes del peor golpe.
+- La pregunta puede abrirla la imagen, no solo la voz.
+- La última respuesta abre la pregunta que lleva a la votación o al primer fotograma.
