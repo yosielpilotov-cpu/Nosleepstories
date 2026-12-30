@@ -78,10 +78,10 @@ export function manHead(c,o={}){const lk=o.look||[-.3,.1],w=o.wide??1,jaw=o.jaw?
 
 // ---- limbs and hands
 // tapered shape along a centre line; W = widths at each point
-export function limb(P,Wd,cap=.5){const C=L(...P),N=C.length,l=[],r=[];const w=u=>{const f=u*(Wd.length-1),i=Math.min(Wd.length-2,Math.floor(f)),t=f-i;return mix(Wd[i],Wd[i+1],t*t*(3-2*t))/2;};let ang=0;
+export function limb(P,Wd,cap=.5,c0=0){const C=L(...P),N=C.length,l=[],r=[];const w=u=>{const f=u*(Wd.length-1),i=Math.min(Wd.length-2,Math.floor(f)),t=f-i;return mix(Wd[i],Wd[i+1],t*t*(3-2*t))/2;};let ang=0;
  for(let i=0;i<N;i++){const p=C[Math.max(0,i-1)],q=C[Math.min(N-1,i+1)],x=q[0]-p[0],y=q[1]-p[1],k=Math.hypot(x,y)||1,z=w(i/(N-1));l.push([C[i][0]-y/k*z,C[i][1]+x/k*z]);r.push([C[i][0]+y/k*z,C[i][1]-x/k*z]);ang=Math.atan2(y,x);}
  const e=C[N-1],z=w(1),tip=[];for(let j=1;j<8;j++){const a=ang+Math.PI/2-j*Math.PI/8;tip.push([e[0]+Math.cos(a)*z*(1+cap*Math.sin(j*Math.PI/8)*.6),e[1]+Math.sin(a)*z*(1+cap*Math.sin(j*Math.PI/8)*.6)]);}
- const o=[...l,...tip,...r.reverse()];o.closed=true;return o;}
+ const o=[...l,...tip,...r.reverse()];if(c0){const a0=Math.atan2(C[1][1]-C[0][1],C[1][0]-C[0][0]),z0=w(0);for(let j=1;j<10;j++){const a=a0-Math.PI/2-j*Math.PI/10;o.push([C[0][0]+Math.cos(a)*z0*c0**Math.abs(Math.cos(a-a0)),C[0][1]+Math.sin(a)*z0]);}}o.closed=true;return o;}
 // open or gripping hand, wrist at 0,0, fingers towards -y. curl per finger 0..1, len multiplies the fingers
 export function hand(c,o={}){const {sk=SK,len=1,spread=1,palm=true,nails=!palm,thin=1,line=11}=o,cu=o.curl||[0,0,0,0,0],li=o.li||[.7,-.5];
  const F=[[-60,-146,-15,138,37],[-21,-168,-4,164,39],[21,-168,6,152,38],[58,-144,19,118,33]].map(([x,y,a,l,w],i)=>{const A=(a*spread)*Math.PI/180,k=cu[i+1],ll=l*len*(1-.55*k),b=(i-1.5)*.05-.10*(1-k),x1=x+Math.sin(A)*ll*.5,y1=y-Math.cos(A)*ll*.5;return limb([[x-Math.sin(A)*26,y+Math.cos(A)*26],[x1,y1],[x1+Math.sin(A+b)*ll*.5,y1-Math.cos(A+b)*ll*.5]],[w*thin,w*.96*thin,w*1.0*thin,w*.9*thin,w*.74*thin]);});

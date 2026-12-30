@@ -200,3 +200,4 @@ DECISIONS BY THE USER, 2026-12-30 (these win over anything older in this file):
 
 THE EMPTY BED: ON HOLD (user, 2026-12-30). Do not publish it and do not change it until the user says so. This overrides the 12-31 10 AM slot above.
 DRAWN STYLE TEST, 2026-12-30: 4 stills in pipeline/film3d/drawn-test/stills/ (illustrated characters over the dark 3D set; average brightness 37-45 of 255, The Empty Bed was 86). Only a test: not the default style until the user approves it.
+MONSTERS, 2026-12-30: the user likes the drawn style, but obvious villains don't scare him: "unpredictable, like you don't know what it's going to do or what it wants". 4 test concepts in pipeline/film3d/drawn-test/monsters/ (notes.md there). Waiting for his pick; nothing is the default yet.

@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf8><style>html,body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas>
 <script type=module>
-import * as K from './ink.js';import * as M from './man.js';import * as N from './scenes.js';
+import * as K from './ink.js';import * as M from './man.js';import * as N from './scenes.js';import {MO} from './monsters.js';Object.assign(N.SC,MO);
 const cv=document.getElementById('c'),c=cv.getContext('2d');K.use(c);
 const im=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{console.error('missing '+u);r(null)};i.src=u;});
 window.draw=async(n,o)=>{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,1080,1920);await N.SC[n](c,im,o||{});return true;};window.ready=true;
