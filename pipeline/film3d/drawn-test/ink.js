@@ -3,7 +3,10 @@ export const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm
 export const rnd=n=>{const v=Math.sin(n*127.1+31.7)*43758.5453;return v-Math.floor(v);};
 let c;export const use=x=>c=x;
 // curve through points; a third value of 1 makes that point a hard corner
-export function sp(P,closed=true,n=16){const N=P.length,at=i=>closed?P[(i+N)%N]:P[cl(i,0,N-1)],o=[];const K=closed?N:N-1;
+// optional warp of every point drawn: used to turn a flat face as if it had volume
+let WP=null;export const warp=f=>{WP=f;},wp=(x,y)=>WP?WP(x,y):[x,y];
+export const turn=(yaw,pitch,k=1,rx=275,ry=480,d=185)=>(x,y)=>{const u=1-(x/rx)**2-(y/ry)**2,n=Math.exp(-((x/46)**2)-(((y-30)/90)**2)),z=(Math.sqrt(Math.max(0,u))*d+n*58)*k;return[x*Math.cos(yaw)+z*Math.sin(yaw),y*Math.cos(pitch)+z*Math.sin(pitch)];};
+export function sp(P,closed=true,n=16){if(WP)P=P.map(p=>[...WP(p[0],p[1]),p[2]]);const N=P.length,at=i=>closed?P[(i+N)%N]:P[cl(i,0,N-1)],o=[];const K=closed?N:N-1;
  for(let i=0;i<K;i++){const a=at(i-1),p=at(i),q=at(i+1),d=at(i+2),L=Math.hypot(q[0]-p[0],q[1]-p[1]);
   const tn=(u,v,w,cor,out)=>{let x,y;if(cor){x=out?w[0]-v[0]:v[0]-u[0];y=out?w[1]-v[1]:v[1]-u[1];}else{x=w[0]-u[0];y=w[1]-u[1];}const l=Math.hypot(x,y)||1;return[x/l*L,y/l*L];};
   const m=tn(a,p,q,p[2],1),k=tn(p,q,d,q[2],0),S=Math.max(3,Math.min(40,Math.round(L/8)+3));for(let j=0;j<S;j++){const t=j/S,t2=t*t,t3=t2*t,A=2*t3-3*t2+1,B=t3-2*t2+t,C=-2*t3+3*t2,D=t3-t2;o.push([A*p[0]+B*m[0]*.9+C*q[0]+D*k[0]*.9,A*p[1]+B*m[1]*.9+C*q[1]+D*k[1]*.9]);}}
