@@ -197,3 +197,6 @@ DECISIONS BY THE USER, 2026-12-30 (these win over anything older in this file):
 - The Watcher: 9.6-11.8 s, standing in the lit corridor on the right, behind the nurse.
 - Techniques tested here: dialogue carries the story (man, nurse, narrator), cuts every 2-3 s, object close-ups, first-person view with eyelids, one lamp plus the green corridor.
 - Checked: 1574 frames, 65.6 s, 1080x1920, 24 fps, -14.3 LUFS, peak -1.7 dB, voice at least 8 dB over the bed, a frame viewed for every line. One intended near-black beat at 58.7-59.2 s. Sound measured, not listened to. NOT published.
+
+THE EMPTY BED: ON HOLD (user, 2026-12-30). Do not publish it and do not change it until the user says so. This overrides the 12-31 10 AM slot above.
+DRAWN STYLE TEST, 2026-12-30: 4 stills in pipeline/film3d/drawn-test/stills/ (illustrated characters over the dark 3D set; average brightness 37-45 of 255, The Empty Bed was 86). Only a test: not the default style until the user approves it.
