@@ -187,3 +187,13 @@ DECISIONS BY THE USER, 2026-12-30 (these win over anything older in this file):
 3. "One More Coat, Part 1" is SCHEDULED for 7 PM NY on 2026-12-30 on all three platforms.
 4. The channel is being renamed LITTLE CREEPY TALES. Don't put any channel name inside the videos yet.
 5. GRAPHICS QUALITY IS A TOP PRIORITY from now on: one motivated light source per scene, texture on every surface, blurred backgrounds, object close-ups, expressive faces, colours that tell the story.
+
+"The Empty Bed" (made 2026-12-30 for 10 AM NY on 2026-12-31, user uploads by hand; `videos/the-empty-bed.mp4`, 65.6 s, REALISTIC 3D at 24 fps, code in `pipeline/film3d/the-empty-bed/`, cover `covers/the-empty-bed.jpg` "DON'T OPEN YOUR EYES"). Closed standalone story, no vote.
+- YouTube title: "The Man in the Empty Bed Is Begging You to Close Your Eyes #shorts #horror #scarystories"
+- TikTok caption: "Rule one on the night ward: whatever she says, don't open your eyes. 👁️ Would you have looked? Watch the wristband, then watch it again. #horror #scarystories #animation #hospital #creepy"
+- Instagram caption: "The nurse says that bed has been empty all week. So who is begging you to close your eyes? 🛏️ Look at the wristband, then watch the start again. Send this to someone who would have looked. #horror #scarystories #animation #creepy"
+- STORY: first night in a hospital ward, no window, no clock. The man in the "empty" bed begs you to keep your eyes closed around the nurse. Your drip runs UP: the bag is filling from you. You call for help and she's the one who comes. His hand covers your eyes, and it isn't hurting you, it's hiding you: that was his bed, and he looked. Then you feel the sun on your face... but the ward has no window. It's her penlight. Last image: a new patient in your bed, and you are the one in the empty bed, wearing BED 4. Loops into the first line.
+- PLANTED: the bricked-up window (7 s) gives away the "sun"; BED 4 wristband on your arm (15 s), on his (45 s), and on the grey hand at the end (63 s); from your side his bed looks empty (6 s). Counter: the mL marks on the bag. New twist family: "the apparent rescue is the trap" plus "you take the ghost's place". Don't reuse soon.
+- The Watcher: 9.6-11.8 s, standing in the lit corridor on the right, behind the nurse.
+- Techniques tested here: dialogue carries the story (man, nurse, narrator), cuts every 2-3 s, object close-ups, first-person view with eyelids, one lamp plus the green corridor.
+- Checked: 1574 frames, 65.6 s, 1080x1920, 24 fps, -14.3 LUFS, peak -1.7 dB, voice at least 8 dB over the bed, a frame viewed for every line. One intended near-black beat at 58.7-59.2 s. Sound measured, not listened to. NOT published.
