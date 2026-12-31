@@ -230,3 +230,13 @@ VOTE: "One More Coat, Part 1" closed 6-0 for B (leave without the coat).
 - Twists: the face is a victim; you gave it your Dad's coat and said nothing ("you're the culprit"). COST: Dad.
 - The Watcher: 7.4-9.2 s, dark head behind the guests in the snowy street.
 - Checked: 2081 frames, 86.7 s, 1080x1920, 24 fps, -14.5 LUFS, peak -1.8 dB, voice at least 9 dB over the bed, no black frames, 32 frames of the finished file viewed. Rendered in the cloud (no computer was reachable). Sound measured, not listened to. NOT published.
+
+"Mom Is at Your Window" (made 2026-12-31 for 10 AM NY on 2027-01-01, user uploads by hand; `videos/mom-is-at-your-window.mp4`, 84.0 s, cartoon 3D at 24 fps, code in `pipeline/film3d/mom-is-at-your-window/`, cover `covers/mom-is-at-your-window.jpg` "MOM IS AT YOUR WINDOW"). Closed standalone story, no vote.
+- YouTube title: "Mom Is at Your Window. You Live on the Fourth Floor. #shorts #horror #scarystories"
+- TikTok caption: "It has to do whatever you tell it. But it keeps every word you say. 🪟 Which word would you have used? #horror #scarystories #animation #creepy #horrortok"
+- Instagram caption: "Mom is asleep down the hall. So who is at the window? 🪟 Count the words you gave it, then watch it again. Send this to someone who would have answered. #horror #scarystories #animation #creepy"
+- STORY: Mom's face is at the window of a fourth-floor bedroom, on a neck that comes up from the street. The rule: it does whatever you tell it, but it keeps every word you say. "Go away" sends it to your brother's window. You scream for Mom and the word is gone: it has it now. With your own "Come" and "In" it lets itself in through the front door, past Mom, past you, to his bed. You need a word it doesn't have: "Out!" It obeys. In the morning you open your mouth and nothing comes out: it kept them all. That night it is at your best friend's window, with your face and your voice. Loops into the first line.
+- RULE: it does what you say. COUNTER: the words, written on the glass at 47.5 s. PLANTED: "Don't COME near him" and "You're not getting IN" (highlighted) are the two words that open the door.
+- Twist family (new): "it was collecting your words; you let it in with your own voice". COST: your voice. Don't reuse soon.
+- The Watcher: 45.0-46.7 s, on the roof across the street, through the right window.
+- Checked: 2016 frames, 84.0 s, 1080x1920, 24 fps, -14.3 LUFS, peak -2.0 dB, voice at least 9 dB over the bed, no black frames, 45 frames viewed and two shots redone because captions covered mouths. Rendered in the cloud (no computer was reachable). Sound measured, not listened to. NOT published.
