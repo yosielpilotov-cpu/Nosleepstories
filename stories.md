@@ -213,3 +213,20 @@ MONSTER PICK, 2026-12-30: the user chose "The candle". Animated test in pipeline
 - The Watcher: 24.0-26.8 s, in the lit hall on the right, behind Mom. That is its name again; the rename to The Onlooker was reversed (user, 2026-12-30).
 - Checked: 1805 frames, 1080x1920, -14.2 LUFS, peak -1.9 dB, voice at least 9 dB over the bed, no black frames, no caption over a face in the frames viewed. Rendered in the cloud (no computer was reachable). Sound measured, not listened to. NOT published.
 - The drawn style is approved for this video only; it is not the default until the user says so.
+
+HARD RULES FROM THE USER (2026-12-31), for every video from now on:
+1. REAL HORROR, not a thriller. The threat must be frightening on its own. A coat as the main threat failed.
+2. The hook, the build-up AND the payoff must all be strong. None can fail.
+3. HOOK: the first frame and the first line show the scariest thing: the threat visible, close, doing something wrong in second 0. No calm establishing shot; tell the earlier part after. DATA (Instagram, "Don't Blow Them Out"): about 60% of viewers lost in the first 2-3 s (calm nurse holding a cake), about 25% left at 15 s, about 18% to the end. The story and the ending hold people, the opening doesn't.
+4. Monsters stay unpredictable: the viewer can't tell what it wants or will do. Visible, wrong, specific: wrong proportions, wrong movement, standing where it shouldn't be.
+DRAWN STYLE: the decision waits until 2027-01-02. Until then, the usual cartoon 3D style.
+VOTE: "One More Coat, Part 1" closed 6-0 for B (leave without the coat).
+
+"One More Coat, Part 2" (made 2026-12-31 for 7 PM NY on 2026-12-31, user uploads by hand; `videos/one-more-coat-part-2.mp4`, 86.7 s, cartoon 3D at 24 fps, code in `pipeline/film3d/one-more-coat-part-2/`, cover `covers/one-more-coat-part-2.jpg` "THAT'S NOT ITS FACE"). Closes the series; also works alone.
+- YouTube title: "One More Coat, Part 2: Something Is Wearing Your Coat #shorts #horror #scarystories"
+- TikTok caption: "You voted B: leave without the coat. So something else went home in it. 🧥 Would you have warned him? #horror #scarystories #animation #creepy #horrortok"
+- Instagram caption: "Part 2. You left without your coat. It got home before you. 🧥 Count the coats, then read the name on the hook. Send this to whoever always grabs the wrong jacket. #horror #scarystories #animation #creepy"
+- STORY: the thing in your yellow coat is already in your hallway, with a face pressed out from inside the hood. The face is not its own: it is a guest squeezed in the cloth, begging for help. The zipper opens on coat after coat, eight guests, and then on what wears them: an eyeless head on a neck that keeps coming. It finds people by their coats, so you throw one down the basement stairs. Then you read the hook: DAD, and the basement light is on. He calls. You keep quiet. It comes back up with Dad's voice. Loops into the first line.
+- Twists: the face is a victim; you gave it your Dad's coat and said nothing ("you're the culprit"). COST: Dad.
+- The Watcher: 7.4-9.2 s, dark head behind the guests in the snowy street.
+- Checked: 2081 frames, 86.7 s, 1080x1920, 24 fps, -14.5 LUFS, peak -1.8 dB, voice at least 9 dB over the bed, no black frames, 32 frames of the finished file viewed. Rendered in the cloud (no computer was reachable). Sound measured, not listened to. NOT published.

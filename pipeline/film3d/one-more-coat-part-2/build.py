@@ -1,0 +1,5 @@
+h=open('film/hst.html').read();A=h[:h.index('// ---------- materials and set')];i=h.index('// lights\n');j=h.index('const TL=await fetch')
+post=h[i:j].replace('normalBias=.008','normalBias=.02').replace('radius=5','radius=9').replace('texture2D(b,u).rgb*.55','mix(vec3(dot(texture2D(b,u).rgb,vec3(.33))),texture2D(b,u).rgb,.6)*.30').replace('DX,3.2,BZ-3','0,1,0')
+open('film/co2.html','w').write(A+open('film/co2_set.js').read()+post+open('film/co2_shots.js').read()+'\n</script>\n')
+s=open('film/hst_seq.mjs').read().replace('hst.html',"'+PG+'").replace("`http://localhost:${srv.address().port}/film/'+PG+'?k=${k}`","`http://localhost:${srv.address().port}/film/${PG}?k=${k}`").replace("const {chromium}","const PG=process.env.PG||'co2.html';const {chromium}")
+open('film/any_seq.mjs','w').write(s)
