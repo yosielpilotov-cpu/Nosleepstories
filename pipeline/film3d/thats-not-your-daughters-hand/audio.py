@@ -58,7 +58,7 @@ neck=lambda t,g,k=0,d=.42:put(NK,t,g,J['neck'][k%len(J['neck'])]-.03,J['neck'][k
 grip=lambda t,g,k=0,d=.5:put(GR,t,g,J['grip'][k%len(J['grip'])]-.04,J['grip'][k%len(J['grip'])]-.04+d,fo=.12)
 put('co2/sniff.wav',.25,.14,0,2.0,fo=.3)
 neck(0.42,.26,0);neck(1.15,.34,1);neck(1.75,.24,2);neck(5.1,.28,3);neck(6.3,.22,1)
-put('co2/rush.wav',7.62,.36,.2,.95,fo=.25);grip(8.9,.30,0)
+put('co2/rush.wav',7.62,.36,.2,.95,fo=.25);grip(8.9,.30,0);grip(1.68,.26,1);grip(86.0,.30,0)
 put(UN,10.5,.13,0,7.2,fi=.5,fo=.6)
 for t,k in((12.0,0),(13.4,1),(14.85,2)):neck(t,.36,k)
 put('fou/slow1.wav',15.2,.10,0,2.5,fi=1,fo=.05)
