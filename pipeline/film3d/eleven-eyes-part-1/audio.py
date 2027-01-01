@@ -55,7 +55,7 @@ grp=lambda t,g,k=0,d=.5:put(GR,t,g,J['grip'][k%len(J['grip'])]-.04,J['grip'][k%l
 ch=lambda t,g,a=0,d=.9,n=1:put(f'dog/sfx/leash{n}.wav',t,g,a,a+d,fo=.25)
 put('co2/sniff.wav',.1,.10,0,1.8,fo=.3);neck(.35,.22,0);neck(1.0,.18,2);neck(1.88,.46,1)
 ch(4.9,.16,.1,.5);ch(5.35,.34,.2,1.2);ch(6.5,.26,1.2,.7)
-put('ord/sfx/door.wav',7.3,.13,0,.9);put(UN,8.3,.15,2,4,fi=.3,fo=.5);grp(9.2,.34,0)
+put('ord/sfx/door.wav',7.3,.13,0,.9);put(UN,8.3,.15,2,4,fi=.3,fo=.5);
 put(UN,10.2,.20,4,6.2,fi=.05,fo=.5);neck(10.5,.32,2);neck(11.95,.44,3)
 ch(14.1,.17,.3,.6,2);ch(14.75,.17,.9,.6,2)
 ch(15.6,.36,.2,.7);ch(16.3,.34,1.2,.8);put('coa/lock.wav',17.8,.24,0,1.2,fo=.3);ch(18.45,.18,.5,.6,2);neck(20.1,.36,0)

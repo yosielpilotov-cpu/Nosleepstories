@@ -20,8 +20,9 @@ MY=.765;LV=[0,.2,.42,.66,1,1.25]
 def lids(x,y,e,o):
     cx,cy,r,a=e[:4];c,s=np.cos(a),np.sin(a);u=((x-cx)*c+(y-cy)*s)/r;v=(-(x-cx)*s+(y-cy)*c)/r;q=np.clip(np.abs(u)/.98,0,1);k=np.clip(1-q**2.2,0,1)
     return u,v,-e[4]*o*k**.72+.18*(1-min(o,1))*k**.8,e[5]*(.25+.75*o)*k**.85*min(1,o*3)+.18*k**.8*(1-min(1,o*3)),np.hypot(x-cx,y-cy)/r,q
-def make(n,o,side,win=None):
-    rng=np.random.default_rng(11);TOP=1.36;J=.16*min(o,1.25);W=int(n*1.0);H=int(n*(TOP+1.34)/2.1);S=n/2.1;k=n/620
+MO=[0,.03,.07,.12,.18,.25,.33,.42,.52,.63,.75,.9] # the mouth has its own steps, blended in mon.js, so it never jumps
+def make(n,o,side,win=None,mop=None):
+    rng=np.random.default_rng(11);TOP=1.36;mop=o if mop is None else mop;J=.16*min(mop,1.25);W=int(n*1.0);H=int(n*(TOP+1.34)/2.1);S=n/2.1;k=n/620
     y,x=np.mgrid[0:H,0:W].astype(np.float32);x=(x-W/2)/S;y=y/S-TOP
     if win:x0,y0,x1,y1=win;W,H=int((x1-x0)*S),int((y1-y0)*S);yy_,xx_=np.mgrid[0:H,0:W].astype(np.float32);x=xx_/S+x0;y=yy_/S+y0;OFF=(x0,y0)
     jy=lambda v:v+J*sm(.60,1.0,v)
@@ -35,7 +36,7 @@ def make(n,o,side,win=None):
     hole=np.zeros_like(mask);sock=np.zeros_like(x);LS=[];dark=np.zeros_like(mask)
     for i,e in enumerate(EYES+[HOLE]):
         oo=o if i<11 else max(0,o);u,v,up,lo,d,q=lids(x,y,e,oo);R=e[2];ins=(v>up)&(v<lo)&(np.abs(u)<.98)&(o>.01);kd=e[9] if i<11 else 'hole'
-        z-=R*.34*np.exp(-((d-1.24)/.34)**2);flat=np.clip(1-(d/1.12)**2,0,1);amp={'old':.50,'child':.72,'hole':.18}.get(kd,.62);z+=R*amp*np.sqrt(flat)
+        z-=R*.46*np.exp(-((d-1.24)/.36)**2);flat=np.clip(1-(d/1.12)**2,0,1);amp={'old':.50,'child':.72,'hole':.18}.get(kd,.62);z+=R*amp*np.sqrt(flat)
         # lid edge, crease above, bag below, pulled skin in the corners
         dd=np.where(ins,0,np.maximum(np.maximum(up-v,v-lo),0));nr=(np.abs(u)<1.08)
         z+=R*.16*np.exp(-((dd-.09)/.07)**2)*nr*(~ins);z-=R*.15*np.exp(-((v-up+.30+.10*q)/.055)**2)*(np.abs(u)<1.1)*sm(1.35,.9,d)
@@ -46,9 +47,9 @@ def make(n,o,side,win=None):
         sock=np.maximum(sock,np.exp(-((d-1.0)/.42)**2)*{'red':1.25,'cry':1.35,'old':1.0}.get(kd,.75));hole|=ins;LS.append((u,v,up,lo,d,q,ins))
         if i==11:dark|=ins
     # the mouth: small, neat, polite
-    op=min(o,1.25);mw=.185-.045*op;q=np.clip(np.abs(x)/mw,0,1);h=np.clip(1-q**2.3,0,1);ms=MY+.10*op-.030*q**2*(1-.6*min(op,1));up=ms-.075*op*h**.8;lo=ms+.150*op*h**.62;mi=(y>up)&(y<lo)&(np.abs(x)<mw)&(o>.01)
+    op=min(mop,1.25);mw=.185+.055*sm(0,.7,op);q=np.clip(np.abs(x)/mw,0,1);h=np.clip(1-q**2.3,0,1);ms=MY+.10*op-.030*q**2*(1-.6*min(op,1));up=ms-.075*op*h**.8;lo=ms+.150*op*h**.62;mi=(y>up)&(y<lo)&(np.abs(x)<mw)&(mop>.01)
     th=np.clip(1-(np.abs(x)/(mw*1.04))**2,0,1)**.6;lu=.034*th*(1-.3*np.exp(-(x/.022)**2));ll=.046*th;z+=.030*np.exp(-((y-(up-lu*.5))/.024)**2)*th+.040*np.exp(-((y-(lo+ll*.55))/.030)**2)*th
-    if o<=.01:z-=.045*np.exp(-((y-ms)/.009)**2)*(np.abs(x)<mw*1.05)
+    z-=.045*max(0,1-mop/.10)*np.exp(-((y-ms)/.009)**2)*(np.abs(x)<mw*1.05)
     lips=((y>up-lu)&(y<=up)|(y>=lo)&(y<lo+ll))&(np.abs(x)<mw);dm=edt(~(lips|mi))/S;am=np.arctan2(y-ms,x);z-=.009*(1-np.abs(np.sin(am*15+.8*np.sin(am*5)))**.7)*np.exp(-dm/.075)*(~lips)*(~mi)
     z=gf(z,1.2*k)+.0005*nz(rng,x.shape,1.1*k)+.0012*nz(rng,x.shape,6*k)+.007*nz(rng,x.shape,40*k)
     allin=hole|mi;b=dict(z=np.where(allin,z-.12,z),S=S,mask=mask,n=n);key=np.array((-.52,.74,.34) if side=='l' else (.58,.70,.32));key/=np.linalg.norm(key)
@@ -56,7 +57,7 @@ def make(n,o,side,win=None):
     ao=np.clip(1-(gf(z,24*k)-z)*8,.05,1.1)*np.clip(1-(gf(z,6*k)-z)*17,.2,1.1);R=gf(np.clip((dd+.10)/1.10,0,1)*gf(sh,4*k),2.4*k);lam=np.clip(dd,0,1)*sh;fall=(.10+.90*sm(-1.20,.30,y)**1.2)*(1-.22*sm(.62,1.0,y))
     al=np.array(TONE)[own];al=np.stack([gf(al[...,c],1.6*k) for c in range(3)],-1)*.93;al*=(1-.62*np.exp(-(seam/.016)**2))[...,None];fr=np.clip(nz(rng,x.shape,2.4*k)-1.5,0,1.2)*((own==0)|(own==7));al*=1-gf(fr,.6*k)[...,None]*np.array([.30,.48,.62]);al*=(1+.07*nz(rng,x.shape,16*k)+.05*nz(rng,x.shape,2.5*k))[...,None]
     rid=np.exp(-np.abs(nz(rng,x.shape,18*k))/.035)*sm(.1,1.2,nz(rng,x.shape,45*k)+.5);al*=1-gf(rid,.9*k)[...,None]*np.array([.44,.30,.14])
-    al*=1-np.clip(sock,0,1.3)[...,None]*np.array([.22,.42,.36]);al=np.where(lips[...,None],al*np.array([.86,.50,.50]),al);al=np.stack([gf(al[...,c],.9*k) for c in range(3)],-1)
+    al*=1-np.clip(sock,0,1.3)[...,None]*np.array([.44,.58,.54]);al=np.where(lips[...,None],al*np.array([.86,.50,.50]),al);al=np.stack([gf(al[...,c],.9*k) for c in range(3)],-1)
     KC=np.array((1.20,1.0,.72))*.98;I=np.stack([R*.6+lam*.4,R*.32+lam*.68,lam],-1)*KC*fall[...,None]+np.array([.020,.034,.032])*ao[...,None]+np.clip(dr,0,1)[...,None]**4*np.array([.08,.20,.17])*.6
     hv=key+np.array([0,0,1]);hv/=np.linalg.norm(hv);sp=(np.clip(N@hv,0,1)**26*.16+np.clip(N@hv,0,1)**100*.24)*sh*fall;c=al*I*ao[...,None]+sp[...,None]*KC*.7
     c*=(1-.5*np.exp(-((r-1)/.15)**2))[...,None]
@@ -70,8 +71,8 @@ def make(n,o,side,win=None):
     c*=1-np.clip(m,0,1)[...,None]*.86
     # inside the mouth
     dep=np.minimum(y-up,lo-y);mR=np.clip(.35+.75*gf(lam,10*k),0,1)*fall;c=np.where(mi[...,None],np.array([.10,.025,.022])*(mR*np.exp(-np.clip(dep,0,1)/.03))[...,None],c)
-    if o>.01:
-        a=dict(tl=.034*min(1,.5+op),tw=.026,rows=1);c=teeth(c,x,y,up,1,mi,a,np.clip(mR*1.25,0,1),np.random.default_rng(5),mw*1.5);c=teeth(c,x,y,lo,-1,mi,dict(a,tl=.026),np.clip(mR,0,1),np.random.default_rng(6),mw*1.5)
+    if mop>.05:
+        a=dict(tl=.034*min(1,.25+1.6*op),tw=.026,rows=1);c=teeth(c,x,y,up,1,mi,a,np.clip(mR*1.25,0,1),np.random.default_rng(5),mw*1.5);c=teeth(c,x,y,lo,-1,mi,dict(a,tl=.026*min(1,.15+1.5*op)),np.clip(mR,0,1),np.random.default_rng(6),mw*1.5)
     # lid edges: dark line above, wet line below
     A=np.ones_like(x)
     for i,(u,v,up_,lo_,d,q,ins) in enumerate(LS):
@@ -121,6 +122,8 @@ def balls(n,pre='',only=None):
 BIG={0:.66,1:.62,2:.56,11:.56} # eye -> size of its window
 def big(a):
     i,j,n=a;e=(EYES+[HOLE])[i];h=BIG[i]/2;im,_=make(n,LV[j],'l',(e[0]-h,e[1]-h*1.5,e[0]+h,e[1]+h*1.5));im.save(f'sp/x{i}_{j}.png')
+def mouth(a):
+    s,j,n=a;im,_=make(n,0,s,None,MO[j]);im.save(f'sp/m{s}{j}.png')
 def job(a):
     s,j,n=a;im,i=make(n,LV[j],s);im.save(f'sp/{s}{j}.png');return i
 if __name__=='__main__':
@@ -129,5 +132,6 @@ if __name__=='__main__':
     if len(sys.argv)>2:T=[(t[0],int(t[1:]),n) for t in sys.argv[2].split(',')]
     with PE(4) as p:r=list(p.map(job,T))
     N=2500;balls(N,'x',(0,1,2))
+    with PE(4) as p:list(p.map(mouth,[(s,j,n) for s in 'lr' for j in range(len(MO))]))
     with PE(4) as p:list(p.map(big,[(i,j,N) for i in BIG for j in range(len(LV))]))
-    json.dump(dict(big=BIG,bigS=N/2.1,lv=LV,m=r[0],eyes=[[float(v) for v in e[:4]] for e in EYES],hole=HOLE[:4],my=MY),open('sp/meta.json','w'))
+    json.dump(dict(big=BIG,bigS=N/2.1,mo=MO,lv=LV,m=r[0],eyes=[[float(v) for v in e[:4]] for e in EYES],hole=HOLE[:4],my=MY),open('sp/meta.json','w'))

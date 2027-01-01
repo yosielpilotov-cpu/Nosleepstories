@@ -3,8 +3,8 @@ const A={},Q={};let M,OC,OX,TC,TX2;const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x
 const mk=(w,h)=>{const k=document.createElement('canvas');k.width=w;k.height=h;return k;};
 export const NE=11;
 function cut(im,cx,cy,rx,ry,rot,hard){const S=M.m.S,R=Math.ceil(Math.max(rx,ry)*S*1.02),X=Math.round(cx*S+M.m.W/2)-R,Y=Math.round((cy+M.m.T)*S)-R,k=mk(2*R,2*R),x=k.getContext('2d'),m=mk(2*R,2*R),y=m.getContext('2d');y.translate(R,R);y.rotate(rot);y.scale(rx*S,ry*S);const g=y.createRadialGradient(0,0,hard,0,0,1);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');y.fillStyle=g;y.fillRect(-2,-2,4,4);x.drawImage(im,-X,-Y);x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);return{k,m,X,Y};}
-export async function loadFace(load){M=await fetch('sp/meta.json').then(r=>r.json());const N=M.lv.length;for(const s of 'lr'){for(let j=0;j<N;j++)A[s+j]=await load(`sp/${s}${j}.png`);for(let i=0;i<NE;i++)A['b'+i+s]=await load(`sp/b${i}${s}.png`);}for(let i=0;i<NE;i++)A['i'+i]=await load(`sp/i${i}.png`);
- for(const s of 'lr')for(let j=1;j<N;j++){M.eyes.forEach(([x,y,r,a],i)=>{Q[s+j+'e'+i]=cut(A[s+j],x,y,r*1.5,r*1.5,a,.72);});const h=M.hole;Q[s+j+'h']=cut(A[s+j],h[0],h[1],h[2]*1.45,h[2]*1.45,h[3],.72);Q[s+j+'m']=cut(A[s+j],0,M.my+.30,.62,.44,0,.80);}
+export async function loadFace(load){M=await fetch('sp/meta.json').then(r=>r.json());const N=M.lv.length;for(const s of 'lr'){for(let j=0;j<N;j++)A[s+j]=await load(`sp/${s}${j}.png`);for(let j=0;j<M.mo.length;j++)Q[s+j+'m']=cut(await load(`sp/m${s}${j}.png`),0,M.my+.30,.62,.44,0,.80);for(let i=0;i<NE;i++)A['b'+i+s]=await load(`sp/b${i}${s}.png`);}for(let i=0;i<NE;i++)A['i'+i]=await load(`sp/i${i}.png`);
+ for(const s of 'lr')for(let j=1;j<N;j++){M.eyes.forEach(([x,y,r,a],i)=>{Q[s+j+'e'+i]=cut(A[s+j],x,y,r*1.5,r*1.5,a,.72);});const h=M.hole;Q[s+j+'h']=cut(A[s+j],h[0],h[1],h[2]*1.45,h[2]*1.45,h[3],.72);}
  OC=mk(M.m.W,M.m.H);OX=OC.getContext('2d');TC=mk(M.m.W,M.m.H);TX2=TC.getContext('2d');}
 const lev=v=>{let b=0;M.lv.forEach((q,i)=>{if(Math.abs(q-v)<Math.abs(M.lv[b]-v))b=i;});return b;};
 // where each eye looks and how open it is. o.look: [x,y] for all, o.eyes: {i:{look,open}} for one, o.lag: how late they follow
@@ -13,17 +13,18 @@ export function eyeState(i,t,o){let lk=(o.look||[0,0]).slice(),op=o.open??1;
  const P=2.1+1.9*rnd(i+5),ph=(t+rnd(i+9)*P)%P;if(!o.still&&ph<.21)op*=ph<.05?.45:ph<.13?0:.45;
  // tiny restless movements
  const k=Math.floor(t*2.3+i*.37);lk[0]+=(rnd(k*3+i)-.5)*.07;lk[1]+=(rnd(k*5+i+40)-.5)*.05;
+ if(!o.still&&!o.wild&&!(o.eyes||{})[i]){const T=.55+.5*rnd(i+31),w=Math.floor(t/T+rnd(i+17)*9);if(rnd(w*13+i*7)<.2){lk[0]=rnd(w*7+i)*1.5-.75;lk[1]=rnd(w*11+i+3)*1.1-.5;}}
  if(o.wild){const w=Math.floor(t*(2.2+1.6*rnd(i+70))+i);lk[0]=lk[0]*(1-o.wild)+o.wild*(rnd(w*7+i)*1.5-.75);lk[1]=lk[1]*(1-o.wild)+o.wild*(rnd(w*11+i+3)*1.1-.5);}
  const e=(o.eyes||{})[i];if(e){if(e.look)lk=[e.look[0]+(rnd(k*3+i)-.5)*.04,e.look[1]+(rnd(k*5+i)-.5)*.03];if(e.open!=null)op=e.open*(op>.9||e.force?1:op);if(e.force)op=e.open;}return{lk,op};}
 // drawn upright with the middle of the face at 0,0. li: 0 lit from low left .. 1 low right. mo: mouth 0..1.2, hole: the twelfth place 0..1
 export function face(c,o={}){const t=o.t||0,S=M.m.S,W=M.m.W,H=M.m.H,z=380/S,li=cl(o.li??.3),st=M.eyes.map((e,i)=>eyeState(i,t,o));
  const one=(s)=>{OX.globalCompositeOperation='source-over';OX.globalAlpha=1;OX.clearRect(0,0,W,H);OX.drawImage(A[s+0],0,0);
   const put=(q)=>{OX.globalCompositeOperation='destination-out';OX.drawImage(q.m,q.X,q.Y);OX.globalCompositeOperation='lighter';OX.drawImage(q.k,q.X,q.Y);};
-  st.forEach((e,i)=>{const j=lev(e.op*(o.wide?1.25:1));if(j)put(Q[s+j+'e'+i]);});const jh=lev(o.hole||0);if(jh)put(Q[s+jh+'h']);const jm=lev(o.mo||0);if(jm)put(Q[s+jm+'m']);
+  st.forEach((e,i)=>{const j=lev(e.op*(o.wide?1.25:1));if(j)put(Q[s+j+'e'+i]);});const jh=lev(o.hole||0);if(jh)put(Q[s+jh+'h']);{const v=cl(o.mo||0,0,M.mo.at(-1));let j=0;while(j<M.mo.length-2&&v>=M.mo[j+1])j++;const w=(v-M.mo[j])/(M.mo[j+1]-M.mo[j]),a=Q[s+j+'m'],b=Q[s+(j+1)+'m'];OX.globalCompositeOperation='destination-out';OX.drawImage(a.m,a.X,a.Y);OX.globalCompositeOperation='lighter';OX.globalAlpha=1-w;OX.drawImage(a.k,a.X,a.Y);OX.globalAlpha=w;OX.drawImage(b.k,b.X,b.Y);OX.globalAlpha=1;}
   OX.globalCompositeOperation='destination-over';M.eyes.forEach(([x,y,r,a],i)=>{if(!lev(st[i].op*(o.wide?1.25:1)))return;const cx=x*S+W/2,cy=(y+M.m.T)*S,b=A['b'+i+s],ir=A['i'+i],R=r*1.06*S,lx=st[i].lk[0],ly=st[i].lk[1],d=Math.hypot(lx,ly),sq=Math.sqrt(Math.max(.2,1-d*d*.55)),an=Math.atan2(ly,lx);
    // highlight, iris, ball: back to front because everything goes behind
    OX.fillStyle='#fffbe8';for(const [hx,hy,q,al] of [[(li<.5?-.20:.20),.20,.085,.95],[(li<.5?.16:-.16),-.22,.04,.5]]){OX.globalAlpha=al;OX.beginPath();OX.arc(cx+(hx+lx*.35)*R,cy+(hy+ly*.35)*R,q*R,0,7);OX.fill();}OX.globalAlpha=1;
-   OX.save();OX.translate(cx+lx*.62*R,cy+ly*.62*R);OX.rotate(an);OX.scale(sq*(o.iris||1),(o.iris||1));OX.rotate(-an);OX.drawImage(ir,-ir.width/2,-ir.height/2);OX.restore();OX.drawImage(b,cx-b.width/2,cy-b.height/2);});
+   OX.save();OX.translate(cx+lx*.62*R,cy+ly*.62*R);OX.rotate(an);OX.scale(sq*(o.iris||.9),(o.iris||.9));OX.rotate(-an);OX.drawImage(ir,-ir.width/2,-ir.height/2);OX.restore();OX.drawImage(b,cx-b.width/2,cy-b.height/2);});
   OX.globalCompositeOperation='source-over';};
  c.save();c.scale(z,z);const X=-W/2,Y=-M.m.T*S;if(li<.03||li>.97){one(li<.5?'l':'r');c.drawImage(OC,X,Y);}else{one('l');TX2.globalCompositeOperation='copy';TX2.globalAlpha=1-li;TX2.drawImage(OC,0,0);one('r');TX2.globalCompositeOperation='lighter';TX2.globalAlpha=li;TX2.drawImage(OC,0,0);c.drawImage(TC,X,Y);}c.restore();}
 // where an eye is, in face units (380 = half a head)
