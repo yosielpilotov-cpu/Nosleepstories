@@ -269,3 +269,4 @@ DATA (reported by the user, 2026-12-31): "Don't Blow Them Out" (drawn style) got
 - FACE: eyes terrified, mouth calm. Every eye moves on its own, then all snap to you at once. Twist family (new): "its eyes are the people who lost, and one of them is helping you". Don't reuse outside this series.
 - VOICE: the creature has its own soft ElevenLabs voice with the same words lower underneath. Credits left after this: 1,400 until Jan 18. Parts 2 and 3 need about 700 each, so don't regenerate takes.
 - The Watcher: 7.9-9.3 s, in the lit doorway behind the cage.
+- Checked: 1716 frames, 71.5 s, 1080x1920 at 24 fps, -14.3 LUFS, peak -2.3 dB, voice at least 9 dB over the bed, 72 frames of the finished file viewed. The lights-out at 25.9-26.3 s and in the last half second is on purpose. Sound measured, not heard. Rendered in the cloud. Recommended thumbnail: 1, ELEVEN EYES. NOT published: the user uploads it by hand on Jan 1, 7 PM NY.
