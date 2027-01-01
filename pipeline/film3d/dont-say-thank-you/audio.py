@@ -2,7 +2,7 @@
 import json,re,os,subprocess,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt,fftconvolve
 np.convolve=lambda a,b,m='full':fftconvolve(a,b,m)
-SR=48000;D=65.0;N=int(round(D*24))*2000;W=json.load(open('gif/words.json'));V={'vg':sf.read('gif/vg.wav')[0]}
+SR=48000;D=44.5;N=int(round(D*24))*2000;W=json.load(open('gif/words.json'));V={'vg':sf.read('gif/vg.wav')[0]}
 # Grandma's voice is the narrator's own take, raised; the thing that borrowed it keeps something lower underneath
 for k,p in(('hi',1.34),('lo',.58)):
     if not os.path.exists(f'gif/p_{k}.wav'):subprocess.run(f'ffmpeg -v error -y -i gif/vg.wav -af rubberband=pitch={p}:formant=shifted gif/p_{k}.wav',shell=True,check=True)
@@ -15,20 +15,14 @@ def oldmic(x,w,soft=0): # an old microphone, only for the moments of realization
     m=(.20+.25*w)*(1-.6*soft);y=bp((1-m)*y+m*d_,lo*.95,hi*1.06);y=y+(.45+.40*w)*bp(y,950,1500,1)+.35*bp(y,2100,2700,1)
     for dl,g in((.0021,.34),(.0047,-.20)):k=int(dl*SR);y[k:]+=g*y[:-k]
     return y
-Y={'y':1700};R={**Y,'red':1};Q={'i0':17} # Q: where "What do we say?" sits in the take; it is used twice
-P=[(.05,'n',"It's standing on your porch.",'PORCH',Y),(2.2,'n',"And it's holding out a gift.",'GIFT',R),(4.25,'n',"It doesn't knock.",'KNOCK',Y),(5.6,'n',"It doesn't blink.",'BLINK',R),
-(7.1,'n',"Your grandmother taught you manners.",'GRANDMOTHER',Y),(9.25,'g',"What do we say?",'',Y),(10.85,'n',"You always say thank you.",'THANK',Y),(13.15,'n',"Except at this door.",'EXCEPT',R),
-(15.2,'n',"If something brings you a gift, and you thank it...",'THANK',R),(18.05,'n',"it can come in.",'IN',R),(20.9,'n',"Now it's closer.",'CLOSER',R),(22.8,'n',"Look at the ribbon.",'RIBBON',Y),(24.35,'m',"That's her knot.",'HER KNOT',R),
-(25.95,'n',"Your dog won't go near it.",'DOG',Y),(29.3,'n',"Its mouth is moving.",'MOUTH',Y),(31.25,'m',"It's practicing.",'PRACTICING',R),(34.15,'n',"You push the door.",'PUSH',Y),(35.8,'n',"It doesn't push back.",'DOESN’T',R),
-(41.1,'n',"Then it sets the box down.",'BOX',Y),(43.1,'n',"And it's gone.",'GONE',R),(44.75,'n',"But the box is warm.",'WARM',Y),(46.75,'n',"And something inside is breathing.",'BREATHING',R),(51.0,'t',"What do we say?",'',Y),(53.0,'n',"And it just slips out.",'SLIPS',Y),(54.95,'w',"Thank you.",'THANK YOU',R),
-(59.45,'e',"You're welcome.",'WELCOME',R),(61.75,'n',"Now it has a new gift.",'NEW GIFT',R)]
+Y={'y':1700};R={**Y,'red':1}
+P=[(.05,'n',"It's standing on your porch.",'PORCH',Y),(1.92,'n',"And it's holding out a gift.",'GIFT',R),(3.52,'n',"If something brings you a gift, and you thank it...",'THANK',R),(6.15,'n',"it can come in.",'IN',R),
+(7.32,'n',"It doesn't knock.",'KNOCK',Y),(8.48,'n',"It doesn't blink.",'BLINK',{**R,'y':1740}),(10.7,'n',"Now it's closer.",'CLOSER',R),(12.6,'n',"Its mouth is moving.",'MOUTH',Y),(14.1,'m',"It's practicing.",'PRACTICING',{**R,'y':1790}),
+(16.25,'n',"You push the door.",'PUSH',Y),(17.85,'n',"It doesn't push back.",'DOESN’T',R),(21.8,'n',"Then it sets the box down.",'BOX',Y),(23.72,'n',"And it's gone.",'GONE',R),(24.7,'n',"But the box is warm.",'WARM',Y),(26.55,'n',"And something inside is breathing.",'BREATHING',R),
+(30.1,'t',"What do we say?",'',Y),(31.45,'n',"Your grandmother taught you manners.",'GRANDMOTHER',Y),(33.35,'n',"And it just slips out.",'SLIPS',Y),(35.5,'w',"Thank you.",'THANK YOU',R),(39.5,'e',"You're welcome.",'WELCOME',R),(41.5,'n',"Now it has a new gift.",'NEW GIFT',R)]
 v=np.zeros(N);room=np.zeros(N);L={};cur=0;env={'c':np.zeros(int(D*24)+3)};cl=lambda s:re.sub(r'[^a-z]','',s.lower());A=W['vg']
 for n,(t,who,text,hot,o) in enumerate(P):
-    ws=text.split();i=cur if who!='t' else 0
-    while [cl(x[0]) for x in A[i:i+len(ws)]]!=[cl(x) for x in ws]:
-        i+=1;assert i<len(A),text
-    q=A[i:i+len(ws)]
-    if who!='t':cur=i+len(ws)
+    ws=text.split();i=max(k for k in range(len(A)) if [cl(x[0]) for x in A[k:k+len(ws)]]==[cl(x) for x in ws]);q=A[i:i+len(ws)]
     a=max(0,q[0][1]-.06);b=q[-1][2]+.14
     if i+len(ws)<len(A):b=min(b,A[i+len(ws)][1]-.02)
     sl=slice(int(a*SR),int(b*SR));y=V['hi' if who in 'gte' else 'vg'][sl].copy();ref=V['vg'][sl]
