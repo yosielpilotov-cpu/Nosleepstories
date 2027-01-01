@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:TO;src:url(titan.woff2)}html,body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas>
+<script type=module>
+import {init,frame,setEnv,setLines,captions,cover} from './film.js';const c=document.getElementById('c').getContext('2d');
+await init(u=>new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=u;}));const T=await fetch("timeline.json").then(r=>r.ok?r.json():null).catch(()=>null);if(T){setEnv(T.env);if(!location.search.includes("nocap"))setLines(T.lines);}await document.fonts.load("60px TO");window.draw=t=>{if(t<0)return cover(c,t);frame(c,t);captions(c,t);};window.ready=true;
+</script>
