@@ -254,4 +254,4 @@ DATA (reported by the user, 2026-12-31): "Don't Blow Them Out" (drawn style) got
 - PLANTED: both her fists are on the blanket while "she" squeezes back (71.5-79.4 s); her drawings of a girl holding a very long arm (13-17 s). COST: its finger marks stay on your hand, and it finally got its answer.
 - Twist family (new): "count the hands; you gave it the answer it was waiting for". Don't reuse soon.
 - The Watcher: 67.6-69.2 s, outside the window at the end of the lit hallway.
-- Checked: PENDING. The full render with the new face is still running; the video file is not in the repo yet.
+- Checked: 2088 frames, 87.0 s, 1080x1920 at 24 fps, -14.2 LUFS, peak -2.2 dB, 44 frames viewed. The 0.25 s of black at 66.25 s is on purpose (the dark before the lights come back). Sound measured, not heard. Rendered in the cloud. Recommended thumbnail: 3, IT SEES YOU. NOT published: the user uploads it by hand on Jan 1, 10 AM NY.

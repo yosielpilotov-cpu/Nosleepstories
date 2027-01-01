@@ -1,5 +1,5 @@
 # join the four parts, add the sound at -14 LUFS, encode
-cd arm/r; printf "file '%s'\n" v_a.mp4 v_b.mp4 v_c.mp4 v_d.mp4 > l.txt
+cd /tmp/claude-0/s/175181972410/scratchpad/arm/r; printf "file '%s'\n" v_a.mp4 v_b.mp4 v_c.mp4 v_d.mp4 > l.txt
 ffmpeg -v error -y -f concat -safe 0 -i l.txt -c copy all.mp4
 M=$(ffmpeg -hide_banner -i ../mix.wav -af loudnorm=I=-14:TP=-1.8:LRA=11:print_format=json -f null - 2>&1 | sed -n '/{/,/}/p')
 g(){ echo "$M" | grep "\"$1\"" | sed 's/.*: "\(.*\)".*/\1/'; }
