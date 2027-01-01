@@ -290,5 +290,6 @@ DATA (reported by the user, 2026-12-31): "Don't Blow Them Out" (drawn style) got
   - CUT: the whole memory scene, "You always say thank you", "Except at this door", the ribbon and her knot, the dog, and most silences. The grandmother is now one 1.9 s flash, right after her voice comes out of the box.
   - SECOND 0-1: the face stares straight for 0.12 s, the neck snaps sideways while it lunges, and the grin tears open by 0.9 s. RULE at 3.5-6.9 s, with its face on screen for "If something brings you a gift, and you thank it".
   - The Watcher: 20.2-21.3 s, on the neighbor's porch. Payoff: "Thank you" 35.5 s, "You're welcome" 39.5 s, "Now it has a new gift" 41.5 s, then loops.
+  - Checked: 1068 frames, -14.5 LUFS, peak -2.5 dB, voice at least 9 dB over the bed, 71 frames of the finished file viewed, no caption on a face. Lights-out at 10.2, 23.6, 38.6 s and the last 0.4 s on purpose. Sound measured, not heard. NOT published.
 
 DATA (reported by the user, 2027-01-01): "That's Not Your Daughter's Hand" (87 s): on TikTok 14.7% finished it, 25 s on average, half the viewers gone by 0:05. On YouTube 54.9% viewed on average, against 83.5% for the 40 s sand video. The user reads it as a length problem and asked for about 45 s, 50 at most, for this video.
