@@ -1,0 +1,11 @@
+function big(c,lines,y,px,hot,col='#ffd21c'){reset(c);c.textAlign='center';c.lineJoin='round';lines.forEach((w,i)=>{let p=px;c.font=`${p}px TO`;while(c.measureText(w).width>1000){p-=4;c.font=`${p}px TO`;}const Y=y+i*px*.98;c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=40;c.lineWidth=p*.20;c.strokeStyle='#07060b';c.strokeText(w,540,Y);c.shadowBlur=0;c.fillStyle=i===hot?col:'#fff';c.fillText(w,540,Y);});c.textAlign='left';}
+const dark=(c,x,y,r)=>{reset(c);const g=c.createRadialGradient(x,y,r*.35,x,y,r*1.5);g.addColorStop(0,'rgba(70,120,140,.55)');g.addColorStop(.45,'rgba(10,26,36,.75)');g.addColorStop(1,'rgba(1,3,7,.97)');c.fillStyle='#03060a';c.fillRect(0,0,W,H);c.fillStyle=g;c.fillRect(0,0,W,H);};
+export function thumb(c,k){const t=.9,boost=()=>{};
+ const mon=(x,y,s,r,o)=>{const l=layer(l=>{if(o.nk)neck(l,o.nk,[200*s,190*s,210*s,230*s,260*s],{dx:-1});head(l,x,y,s,r,{t,...o});});reset(c);stamp(c,0,0,.7,50);};
+ if(k===0||k===3){const Y=k?860:880,s=k?1.24:1.16;dark(c,540,Y+150,820);mon(560,Y,s,-.06,{look:[0,0],open:1,nk:[[580,Y+380*s],[680,Y+690*s],[900,Y+620*s],[1120,Y+200],[1300,Y-400]]});
+  const l=layer(l=>{at(l,k?330:300,k?1560:1500,k?1.0:.90,.06,()=>hands(l,{sq:.3,arm:[[190,-20],[470,-120],[820,120],[1100,-300]]}));});reset(c);stamp(c,0,-20,.8,30);c.globalCompositeOperation='screen';glow(c,980,1560,820,.40,'255,150,60');reset(c);big(c,k?["THAT'S NOT","HER HAND"]:["NOT HER HAND"],k?370:590,k?190:200,k?1:0,k?'#ff4438':'#ffd21c');}
+ if(k===1){dark(c,420,1050,820);mon(400,880,1.18,-.13,{look:[.42,.30],open:1,nk:[[330,1330],[240,1560],[60,1700],[-120,1760],[-300,1800]]});
+  let l=layer(l=>{at(l,862,1370,.52,.05,()=>{const bd=S([-90,300,1],[-250,400],[-330,700],[-360,1300,1],[360,1300,1],[330,700],[250,400],[90,300,1]);fill(bd,'#cfc8b6');form(bd,-40,0,'#77808c');out(bd,26);kid(l,{light:-1,hc:HC,look:[-.55,-.5],lid:-.12,sad:1,br:1,open:.75,cu:-.5});});});reset(c);stamp(c,-10,0,.95,38);
+  l=layer(l=>{arm(l,[[1200,760],[1150,1200],[1110,1520]],{w:90});at(l,985,1600,.8,-.12,()=>grip(l,{w:190,gap:62,z:1.15,side:1,rd:[-.6,.5]}));});reset(c);stamp(c,0,0,.7,24);big(c,["DON'T LET GO"],590,200,0,'#ffd21c');}
+ if(k===2){dark(c,540,1000,900);mon(540,660,1.95,.05,{look:[0,0],open:.54});big(c,["IT SEES YOU"],590,210,0,'#ffd21c');}
+ reset(c);}
